@@ -232,6 +232,7 @@
         text-decoration: none;
       }
       .menu-item:hover { background: var(--surface-2); }
+      .menu-item[hidden] { display: none; }
       .menu-item svg { width: 19px; height: 19px; flex: none; color: var(--ink-2); }
       .menu-item:hover svg { color: var(--brand); }
       .menu-sep { height: 1px; background: var(--line); margin: 6px 4px; }
@@ -661,7 +662,6 @@
       .alerts-head .alerts-ico svg { width: 18px; height: 18px; }
       .alerts-head h2 { font-size: 16.5px; font-weight: 700; flex: 1; min-width: 140px; }
       .alerts-head h2 span { display: block; font-family: "Public Sans", sans-serif; font-size: 13px; font-weight: 500; color: var(--ink-2); margin-top: 1px; }
-      #btn-notif-perm { flex: none; }
       .alerts-group { margin-top: 10px; }
       .alerts-group > h3 {
         font-size: 12.5px; font-weight: 700;
@@ -714,7 +714,6 @@
         font-weight: 600; font-size: 13.5px;
       }
       .alert-pay:hover { background: var(--brand-strong); }
-      .alerts-hint { font-size: 13px; color: var(--ink-2); margin: 2px 0 10px; }
       .chip-soon { background: var(--warn-soft); color: var(--warn); }
       .bill.is-due-soon { border-color: var(--warn); }
 
@@ -1338,6 +1337,10 @@
                   </div>
                   <span class="menu-accent-name" id="accent-name">Azul</span>
                 </div>
+                <button class="menu-item" id="menu-notif-perm" type="button" role="menuitem" hidden>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                  <span>Ativar notificações no aparelho</span>
+                </button>
                 <div class="menu-sep" role="separator"></div>
                 <button class="menu-item" id="btn-export" type="button" role="menuitem">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
@@ -1438,7 +1441,6 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
             </div>
             <h2>Avisos de vencimento<span id="alerts-sub"></span></h2>
-            <button class="btn btn-ghost btn-small" id="btn-notif-perm" type="button" hidden>Ativar notificações no aparelho</button>
           </div>
           <div class="alerts-group g-avisos" id="alerts-avisos-wrap" hidden>
             <h3>Contas avisadas</h3>
@@ -1452,7 +1454,6 @@
             <h3>Vence hoje ou nos próximos 5 dias</h3>
             <ul class="alert-list" id="alerts-proximas"></ul>
           </div>
-          <p class="alerts-hint" id="alerts-hint" hidden></p>
         </div>
 
         </div>
@@ -3205,22 +3206,14 @@
       }
 
       function atualizarBotaoNotifPerm() {
-        var btn = $("btn-notif-perm");
-        var hint = $("alerts-hint");
-        if (!("Notification" in window)) { btn.hidden = true; hint.hidden = true; return; }
-        if (Notification.permission === "granted") {
-          btn.hidden = true;
-          hint.hidden = true;
-        } else if (Notification.permission === "denied") {
-          btn.hidden = true;
-          hint.hidden = false;
-          hint.textContent = "As notificações do aparelho estão bloqueadas nas configurações do navegador — os avisos continuam aparecendo aqui no painel.";
-        } else {
-          btn.hidden = false;
-          hint.hidden = false;
-          hint.textContent = "Ative para também ser avisado fora do painel quando uma conta vencer ou estiver perto de vencer.";
-        }
+        var item = $("menu-notif-perm");
+        if (!item) return;
+        // O item só aparece no menu enquanto a permissão ainda pode ser pedida:
+        // com "granted" já está liberado e com "denied" só dá para liberar nas
+        // configurações do navegador — nos dois casos o item some.
+        item.hidden = !("Notification" in window) || Notification.permission !== "default";
       }
+      atualizarBotaoNotifPerm();
 
       function notificarNoAparelho(alertas) {
         if (notificacaoAparelhoEnviada) return;
@@ -3319,13 +3312,15 @@
         if (panel.hidden) { toast("Nenhum aviso no momento. Tudo em dia!"); return; }
         panel.scrollIntoView({ block: "start" });
       });
-      $("btn-notif-perm").addEventListener("click", function () {
+      $("menu-notif-perm").addEventListener("click", function () {
+        fecharMenu();
         if (!("Notification" in window)) return;
         Notification.requestPermission().then(function (perm) {
           if (perm === "granted") {
             toast("Notificações ativadas neste aparelho.");
             notificacaoAparelhoEnviada = false;
           }
+          atualizarBotaoNotifPerm();
           atualizarAlertas();
         }).catch(function () {});
       });
