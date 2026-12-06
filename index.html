@@ -678,9 +678,10 @@
       .alerts-group.g-overdue > h3 { color: var(--danger); }
       .alerts-group.g-soon > h3 { color: var(--warn); }
       .alerts-group.g-avisos > h3 { color: var(--brand); }
-      /* conta avisada no painel de avisos: o mesmo foco vermelho pulsante da
-         conta avisada na lista — fundo vermelho, borda vermelha e o pulso
-         forte (avisada-pulse) sempre ativo, para ser vista de longe */
+      /* conta avisada no painel de avisos: foco vermelho com o pulso forte
+         (avisada-pulse) sempre ativo, para ser vista de longe — é aqui que
+         o aviso notifica; na lista de baixo a conta fica só com o destaque
+         vermelho estático */
       .alert-row.is-aviso {
         background: var(--avisada-bg);
         border: 1px solid var(--avisada-border);
@@ -952,15 +953,13 @@
         border-color: var(--avisada-border);
         box-shadow: 0 0 0 1px var(--avisada-border), 0 6px 20px var(--avisada-glow);
       }
-      /* pulso do destaque vermelho: pulsar forte e nítido no brilho e na borda,
-         para a conta ser vista de longe. Roda sempre, sem depender da
-         configuração de movimento reduzido do aparelho (como os demais pulsos
-         do painel), porque o aviso precisa chamar atenção em qualquer tela. */
+      /* pulso do destaque vermelho: usado só no painel de avisos de cima
+         (.alert-row.is-aviso), que é a notificação. Na listagem de baixo a
+         conta avisada fica com o destaque vermelho estático, sem pulsar. */
       @keyframes avisada-pulse {
         0%, 100% { box-shadow: 0 0 0 2px var(--avisada-border), 0 6px 22px var(--avisada-glow); }
         50% { box-shadow: 0 0 0 4px var(--avisada-border), 0 8px 42px var(--avisada-glow), 0 0 34px color-mix(in srgb, var(--avisada-border) 55%, transparent), 0 0 0 12px color-mix(in srgb, var(--avisada-border) 30%, transparent); }
       }
-      .bill.is-avisada { animation: avisada-pulse 1.3s ease-in-out infinite; }
       .paytoggle {
         width: 40px; height: 40px; flex: none;
         border-radius: 999px;
