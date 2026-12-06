@@ -3126,6 +3126,8 @@
           ocorrenciasDoMes(m).forEach(function (oc) {
             if (!visivelParaMim(oc.conta)) return;
             if (!oc.atrasada) return;
+            /* conta avisada aparece uma única vez, na seção de avisadas */
+            if (oc.aviso) return;
             var criado = oc.conta.criadoEm;
             if (criado && typeof criado.toDate === "function" && mesDe(criado.toDate()) > m) return;
             vencidas.push(oc);
@@ -3134,7 +3136,8 @@
         [mesRef, somarMeses(mesRef, 1)].forEach(function (m) {
           ocorrenciasDoMes(m).forEach(function (oc) {
             if (!visivelParaMim(oc.conta)) return;
-            if (oc.proxima) proximas.push(oc);
+            /* conta avisada aparece uma única vez, na seção de avisadas */
+            if (oc.proxima && !oc.aviso) proximas.push(oc);
             if (oc.aviso && !oc.pago) avisadas.push(oc);
           });
         });
@@ -3174,28 +3177,37 @@
         var c = oc.conta;
         var nome = esc(c.nome) + (oc.parcela ? " (parcela " + oc.parcela + "/" + Number(c.parcelasTotal) + ")" : "");
         var quem = DONO_LABEL[oc.aviso.avisadoPor] || oc.aviso.avisadoPor || "";
+        /* conta avisada que também está vencida ou próxima do vencimento
+           aparece só aqui, com os dois botões na mesma linha */
+        var btnPaga = (oc.atrasada || oc.proxima)
+          ? '<button type="button" class="alert-pay" data-alert-pay="' + esc(c.id) + '" data-mes="' + esc(oc.mes) + '">Marcar paga</button>'
+          : "";
         return '<li class="alert-row is-aviso">'
           + '<div class="alert-main"><div class="alert-name">' + nome + '</div>'
           + '<div class="alert-when">' + esc(textoQuandoAlerta(oc)) + (quem ? " • Avisada por " + esc(quem) : "") + "</div></div>"
           + '<span class="alert-amount">' + fmtBRL.format(Number(c.valor) || 0) + "</span>"
+          + btnPaga
           + '<button type="button" class="alert-unflag" data-alert-unflag="' + esc(c.id) + '" data-mes="' + esc(oc.mes) + '">Cancelar aviso</button>'
           + "</li>";
       }
 
       function atualizarAlertas() {
         var alertas = coletarAlertas();
+        /* cada conta entra em uma única lista, então a soma conta cada uma uma só vez */
         var total = alertas.vencidas.length + alertas.proximas.length + alertas.avisadas.length;
+        /* conta avisada e vencida mora na lista de avisadas, mas continua vencida */
+        var temVencida = alertas.vencidas.length > 0 || alertas.avisadas.some(function (oc) { return oc.atrasada; });
         var badge = $("notif-badge");
         badge.textContent = total > 99 ? "99+" : String(total);
         badge.classList.toggle("show", total > 0);
-        badge.classList.toggle("warn-only", total > 0 && alertas.vencidas.length === 0);
+        badge.classList.toggle("warn-only", total > 0 && !temVencida);
         $("btn-notif").setAttribute("aria-label", total > 0
           ? "Ver avisos: " + total + (total === 1 ? " aviso" : " avisos")
           : "Avisos: nenhum no momento");
         var panel = $("alerts-panel");
         panel.hidden = total === 0;
         if (total === 0) return;
-        panel.classList.toggle("has-overdue", alertas.vencidas.length > 0);
+        panel.classList.toggle("has-overdue", temVencida);
         var partes = [];
         if (alertas.avisadas.length) partes.push(alertas.avisadas.length === 1 ? "1 conta avisada" : alertas.avisadas.length + " contas avisadas");
         if (alertas.vencidas.length) partes.push(alertas.vencidas.length === 1 ? "1 conta vencida" : alertas.vencidas.length + " contas vencidas");
