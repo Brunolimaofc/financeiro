@@ -702,12 +702,16 @@
       .alert-unflag:hover { background: var(--avisada-btn-hover); border-color: var(--avisada-btn-hover); color: var(--avisada-btn-ink); }
       .alert-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
       .alert-row {
-        display: flex; align-items: center; gap: 10px;
+        display: flex; align-items: center; gap: 8px 10px;
+        flex-wrap: wrap;
         background: var(--surface-2);
         border-radius: 10px;
         padding: 9px 12px;
       }
-      .alert-main { flex: 1; min-width: 0; }
+      /* nome e vencimento ocupam a largura toda da linha do aviso; o valor
+         e os botões descem para a linha de baixo, sem espremer o texto
+         numa coluna estreita em telas pequenas */
+      .alert-main { flex: 1 1 100%; min-width: 0; }
       .alert-name { font-weight: 700; font-size: 14.5px; overflow-wrap: anywhere; }
       .alert-when { font-size: 13px; color: var(--ink-2); }
       .alert-row.is-overdue .alert-when { color: var(--danger); font-weight: 600; }
