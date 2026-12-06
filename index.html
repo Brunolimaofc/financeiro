@@ -431,6 +431,13 @@
       .linkbtn { background: none; border: none; color: var(--brand); font-weight: 600; padding: 8px 6px; min-height: 36px; }
       .linkbtn:hover { text-decoration: underline; }
       .lock-loading { color: var(--ink-2); }
+      .lock-credit {
+        position: absolute; left: 0; right: 0;
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        margin: 0; text-align: center;
+        font-size: 12px; color: var(--ink-2); opacity: 0.5;
+        pointer-events: none;
+      }
       .lock-spinner {
         width: 46px; height: 46px;
         margin: 6px auto 16px;
@@ -1277,6 +1284,7 @@
             </div>
           </div>
         </div>
+        <p class="lock-credit" id="lock-credit">Feito por Bruno Lima</p>
       </div>
     </section>
 
@@ -1789,6 +1797,7 @@
          onAuthStateChanged troca a tela de login pelo painel. */
       function mostrarLockEstado(estado) {
         $("lock-loading").hidden = estado !== "loading";
+        $("lock-credit").hidden = estado !== "loading";
         $("lock-error").hidden = estado !== "error";
         $("lock-login").hidden = estado !== "login";
         $("lock-pending").hidden = estado !== "pending";
