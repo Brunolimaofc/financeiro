@@ -8,16 +8,20 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
-## Build 66 — 06/12/2026 — opção de notificação no menu "..." e some quando liberada — commit `56d23c46` (painel)
-- Solicitação: "Remove essa notificação daquele lugar e coloca lá no menu, das três bolinhas. E que quando liberado, ele some da da tela, tá? Que não tem precisão se eu já liberei ele ficar ali."
-- O botão "Ativar notificações no aparelho" saiu do painel "Avisos de vencimento" (junto com o texto de dica) e virou um item do menu "...", com ícone de sino e o mesmo rótulo.
-- O item só aparece enquanto as notificações ainda não foram liberadas: depois que a permissão é concedida, ele some do menu e não aparece em lugar nenhum; se a permissão estiver bloqueada nas configurações do navegador, o item também fica escondido.
-- Tocar no item fecha o menu e pede a permissão como antes; o disparo das notificações de vencimento não mudou.
+## Build 68 — 06/12/2026 — assinatura "Feito por Bruno Lima" na tela de carregamento — commit `2996d0fa` (painel)
+- Solicitação: "Na tela de carregamento, coloca assim também, é logo no final assim, bem não muito aparente, mas coloca lá que foi feito por Bruno Lima."
+- Uma linha discreta "Feito por Bruno Lima" no final da tela de carregamento (fonte pequena, cor suave com 50% de opacidade), que aparece só enquanto o aplicativo mostra o carregamento — some quando aparece a tela de login, de erro ou de "Aguardando liberação", e não existe no painel principal.
 
 ## Build 67 — 06/12/2026 — sem o balão duplicado de vencimento — commit `c46428b9` (painel)
 - Solicitação: "se aquela conta estiver próximo ao vencimento e eu ativar a opção de ativar ele cria um outro balão acima sendo que ele podia já pegar esse que tá aí embaixo pra avisar já na notificação que tá ali como vencimento próximo"
 - O painel não dispara mais a notificação do sistema "Financeiro — avisos de vencimento" ao abrir nem ao liberar a permissão: o aviso de contas vencidas e próximas do vencimento agora é só o do próprio painel (sino com selo, painel "Avisos de vencimento" e linhas em vermelho).
 - As notificações em tempo real de contas marcadas com "Avisar", o aviso "Notificações ativadas neste aparelho." e o item do menu "..." que some após a liberação continuam iguais.
+
+## Build 66 — 06/12/2026 — opção de notificação no menu "..." e some quando liberada — commit `56d23c46` (painel)
+- Solicitação: "Remove essa notificação daquele lugar e coloca lá no menu, das três bolinhas. E que quando liberado, ele some da da tela, tá? Que não tem precisão se eu já liberei ele ficar ali."
+- O botão "Ativar notificações no aparelho" saiu do painel "Avisos de vencimento" (junto com o texto de dica) e virou um item do menu "...", com ícone de sino e o mesmo rótulo.
+- O item só aparece enquanto as notificações ainda não foram liberadas: depois que a permissão é concedida, ele some do menu e não aparece em lugar nenhum; se a permissão estiver bloqueada nas configurações do navegador, o item também fica escondido.
+- Tocar no item fecha o menu e pede a permissão como antes; o disparo das notificações de vencimento não mudou.
 
 ## Build 65 — 06/12/2026 — compartilhamento por pessoa e aba Compartilhadas só quando houver conta compartilhada — commit `34fa37f5` (painel)
 - Solicitações: "A aba compartilhar do só será mostrado se alguma conta for marcada como compartilhada. E na opção de compartilhamento, eu vou poder selecionar as pessoas que verão essa conta."
