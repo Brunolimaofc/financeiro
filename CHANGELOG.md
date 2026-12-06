@@ -8,6 +8,11 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 69 — 06/12/2026 — contas avisadas sem pulso na listagem — commit `bef48b16` (painel)
+- Solicitação: "as contas avisadas ficam saltando com um pulso na listagem de baixo, não precisa, se elas já estão notificando ali em cima, então embaixo não precisa ficar saltando"
+- As linhas das contas avisadas na listagem de baixo não pulsam mais: ficam só com o destaque vermelho estático (fundo, borda e brilho), continuando fáceis de identificar.
+- O painel "Avisos de vencimento" de cima mantém o pulso normalmente, e o botão "Avisada", o selo "Avisada por…" e o comportamento de marcar/cancelar o aviso não mudaram.
+
 ## Build 68 — 06/12/2026 — assinatura "Feito por Bruno Lima" na tela de carregamento — commit `2996d0fa` (painel)
 - Solicitação: "Na tela de carregamento, coloca assim também, é logo no final assim, bem não muito aparente, mas coloca lá que foi feito por Bruno Lima."
 - Uma linha discreta "Feito por Bruno Lima" no final da tela de carregamento (fonte pequena, cor suave com 50% de opacidade), que aparece só enquanto o aplicativo mostra o carregamento — some quando aparece a tela de login, de erro ou de "Aguardando liberação", e não existe no painel principal.
