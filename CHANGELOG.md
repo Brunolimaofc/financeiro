@@ -8,6 +8,11 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 70 — 06/12/2026 — avisos unificados: uma linha por conta, com os dois botões — commit `2221a9dc` (painel)
+- Solicitação: "as contas são iguais, a diferença e que o aviso de AVISAR abre outra com o pulso de aviso e as de baixo e a contas a vencer próximas, unifica elas e botos de cancelar aviso e marcar como paga fiquem na mesma notificação"
+- Cada conta aparece uma única vez no painel "Avisos de vencimento": uma conta avisada que também está vencida ou vence nos próximos 5 dias aparece só na seção "Contas avisadas", numa única linha com os dois botões — "Marcar paga" e "Cancelar aviso".
+- Contas avisadas sem vencimento próximo continuam só com "Cancelar aviso"; contas vencidas/próximas sem aviso continuam só com "Marcar paga" na seção delas; seções vazias seguem escondidas. O selo do sino agora conta cada conta uma só vez (as 3 contas do exemplo mostram 3, não 6).
+
 ## Build 69 — 06/12/2026 — contas avisadas sem pulso na listagem — commit `bef48b16` (painel)
 - Solicitação: "as contas avisadas ficam saltando com um pulso na listagem de baixo, não precisa, se elas já estão notificando ali em cima, então embaixo não precisa ficar saltando"
 - As linhas das contas avisadas na listagem de baixo não pulsam mais: ficam só com o destaque vermelho estático (fundo, borda e brilho), continuando fáceis de identificar.
