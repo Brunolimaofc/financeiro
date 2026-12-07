@@ -2,7 +2,7 @@
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#0d3a75" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
@@ -154,6 +154,18 @@
       }
       * { box-sizing: border-box; }
       html { -webkit-text-size-adjust: 100%; }
+      html, body {
+        overflow-x: clip;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+      }
+      html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; }
+      .menu-panel, .sel-confirm-list, .modal-card, .assistant-msgs {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+      }
+      .menu-panel::-webkit-scrollbar, .sel-confirm-list::-webkit-scrollbar,
+      .modal-card::-webkit-scrollbar, .assistant-msgs::-webkit-scrollbar { display: none; width: 0; }
       body {
         margin: 0;
         background: var(--bg);
@@ -1883,7 +1895,7 @@
 
       /* Número da build exibido no rodapé da tela de contas.
          Para atualizar a versão, mude só este número. */
-      var BUILD_NO = 78;
+      var BUILD_NO = 79;
       (function preencherVersao() {
         var el = document.getElementById("build-no");
         if (el) el.textContent = BUILD_NO;
