@@ -8,6 +8,12 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 78 — 07/12/2026 — aba Geral vira Minhas contas — commit `08f89607` (painel)
+- Solicitação: "Troca o nome de contas Geral para algo relacionado a minhas contas tipo só as minhas" (nome escolhido: "Minhas contas")
+- O texto visível da aba "Geral" agora é "Minhas contas", ao lado de "Compartilhadas". As chaves internas (data-dono-tab="geral") e a lógica não mudaram.
+- Textos visíveis que citavam a aba foram atualizados junto: a ajuda do formulário ("Só sua, na aba Minhas contas") e a mensagem do assistente ("fica só na sua aba Minhas contas").
+- As duas abas continuam lado a lado na largura do celular, nos temas claro e escuro. O rodapé agora mostra "Versão 78" (BUILD_NO atualizado no único ponto).
+
 ## Build 77 — 07/12/2026 — digital abre sozinha ao abrir o app (prompt automático na tela de bloqueio) — commit `f9fa1290` (painel)
 - Solicitação: "Quando abri o app já pedir a senha automático, tipo pela digital já abrir menu de botar o dedo."
 - Com o bloqueio de app configurado como digital, ao abrir o painel a tela de bloqueio agora chama o prompt da digital do sistema AUTOMATICAMENTE, uma vez, sem precisar tocar no botão "Usar digital" — o menu de botar o dedo abre sozinho.
