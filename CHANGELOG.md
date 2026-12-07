@@ -8,13 +8,6 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
-## Build 80 — 07/12/2026 — recuperação do bloqueio por código enviado por e-mail — commit `5738cc71` (painel)
-- Solicitação: "Na opção de login, cria uma recuperação de conta que possa ser enviada por e-mail da pessoa, pra que ele digite o código que recebe lá para recuperar o acesso ao aplicativo."
-- Na tela de bloqueio, ao lado de "Esqueci o bloqueio", agora tem "Receber código por e-mail" (vale para PIN, padrão e digital). O código de 6 dígitos vai para o e-mail da conta Google da pessoa, que digita o código para abrir o bloqueio sem sair da conta. O código vale 10 minutos, com no máximo 5 tentativas; reenvio com 60 segundos de espera e no máximo 3 códigos por hora por aparelho. Ao acertar, o bloqueio é removido deste aparelho.
-- O envio usa o EmailJS (conta gratuita, serviço Gmail "Financeiro Gmail") com verificação anti-robô (reCAPTCHA v2) e só o hash do código é guardado no aparelho — o código em texto nunca é guardado. Sem internet, o botão mostra o erro e o caminho continua sendo o "Esqueci o bloqueio".
-- Removidos os avisos antigos da tela de bloqueio e dos diálogos de bloqueio que diziam que o bloqueio vale só neste aparelho, que não é enviado para a nuvem e que sair da conta apaga o bloqueio. Na tela de bloqueio fica só a informação nova da recuperação por e-mail.
-- O rodapé agora mostra "Versão 80" (BUILD_NO atualizado no único ponto).
-
 ## Build 79 — 07/12/2026 — compartilhamento por QR Code e e-mail, cada pessoa com seu próprio painel — commit `5ee6f456` (painel)
 - Solicitação: "Pode seguir com a ideia. Vamos fazer um teste, se eu não gostar a gente reverte" — qualquer pessoa que entrar com o Google tem o próprio painel, só com as próprias contas e as compartilhadas com ela, sem aprovação do Bruno e sem lista de acesso.
 - Cada conta tem o interruptor "Compartilhar" (desligado por padrão); o QR Code e o campo de e-mail só aparecem com ele ligado. Desligar revoga o convite aberto e para todo o compartilhamento da conta.
