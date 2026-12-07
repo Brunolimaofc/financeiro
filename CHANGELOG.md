@@ -8,6 +8,12 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 77 — 07/12/2026 — digital abre sozinha ao abrir o app (prompt automático na tela de bloqueio) — commit `f9fa1290` (painel)
+- Solicitação: "Quando abri o app já pedir a senha automático, tipo pela digital já abrir menu de botar o dedo."
+- Com o bloqueio de app configurado como digital, ao abrir o painel a tela de bloqueio agora chama o prompt da digital do sistema AUTOMATICAMENTE, uma vez, sem precisar tocar no botão "Usar digital" — o menu de botar o dedo abre sozinho.
+- Se o navegador exigir um gesto (NotAllowedError), o usuário cancelar o diálogo, ou a confirmação falhar, não há repetição nem loop: a tela fica com o botão "Usar digital" visível para tocar e tentar de novo. Aparelho sem suporte a WebAuthn continua mostrando a mensagem existente com a oferta de PIN ou padrão.
+- PIN e padrão não mudaram. O rodapé agora mostra "Versão 77" (BUILD_NO atualizado no único ponto). Borda laranja removida, total das próximas, calculadora, bloqueio de app e vermelho das próximas seguem como estavam.
+
 ## Build 76 — 07/12/2026 — vermelho mais forte nas contas próximas do vencimento só na lista principal — commit `3e4aba26` (painel)
 - Solicitação: "Coloca um vermelho mais forte nas próximas do vencimento. Só na pasta de baixo mesmo."
 - As contas próximas do vencimento (`.bill.is-due-soon`) na lista principal de contas ("Contas a pagar", abas Geral e Compartilhadas) agora se destacam com vermelho mais forte: borda no mesmo vermelho das contas vencidas (`var(--danger)`), fundo levemente avermelhado e um anel sutil que reforça a borda, nos temas claro e escuro. A regra fica antes da `.bill.is-avisada` de propósito: se a conta também estiver avisada, o destaque da avisada (mais forte) continua vencendo.
