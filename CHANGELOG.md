@@ -8,6 +8,12 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 76 — 07/12/2026 — vermelho mais forte nas contas próximas do vencimento só na lista principal — commit `3e4aba26` (painel)
+- Solicitação: "Coloca um vermelho mais forte nas próximas do vencimento. Só na pasta de baixo mesmo."
+- As contas próximas do vencimento (`.bill.is-due-soon`) na lista principal de contas ("Contas a pagar", abas Geral e Compartilhadas) agora se destacam com vermelho mais forte: borda no mesmo vermelho das contas vencidas (`var(--danger)`), fundo levemente avermelhado e um anel sutil que reforça a borda, nos temas claro e escuro. A regra fica antes da `.bill.is-avisada` de propósito: se a conta também estiver avisada, o destaque da avisada (mais forte) continua vencendo.
+- Só na lista de baixo: as linhas do painel "Avisos de vencimento" de cima não usam a classe `is-due-soon` e não foram mexidas — grupo de próximas, linha de total, linhas, botões e pulso seguem como estavam. Sem laranja: nenhum `var(--warn)` voltou.
+- O rodapé agora mostra "Versão 76" (BUILD_NO atualizado no único ponto). Calculadora, bloqueio de app e selo "Vence em N dias" seguem como estavam.
+
 ## Build 75 — 07/12/2026 — rodapé com número da versão e "Feito por: Bruno Lima" no final da tela de contas — commit `2c2901da` (painel)
 - Solicitação: "Coloca número da versão e abaixo feito por: Bruno Lima. Lá no final da tela de contas."
 - Novo rodapé discreto no final da tela de contas, abaixo da lista de contas, visível tanto na aba Geral quanto na Compartilhadas: duas linhas centralizadas, "Versão 75" e abaixo "Feito por: Bruno Lima", em cor suave nos temas claro e escuro.
