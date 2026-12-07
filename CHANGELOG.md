@@ -8,6 +8,12 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 75 — 07/12/2026 — rodapé com número da versão e "Feito por: Bruno Lima" no final da tela de contas — commit `2c2901da` (painel)
+- Solicitação: "Coloca número da versão e abaixo feito por: Bruno Lima. Lá no final da tela de contas."
+- Novo rodapé discreto no final da tela de contas, abaixo da lista de contas, visível tanto na aba Geral quanto na Compartilhadas: duas linhas centralizadas, "Versão 75" e abaixo "Feito por: Bruno Lima", em cor suave nos temas claro e escuro.
+- O número da versão vem de uma única constante no código (BUILD_NO), para as próximas builds mudarem só ali. O crédito "Feito por Bruno Lima" da tela de carregamento segue como estava.
+- Borda laranja removida, total das próximas, calculadora e bloqueio de app seguem como estavam.
+
 ## Build 74 — 07/12/2026 — bloqueio de app: PIN de 4 dígitos, padrão e digital — commit `d97be14d` (painel)
 - Solicitação: "Adiciona nos pontinhos a opção de bloqueio de app, 4 dígitos, digital ou padrão."
 - Novo item "Bloqueio de app" (ícone de cadeado) no menu "...", logo abaixo das notificações, mostrando o método ativo quando há um. Ao tocar, abre a configuração no estilo do aplicativo (temas claro e escuro) para escolher o método.
