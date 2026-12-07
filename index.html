@@ -1147,6 +1147,17 @@
       .bill.is-selected { background: color-mix(in srgb, var(--brand) 9%, var(--surface)); }
       .bill.is-paid { opacity: 0.62; }
       .bill.is-overdue { border-color: var(--danger); }
+      /* conta próxima do vencimento: vermelho forte só na lista principal
+         (o painel de avisos de cima não usa esta classe) — borda no mesmo
+         vermelho das vencidas, fundo levemente avermelhado e um anel sutil
+         para a borda parecer mais forte, sem layout shift. Fica antes da
+         avisada de propósito: se a conta também estiver avisada, o
+         destaque da avisada (mais forte) continua vencendo. */
+      .bill.is-due-soon {
+        border-color: var(--danger);
+        background: color-mix(in srgb, var(--danger) 13%, var(--bill-despesa));
+        box-shadow: 0 0 0 1px color-mix(in srgb, var(--danger) 40%, transparent);
+      }
       /* conta avisada: foco vermelho forte por cima do tom leve de despesa/receita,
          enquanto o aviso estiver ativo (some junto quando o aviso é cancelado) */
       .bill.is-avisada {
@@ -1872,7 +1883,7 @@
 
       /* Número da build exibido no rodapé da tela de contas.
          Para atualizar a versão, mude só este número. */
-      var BUILD_NO = 75;
+      var BUILD_NO = 76;
       (function preencherVersao() {
         var el = document.getElementById("build-no");
         if (el) el.textContent = BUILD_NO;
