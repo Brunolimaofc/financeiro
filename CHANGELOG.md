@@ -8,6 +8,11 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 73 — 07/12/2026 — total das próximas no final do grupo e cabeçalho em largura total — commit `20921071` (painel)
+- Solicitação: "Coloca o texto pro final e ajusta a formatação." (print: o título "VENCE HOJE OU NOS PRÓXIMOS 5 DIAS" e o total "3 contas próximas · Total R$ 1.007,76" espremidos lado a lado no cabeçalho, com o título quebrando palavra por palavra em 5 linhas)
+- O texto do total saiu do cabeçalho do grupo e virou uma linha própria no final do grupo das próximas, depois da última conta: quantidade à esquerda ("3 contas próximas") e "Total R$ 1.007,76" à direita, com o valor em IBM Plex Mono, separada por uma linha fina. O título "Vence hoje ou nos próximos 5 dias" agora ocupa a largura total sozinho na sua linha, igual aos outros cabeçalhos. O cálculo do total não mudou (soma só das próximas listadas) e o grupo com o total continua aparecendo só quando há conta próxima a vencer.
+- Borda laranja removida, calculadora, linhas de alerta, botões, contador do sino e pulso seguem como estavam.
+
 ## Build 72 — 07/12/2026 — sem a borda laranja nas contas próximas + total das próximas no painel de avisos + calculadorazinha no topo — commit `9cb6ea5f` (painel)
 - Solicitação: "Remove a borda laranjada daquelas contas que estão perto do vencimento. Tá muito feio." E: "adiciona também o total de contas próximas a vencer... Coloca um total delas ali, pra mim ficar ciente de quanto é que que tem o total... Aí só apareça também quando tiver essas contas a vencer, no caso, próximas." E: "Adiciona também lá no topo, uma calculadorazinha pra caso eu queira usar, uma calculadora no mesmo estilo do aplicativo. Bem bonitinho." E: o ícone da calculadora abre ela por cima das contas, fecha ao tocar fora e o valor digitado fica salvo até ele apagar.
 - A regra `.bill.is-due-soon { border-color: var(--warn); }` foi apagada: as contas perto do vencimento agora usam a borda normal, igual a todas as outras contas. O selo "Vence em 4 dias", o fundo do cartão e o painel "Avisos de vencimento" seguem como estavam.
