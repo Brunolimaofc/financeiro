@@ -8,6 +8,13 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 82 — 07/12/2026 — avisos de vencimento compactos, botão "Marcar paga" ao lado — commit `35cb41db` (painel)
+- Solicitação: "Esses avisos de vencimento dias próximos está ocupando muito espaço cada conta. Tenta fazer com que ele ocupe menos espaço e deixe mais completo assim pro lado direito. É, eu tô vendo que está ocupando muito espaço tipo tem mais espaço pro lado o botão tá embaixo tenta fazer com que ele fique mais compacto e fácil acesso pra botar que foi pago também".
+- Cada aviso era 3 linhas: nome e vencimento ocupavam a largura toda e o valor com o botão desciam para baixo.
+- Agora o aviso é uma linha compacta: nome e vencimento à esquerda, valor e botão "Marcar paga" empilhados à direita (lado direito preenchido, botão ao lado e fácil de alcançar).
+- Vale também para as contas avisadas (com "Cancelar aviso"): valor e botões empilhados à direita.
+- O rodapé agora mostra "Versão 82" (BUILD_NO atualizado no único ponto).
+
 ## Build 81 — 07/12/2026 — botão marcar como paga transparente, só preenche ao marcar — commit `31c5447b` (painel)
 - Correção do Bruno: "Deixa ele transparente, sem esse negócio branco feio aí. Então, deixa ele transparente, é só quando eu marcar que ele vai preencher com visto, a mesma coisa também por contas a pagar".
 - O disco cinza da Build 80 foi removido: o círculo em aberto voltou a ser transparente, sem preenchimento.
