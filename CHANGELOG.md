@@ -8,6 +8,15 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 79 — 07/12/2026 — compartilhamento por QR Code e e-mail, cada pessoa com seu próprio painel — commit `5ee6f456` (painel)
+- Solicitação: "Pode seguir com a ideia. Vamos fazer um teste, se eu não gostar a gente reverte" — qualquer pessoa que entrar com o Google tem o próprio painel, só com as próprias contas e as compartilhadas com ela, sem aprovação do Bruno e sem lista de acesso.
+- Cada conta tem o interruptor "Compartilhar" (desligado por padrão); o QR Code e o campo de e-mail só aparecem com ele ligado. Desligar revoga o convite aberto e para todo o compartilhamento da conta.
+- Compartilhar por QR Code: quem escaneia vê o convite e aceita. Compartilhar por e-mail: a pessoa recebe o convite no aplicativo. O convite não expira por tempo — fica pendente até aceitar, recusar ou cancelar.
+- O convite aparece como cartão persistente, com Aceitar, Recusar ou Cancelar. Quem enviou recebe um aviso no aplicativo quando aceitam ou recusam. O sino mostra um selo com a quantidade de convites pendentes, e o menu "..." tem "Convites pendentes (N)".
+- Ao aceitar, a conta entra automaticamente na aba Compartilhadas de quem aceitou. A conta compartilhada é a mesma para os dois: marcar como paga, mudar valor/dia ou avisar vale para os dois lados.
+- Regras do Firestore v7 publicadas: leitura por donoUid ou lista de compartilhamento, convites em convites/{contaId}, pagamentos e avisos com leitores. Limite: um convite pendente por conta por vez — um novo convite sobrescreve o anterior.
+- O rodapé agora mostra "Versão 79" (BUILD_NO atualizado no único ponto).
+
 ## Build 78 — 07/12/2026 — aba Geral vira Minhas contas — commit `08f89607` (painel)
 - Solicitação: "Troca o nome de contas Geral para algo relacionado a minhas contas tipo só as minhas" (nome escolhido: "Minhas contas")
 - O texto visível da aba "Geral" agora é "Minhas contas", ao lado de "Compartilhadas". As chaves internas (data-dono-tab="geral") e a lógica não mudaram.
