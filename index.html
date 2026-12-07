@@ -909,10 +909,11 @@
         border-radius: 10px;
         padding: 9px 12px;
       }
-      /* nome e vencimento ocupam a largura toda da linha do aviso; o valor
-         e os botões descem para a linha de baixo, sem espremer o texto
-         numa coluna estreita em telas pequenas */
-      .alert-main { flex: 1 1 100%; min-width: 0; }
+      /* layout compacto: nome e vencimento à esquerda, valor e botões
+         empilhados à direita (alert-side), para cada aviso ocupar só
+         2 linhas e o botão "Marcar paga" ficar ao lado, fácil de alcançar */
+      .alert-main { flex: 1 1 0; min-width: 0; }
+      .alert-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
       .alert-name { font-weight: 700; font-size: 14.5px; overflow-wrap: anywhere; }
       .alert-when { font-size: 13px; color: var(--ink-2); }
       .alert-row.is-overdue .alert-when { color: var(--danger); font-weight: 600; }
@@ -1895,7 +1896,7 @@
 
       /* Número da build exibido no rodapé da tela de contas.
          Para atualizar a versão, mude só este número. */
-      var BUILD_NO = 81;
+      var BUILD_NO = 82;
       (function preencherVersao() {
         var el = document.getElementById("build-no");
         if (el) el.textContent = BUILD_NO;
@@ -3659,8 +3660,8 @@
         return '<li class="alert-row' + (oc.atrasada ? " is-overdue" : "") + (oc.diasAte === 0 && !oc.atrasada ? " is-today" : "") + '">'
           + '<div class="alert-main"><div class="alert-name">' + nome + '</div>'
           + '<div class="alert-when">' + esc(textoQuandoAlerta(oc)) + "</div></div>"
-          + '<span class="alert-amount">' + fmtBRL.format(Number(c.valor) || 0) + "</span>"
-          + '<button type="button" class="alert-pay" data-alert-pay="' + esc(c.id) + '" data-mes="' + esc(oc.mes) + '">Marcar paga</button>'
+          + '<div class="alert-side"><span class="alert-amount">' + fmtBRL.format(Number(c.valor) || 0) + "</span>"
+          + '<button type="button" class="alert-pay" data-alert-pay="' + esc(c.id) + '" data-mes="' + esc(oc.mes) + '">Marcar paga</button></div>'
           + "</li>";
       }
 
@@ -3676,9 +3677,9 @@
         return '<li class="alert-row is-aviso">'
           + '<div class="alert-main"><div class="alert-name">' + nome + '</div>'
           + '<div class="alert-when">' + esc(textoQuandoAlerta(oc)) + (quem ? " • Avisada por " + esc(quem) : "") + "</div></div>"
-          + '<span class="alert-amount">' + fmtBRL.format(Number(c.valor) || 0) + "</span>"
+          + '<div class="alert-side"><span class="alert-amount">' + fmtBRL.format(Number(c.valor) || 0) + "</span>"
           + btnPaga
-          + '<button type="button" class="alert-unflag" data-alert-unflag="' + esc(c.id) + '" data-mes="' + esc(oc.mes) + '">Cancelar aviso</button>'
+          + '<button type="button" class="alert-unflag" data-alert-unflag="' + esc(c.id) + '" data-mes="' + esc(oc.mes) + '">Cancelar aviso</button></div>'
           + "</li>";
       }
 
