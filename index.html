@@ -1883,7 +1883,7 @@
 
       /* Número da build exibido no rodapé da tela de contas.
          Para atualizar a versão, mude só este número. */
-      var BUILD_NO = 76;
+      var BUILD_NO = 77;
       (function preencherVersao() {
         var el = document.getElementById("build-no");
         if (el) el.textContent = BUILD_NO;
@@ -4409,6 +4409,12 @@
           });
         } else {
           sub.textContent = "Use a sua digital para continuar.";
+          /* Build 77: abre o prompt da digital sozinho, uma vez, ao abrir
+             a tela de bloqueio. Se o navegador exigir um gesto
+             (NotAllowedError) ou o usuário cancelar, tentarDigitalNaTela
+             só mostra a mensagem e a tela fica com o botão "Usar digital"
+             para tocar e tentar de novo — sem repetir nem entrar em loop. */
+          tentarDigitalNaTela();
         }
       }
       function tentarDigitalNaTela() {
