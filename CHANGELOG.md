@@ -8,6 +8,13 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 79 — 07/12/2026 — desliga o zoom de pinça e esconde a barra lateral de rolagem — commit `a503c388` (painel)
+- Solicitação: "se eu usar os dois dedos como pinça na tela ele diminui a tela do app e fica área vazias" e "não precisa ter a barra lateral de rolagem".
+- O zoom de pinça foi desligado no viewport (maximum-scale=1, user-scalable=no): o aplicativo fica sempre em tela cheia, como um app nativo, sem encolher e sem áreas vazias.
+- A barra lateral de rolagem foi escondida visualmente (página e áreas internas), mas a rolagem continua funcionando — a lista de contas rola normal, só a barra some.
+- Rede de segurança contra áreas vazias na horizontal (overflow-x: clip); o cabeçalho fixo continua funcionando.
+- O rodapé agora mostra "Versão 79" (BUILD_NO atualizado no único ponto).
+
 ## Build 78 — 07/12/2026 — aba Geral vira Minhas contas — commit `08f89607` (painel)
 - Solicitação: "Troca o nome de contas Geral para algo relacionado a minhas contas tipo só as minhas" (nome escolhido: "Minhas contas")
 - O texto visível da aba "Geral" agora é "Minhas contas", ao lado de "Compartilhadas". As chaves internas (data-dono-tab="geral") e a lógica não mudaram.
