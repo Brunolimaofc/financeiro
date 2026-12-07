@@ -438,6 +438,14 @@
         font-size: 12px; color: var(--ink-2); opacity: 0.5;
         pointer-events: none;
       }
+      .app-footer {
+        margin-top: 34px;
+        padding: 6px 0 calc(10px + env(safe-area-inset-bottom, 0px));
+        text-align: center;
+        font-size: 12px; line-height: 1.7;
+        color: var(--ink-2); opacity: 0.55;
+      }
+      .app-footer p { margin: 0; }
       .lock-spinner {
         width: 46px; height: 46px;
         margin: 6px auto 16px;
@@ -1803,6 +1811,11 @@
             <button class="btn btn-receita" id="btn-new-receita-empty" type="button">Nova receita</button>
           </div>
         </div>
+
+        <footer class="app-footer">
+          <p>Versão <span id="build-no"></span></p>
+          <p>Feito por: Bruno Lima</p>
+        </footer>
       </div>
 
       <!-- ============ ASSISTENTE (bolha flutuante) ============ -->
@@ -1856,6 +1869,14 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
     <script>
       "use strict";
+
+      /* Número da build exibido no rodapé da tela de contas.
+         Para atualizar a versão, mude só este número. */
+      var BUILD_NO = 75;
+      (function preencherVersao() {
+        var el = document.getElementById("build-no");
+        if (el) el.textContent = BUILD_NO;
+      })();
 
       /* ================= theme ================= */
       var THEME_KEY = "dmf.theme";
