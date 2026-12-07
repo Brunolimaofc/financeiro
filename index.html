@@ -727,7 +727,9 @@
       }
       .alert-pay:hover { background: var(--brand-strong); }
       .chip-soon { background: var(--warn-soft); color: var(--warn); }
-      .bill.is-due-soon { border-color: var(--warn); }
+      /* total somado das contas próximas a vencer, à direita do título do grupo */
+      .alerts-group > h3.with-total { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+      .alerts-group-total { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; white-space: nowrap; }
 
       /* ---------- cartões de seção (resumo do ano) ---------- */
       .chart-card {
@@ -1462,7 +1464,7 @@
             <ul class="alert-list" id="alerts-vencidas"></ul>
           </div>
           <div class="alerts-group g-soon" id="alerts-proximas-wrap" hidden>
-            <h3>Vence hoje ou nos próximos 5 dias</h3>
+            <h3 class="with-total">Vence hoje ou nos próximos 5 dias <span class="alerts-group-total" id="alerts-proximas-total"></span></h3>
             <ul class="alert-list" id="alerts-proximas"></ul>
           </div>
         </div>
@@ -3223,6 +3225,10 @@
         $("alerts-avisos").innerHTML = alertas.avisadas.map(linhaAvisoHtml).join("");
         $("alerts-vencidas").innerHTML = alertas.vencidas.map(linhaAlertaHtml).join("");
         $("alerts-proximas").innerHTML = alertas.proximas.map(linhaAlertaHtml).join("");
+        var totalProximas = alertas.proximas.reduce(function (s, oc) { return s + (Number(oc.conta.valor) || 0); }, 0);
+        $("alerts-proximas-total").textContent = alertas.proximas.length
+          ? (alertas.proximas.length === 1 ? "1 conta próxima" : alertas.proximas.length + " contas próximas") + " · Total " + fmtBRL.format(totalProximas)
+          : "";
         atualizarBotaoNotifPerm();
         notificarAvisosNoAparelho(alertas.avisadas);
       }
