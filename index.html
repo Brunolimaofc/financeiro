@@ -483,6 +483,80 @@
       #btn-today { display: none; font-size: 13px; padding: 2px 4px; min-height: 28px; }
       #btn-today.show { display: inline-block; }
       .appbar-actions { display: flex; align-items: center; gap: 8px; }
+
+      /* ---------- calculadora flutuante ---------- */
+      .calc-wrap { position: relative; flex: none; }
+      #btn-calc[aria-expanded="true"] { color: var(--brand); border-color: var(--brand); background: var(--brand-soft); }
+      .calc-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 74;
+        background: transparent;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .calc-backdrop[hidden] { display: none; }
+      .calc-panel {
+        position: absolute;
+        top: calc(100% + 10px);
+        right: 0;
+        z-index: 75;
+        width: 272px;
+        max-width: calc(100vw - 24px);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        padding: 14px;
+      }
+      .calc-panel[hidden] { display: none; }
+      .calc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+      .calc-title { font-family: "Sora", "Public Sans", sans-serif; font-size: 15px; font-weight: 700; }
+      .calc-close {
+        width: 32px; height: 32px; flex: none;
+        display: inline-flex; align-items: center; justify-content: center;
+        border: 1px solid var(--line); border-radius: 999px;
+        background: var(--surface); color: var(--ink-2);
+      }
+      .calc-close:hover { color: var(--ink); border-color: var(--ink-2); }
+      .calc-close svg { width: 15px; height: 15px; }
+      .calc-display {
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px 14px 12px;
+        text-align: right;
+        overflow: hidden;
+      }
+      .calc-history {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 13px; color: var(--ink-2);
+        min-height: 18px;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .calc-value {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 28px; font-weight: 600; line-height: 1.2;
+        white-space: nowrap; overflow: hidden;
+      }
+      .calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+      .calc-key {
+        min-height: 48px;
+        border: 1px solid var(--line); border-radius: 12px;
+        background: var(--surface);
+        color: var(--ink);
+        font-family: "Public Sans", sans-serif;
+        font-size: 17px; font-weight: 600;
+        -webkit-tap-highlight-color: transparent;
+        transition: background 0.13s ease, transform 0.1s ease;
+      }
+      .calc-key:hover { background: var(--surface-2); }
+      .calc-key:active { transform: scale(0.96); }
+      .calc-key.op { background: var(--brand-soft); color: var(--brand); border-color: transparent; font-size: 19px; }
+      .calc-key.op:hover { background: var(--brand-soft); filter: brightness(1.05); }
+      .calc-key.eq { background: var(--brand); color: var(--on-brand); border-color: transparent; font-size: 19px; }
+      .calc-key.eq:hover { background: var(--brand-strong); }
+      .calc-key.clear { color: var(--danger); }
+      .calc-key.span2 { grid-column: span 2; }
       /* indicador de conexão: pulso contínuo, verde conectado / vermelho sem internet */
       #conn-dot { --dot: var(--ink-2); width: 10px; height: 10px; border-radius: 999px; background: var(--dot); flex: none; }
       #conn-dot.on { --dot: var(--online); }
@@ -1320,6 +1394,45 @@
               </button>
               <span id="notif-badge" aria-hidden="true"></span>
             </span>
+            <div class="calc-wrap" id="calcwrap">
+              <button class="iconbtn" id="btn-calc" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="calc-panel" aria-label="Abrir calculadora" title="Calculadora">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6.5h8"/><path d="M8 11h.01"/><path d="M12 11h.01"/><path d="M16 11h.01"/><path d="M8 15h.01"/><path d="M12 15h.01"/><path d="M16 15h.01"/><path d="M8 19h.01"/><path d="M12 19h.01"/><path d="M16 19h.01"/></svg>
+              </button>
+              <div class="calc-backdrop" id="calc-backdrop" hidden></div>
+              <div class="calc-panel" id="calc-panel" role="dialog" aria-label="Calculadora" hidden>
+                <div class="calc-head">
+                  <span class="calc-title">Calculadora</span>
+                  <button class="calc-close" id="btn-calc-close" type="button" aria-label="Fechar calculadora">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                  </button>
+                </div>
+                <div class="calc-display">
+                  <div class="calc-history" id="calc-history">&nbsp;</div>
+                  <div class="calc-value" id="calc-value">0</div>
+                </div>
+                <div class="calc-keys">
+                  <button class="calc-key clear" type="button" data-calc="clear" aria-label="Limpar tudo">C</button>
+                  <button class="calc-key" type="button" data-calc="back" aria-label="Apagar último dígito">⌫</button>
+                  <button class="calc-key op" type="button" data-calc="pct" aria-label="Porcentagem">%</button>
+                  <button class="calc-key op" type="button" data-calc="op:div" aria-label="Dividir">÷</button>
+                  <button class="calc-key" type="button" data-calc="d:7">7</button>
+                  <button class="calc-key" type="button" data-calc="d:8">8</button>
+                  <button class="calc-key" type="button" data-calc="d:9">9</button>
+                  <button class="calc-key op" type="button" data-calc="op:mul" aria-label="Multiplicar">×</button>
+                  <button class="calc-key" type="button" data-calc="d:4">4</button>
+                  <button class="calc-key" type="button" data-calc="d:5">5</button>
+                  <button class="calc-key" type="button" data-calc="d:6">6</button>
+                  <button class="calc-key op" type="button" data-calc="op:sub" aria-label="Subtrair">−</button>
+                  <button class="calc-key" type="button" data-calc="d:1">1</button>
+                  <button class="calc-key" type="button" data-calc="d:2">2</button>
+                  <button class="calc-key" type="button" data-calc="d:3">3</button>
+                  <button class="calc-key op" type="button" data-calc="op:add" aria-label="Somar">+</button>
+                  <button class="calc-key span2" type="button" data-calc="d:0">0</button>
+                  <button class="calc-key" type="button" data-calc="dec" aria-label="Separador decimal">,</button>
+                  <button class="calc-key eq" type="button" data-calc="eq" aria-label="Igual">=</button>
+                </div>
+              </div>
+            </div>
             <div class="topmenu" id="topmenu">
               <button class="iconbtn" id="btn-menu" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu-panel" aria-label="Abrir menu" title="Menu">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="5" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.4" fill="currentColor" stroke="none"/></svg>
@@ -1693,6 +1806,184 @@
         if (ev.key === "Escape") fecharMenu();
       });
       document.getElementById("btn-lock-now").addEventListener("click", fecharMenu);
+
+      /* ================= calculadora =================
+         Independente: não escreve no Firestore nem mexe nas contas.
+         O valor digitado fica salvo no aparelho (localStorage) e volta
+         quando a calculadora abre de novo; só some no C ou no ⌫. */
+      var CALC_STORE_KEY = "dmf.calc.v1";
+      var calcState = { cur: "0", acc: null, op: null, wait: false, hist: "" };
+      function cEl(id) { return document.getElementById(id); }
+      function calcSave() {
+        try { localStorage.setItem(CALC_STORE_KEY, JSON.stringify(calcState)); } catch (e) {}
+      }
+      function calcLoad() {
+        try {
+          var raw = localStorage.getItem(CALC_STORE_KEY);
+          if (!raw) return;
+          var o = JSON.parse(raw);
+          if (o && typeof o.cur === "string" && o.cur) {
+            calcState = {
+              cur: o.cur,
+              acc: typeof o.acc === "number" && isFinite(o.acc) ? o.acc : null,
+              op: o.op === "add" || o.op === "sub" || o.op === "mul" || o.op === "div" ? o.op : null,
+              wait: !!o.wait,
+              hist: typeof o.hist === "string" ? o.hist : ""
+            };
+            if (calcState.acc === null) calcState.op = null;
+          }
+        } catch (e) {}
+      }
+      var CALC_SYM = { add: "+", sub: "−", mul: "×", div: "÷" };
+      function calcParse() {
+        return parseFloat(String(calcState.cur).replace(/\./g, "").replace(",", "."));
+      }
+      function calcFmt(n) {
+        if (typeof n !== "number" || !isFinite(n) || isNaN(n)) return "Erro";
+        var r = parseFloat(n.toPrecision(12));
+        return r.toLocaleString("pt-BR", { maximumFractionDigits: 8 });
+      }
+      function calcApply(a, b, op) {
+        if (op === "add") return a + b;
+        if (op === "sub") return a - b;
+        if (op === "mul") return a * b;
+        if (op === "div") return b === 0 ? null : a / b;
+        return b;
+      }
+      function calcRender() {
+        var v = cEl("calc-value");
+        if (!v) return;
+        v.textContent = calcState.cur;
+        v.style.fontSize = calcState.cur.length > 14 ? "19px" : calcState.cur.length > 10 ? "23px" : "28px";
+        var h = cEl("calc-history");
+        if (h) h.textContent = calcState.hist || "\u00a0";
+      }
+      function calcErro() {
+        calcState = { cur: "Erro", acc: null, op: null, wait: true, hist: "" };
+        calcSave(); calcRender();
+      }
+      function calcDigit(d) {
+        if (calcState.cur === "Erro" || calcState.wait) { calcState.cur = d; calcState.wait = false; }
+        else if (calcState.cur === "0") calcState.cur = d;
+        else if (calcState.cur.replace(/[^0-9]/g, "").length < 16) calcState.cur += d;
+        calcSave(); calcRender();
+      }
+      function calcDec() {
+        if (calcState.cur === "Erro" || calcState.wait) { calcState.cur = "0,"; calcState.wait = false; }
+        else if (calcState.cur.indexOf(",") === -1) calcState.cur += ",";
+        calcSave(); calcRender();
+      }
+      function calcSetOp(next) {
+        if (calcState.cur === "Erro") return;
+        var val = calcParse();
+        if (isNaN(val)) return;
+        if (calcState.acc === null) {
+          calcState.acc = val;
+        } else if (calcState.op && !calcState.wait) {
+          var res = calcApply(calcState.acc, val, calcState.op);
+          if (res === null || !isFinite(res)) { calcErro(); return; }
+          calcState.acc = res;
+          calcState.cur = calcFmt(res);
+        }
+        calcState.op = next;
+        calcState.wait = true;
+        calcState.hist = calcFmt(calcState.acc) + " " + CALC_SYM[next];
+        calcSave(); calcRender();
+      }
+      function calcEq() {
+        if (calcState.cur === "Erro" || !calcState.op || calcState.acc === null) return;
+        var val = calcParse();
+        if (isNaN(val)) return;
+        var res = calcApply(calcState.acc, val, calcState.op);
+        var hist = calcFmt(calcState.acc) + " " + CALC_SYM[calcState.op] + " " + calcFmt(val) + " =";
+        if (res === null || !isFinite(res)) { calcErro(); return; }
+        calcState = { cur: calcFmt(res), acc: null, op: null, wait: true, hist: hist };
+        calcSave(); calcRender();
+      }
+      function calcPct() {
+        if (calcState.cur === "Erro") return;
+        var val = calcParse();
+        if (isNaN(val)) return;
+        calcState.cur = calcFmt(val / 100);
+        calcState.wait = false;
+        calcSave(); calcRender();
+      }
+      function calcClear() {
+        calcState = { cur: "0", acc: null, op: null, wait: false, hist: "" };
+        calcSave(); calcRender();
+      }
+      function calcBack() {
+        if (calcState.wait || calcState.cur === "Erro") return;
+        calcState.cur = calcState.cur.length <= 1 ? "0" : calcState.cur.slice(0, -1);
+        if (calcState.cur === "" || calcState.cur === "-") calcState.cur = "0";
+        calcSave(); calcRender();
+      }
+      function calcInput(token) {
+        if (!token) return;
+        if (token.indexOf("d:") === 0) calcDigit(token.slice(2));
+        else if (token.indexOf("op:") === 0) calcSetOp(token.slice(3));
+        else if (token === "dec") calcDec();
+        else if (token === "eq") calcEq();
+        else if (token === "pct") calcPct();
+        else if (token === "clear") calcClear();
+        else if (token === "back") calcBack();
+      }
+      function fecharCalc() {
+        var panel = cEl("calc-panel");
+        if (panel && !panel.hidden) {
+          calcSave();
+          panel.hidden = true;
+          cEl("btn-calc").setAttribute("aria-expanded", "false");
+        }
+        var bd = cEl("calc-backdrop");
+        if (bd) bd.hidden = true;
+      }
+      cEl("btn-calc").addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        var panel = cEl("calc-panel");
+        var abrir = panel.hidden;
+        if (abrir) {
+          fecharMenu();
+          calcRender();
+          panel.hidden = false;
+          cEl("calc-backdrop").hidden = false;
+          this.setAttribute("aria-expanded", "true");
+        } else {
+          fecharCalc();
+        }
+      });
+      cEl("calc-backdrop").addEventListener("click", fecharCalc);
+      cEl("btn-calc-close").addEventListener("click", fecharCalc);
+      cEl("calc-panel").addEventListener("click", function (ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest("[data-calc]") : null;
+        if (btn) calcInput(btn.getAttribute("data-calc"));
+      });
+      document.addEventListener("click", function (ev) {
+        var wrap = cEl("calcwrap");
+        var panel = cEl("calc-panel");
+        if (wrap && panel && !panel.hidden && !wrap.contains(ev.target)) fecharCalc();
+      });
+      document.addEventListener("keydown", function (ev) {
+        var panel = cEl("calc-panel");
+        if (!panel || panel.hidden) return;
+        if (ev.key === "Escape") { fecharCalc(); return; }
+        var t = ev.target;
+        if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+        var k = ev.key;
+        if (/^[0-9]$/.test(k)) calcDigit(k);
+        else if (k === "." || k === ",") calcDec();
+        else if (k === "+") calcSetOp("add");
+        else if (k === "-") calcSetOp("sub");
+        else if (k === "*") { ev.preventDefault(); calcSetOp("mul"); }
+        else if (k === "/") { ev.preventDefault(); calcSetOp("div"); }
+        else if (k === "%") calcPct();
+        else if (k === "Enter" || k === "=") { ev.preventDefault(); calcEq(); }
+        else if (k === "Backspace") calcBack();
+        else if (k === "Delete") calcClear();
+        else return;
+      });
+      calcLoad();
+      calcRender();
 
       /* ================= helpers ================= */
       function $(id) { return document.getElementById(id); }
