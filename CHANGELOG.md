@@ -8,6 +8,13 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 80 — 07/12/2026 — botão marcar como paga sem cor (círculo cinza neutro) — commit `b1bd8fb0` (painel)
+- Solicitação: "Ajusta o botão de marcar como paga como sem cor o círculo pois ficou invisível na cor verde nessa conta a receber em aberto".
+- O círculo de marcar como paga/recebida, quando a conta está em aberto, era transparente com borda fraca e sumia no verde da receita (e no vermelho da despesa), porque o fundo do cartão aparecia através dele.
+- Agora o círculo em aberto é um disco cinza neutro e opaco (#8e9aa8): sem cor verde ou vermelha, bem visível nos cartões de receita e de despesa, no modo claro e no escuro.
+- O estado pago não muda: continua com a cor do painel e o check visível; a seleção de contas também não muda.
+- O rodapé agora mostra "Versão 80" (BUILD_NO atualizado no único ponto).
+
 ## Build 79 — 07/12/2026 — desliga o zoom de pinça e esconde a barra lateral de rolagem — commit `a503c388` (painel)
 - Solicitação: "se eu usar os dois dedos como pinça na tela ele diminui a tela do app e fica área vazias" e "não precisa ter a barra lateral de rolagem".
 - O zoom de pinça foi desligado no viewport (maximum-scale=1, user-scalable=no): o aplicativo fica sempre em tela cheia, como um app nativo, sem encolher e sem áreas vazias.
