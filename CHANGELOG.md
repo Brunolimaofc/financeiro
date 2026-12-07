@@ -8,6 +8,13 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 81 — 07/12/2026 — botão marcar como paga transparente, só preenche ao marcar — commit `31c5447b` (painel)
+- Correção do Bruno: "Deixa ele transparente, sem esse negócio branco feio aí. Então, deixa ele transparente, é só quando eu marcar que ele vai preencher com visto, a mesma coisa também por contas a pagar".
+- O disco cinza da Build 80 foi removido: o círculo em aberto voltou a ser transparente, sem preenchimento.
+- Para ele não sumir no verde/vermelho, a borda agora é bem visível (cinza neutro que muda com o tema), nos cartões de receita e de despesa, no modo claro e no escuro.
+- Só preenche com a cor do painel e o visto quando a conta é marcada como paga/recebida; a seleção de contas não muda.
+- O rodapé agora mostra "Versão 81" (BUILD_NO atualizado no único ponto).
+
 ## Build 80 — 07/12/2026 — botão marcar como paga sem cor (círculo cinza neutro) — commit `b1bd8fb0` (painel)
 - Solicitação: "Ajusta o botão de marcar como paga como sem cor o círculo pois ficou invisível na cor verde nessa conta a receber em aberto".
 - O círculo de marcar como paga/recebida, quando a conta está em aberto, era transparente com borda fraca e sumia no verde da receita (e no vermelho da despesa), porque o fundo do cartão aparecia através dele.
