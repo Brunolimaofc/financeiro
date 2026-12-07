@@ -8,6 +8,14 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 74 — 07/12/2026 — bloqueio de app: PIN de 4 dígitos, padrão e digital — commit `d97be14d` (painel)
+- Solicitação: "Adiciona nos pontinhos a opção de bloqueio de app, 4 dígitos, digital ou padrão."
+- Novo item "Bloqueio de app" (ícone de cadeado) no menu "...", logo abaixo das notificações, mostrando o método ativo quando há um. Ao tocar, abre a configuração no estilo do aplicativo (temas claro e escuro) para escolher o método.
+- PIN de 4 dígitos: digitado duas vezes para confirmar, com teclado de 4 bolinhas; padrão: desenhado duas vezes na grade 3×3 (mínimo de 4 pontos); digital: registrada via WebAuthn do aparelho (autenticador de plataforma). Só o hash SHA-256 do PIN/padrão ou o ID da credencial ficam guardados no aparelho (localStorage) — nunca o PIN ou o padrão em claro, e nada vai para a nuvem.
+- Com o bloqueio ativo, ao abrir o painel (depois do login com Google, que não é bloqueado) aparece a tela de bloqueio com o método configurado. Dá para alterar o método ou remover o bloqueio nas configurações, após confirmar o bloqueio atual. "Esqueci o bloqueio" sai da conta Google e apaga o bloqueio ao entrar de novo — os dados seguem seguros no Firestore.
+- Se o aparelho/navegador não suportar digital, a tela avisa com clareza e oferece PIN ou padrão, sem travar nada. O bloqueio é só deste aparelho e não afeta o telefone da outra pessoa.
+- "Sair da conta", calculadora e o total das próximas no painel de avisos seguem como estavam.
+
 ## Build 73 — 07/12/2026 — total das próximas no final do grupo e cabeçalho em largura total — commit `20921071` (painel)
 - Solicitação: "Coloca o texto pro final e ajusta a formatação." (print: o título "VENCE HOJE OU NOS PRÓXIMOS 5 DIAS" e o total "3 contas próximas · Total R$ 1.007,76" espremidos lado a lado no cabeçalho, com o título quebrando palavra por palavra em 5 linhas)
 - O texto do total saiu do cabeçalho do grupo e virou uma linha própria no final do grupo das próximas, depois da última conta: quantidade à esquerda ("3 contas próximas") e "Total R$ 1.007,76" à direita, com o valor em IBM Plex Mono, separada por uma linha fina. O título "Vence hoje ou nos próximos 5 dias" agora ocupa a largura total sozinho na sua linha, igual aos outros cabeçalhos. O cálculo do total não mudou (soma só das próximas listadas) e o grupo com o total continua aparecendo só quando há conta próxima a vencer.
