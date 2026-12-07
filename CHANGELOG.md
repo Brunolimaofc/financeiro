@@ -8,6 +8,11 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 72 — 07/12/2026 — sem a borda laranja nas contas próximas + total das próximas no painel de avisos — commit `b3dc7f6f` (painel)
+- Solicitação: "Remove a borda laranjada daquelas contas que estão perto do vencimento. Tá muito feio." E: "adiciona também o total de contas próximas a vencer... Coloca um total delas ali, pra mim ficar ciente de quanto é que que tem o total... Aí só apareça também quando tiver essas contas a vencer, no caso, próximas."
+- A regra `.bill.is-due-soon { border-color: var(--warn); }` foi apagada: as contas perto do vencimento agora usam a borda normal, igual a todas as outras contas. O selo "Vence em 4 dias", o fundo do cartão e o painel "Avisos de vencimento" seguem como estavam.
+- No painel "Avisos de vencimento", o grupo "Vence hoje ou nos próximos 5 dias" agora mostra, à direita do título, a quantidade e o total somado só das contas próximas listadas ali — por exemplo, "3 contas próximas · Total R$ 1.007,76". O total só aparece quando há alguma conta próxima; sem nenhuma, a seção inteira continua oculta como antes. Vencidas e avisadas não entram na soma.
+
 ## Build 71 — 06/12/2026 — linha de aviso sem deformar: texto em cima, botões embaixo — commit `0fb17e58` (painel)
 - Solicitação: "Porém ficou deformada." (print: o nome e o vencimento da conta avisada espremidos numa coluna estreita, quebrando palavra por palavra, com o valor e os dois botões apertados no topo)
 - A linha do aviso agora quebra de forma que o nome da conta e o texto de vencimento ocupam a largura toda, e o valor com os botões "Marcar paga" e "Cancelar aviso" ficam juntos numa linha abaixo, sem espremer nada. Vale para a linha da conta avisada e para as demais linhas de aviso.
