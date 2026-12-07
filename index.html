@@ -1754,7 +1754,7 @@
         </div>
 
         <div class="owner-tabs" role="tablist" aria-label="Suas contas ou as compartilhadas">
-          <button type="button" class="owner-tab selected" data-dono-tab="geral" role="tab" aria-selected="true">Geral</button>
+          <button type="button" class="owner-tab selected" data-dono-tab="geral" role="tab" aria-selected="true">Minhas contas</button>
           <button type="button" class="owner-tab" data-dono-tab="compartilhadas" role="tab" aria-selected="false">Compartilhadas</button>
         </div>
 
@@ -1883,7 +1883,7 @@
 
       /* Número da build exibido no rodapé da tela de contas.
          Para atualizar a versão, mude só este número. */
-      var BUILD_NO = 77;
+      var BUILD_NO = 78;
       (function preencherVersao() {
         var el = document.getElementById("build-no");
         if (el) el.textContent = BUILD_NO;
@@ -5744,7 +5744,7 @@
           + "<li><strong>" + esc(p.nome) + "</strong> — " + fmtBRL.format(p.valor) + "</li>"
           + "<li>" + (ehRec ? "Recebe" : "Vence") + " dia " + p.dia + "</li>"
           + "<li>" + esc(rotuloTipoAssistente(p)) + "</li>"
-          + "<li>" + (p.compartilhada ? "Compartilhada com a outra pessoa" : "Só sua, na aba Geral") + "</li>"
+          + "<li>" + (p.compartilhada ? "Compartilhada com a outra pessoa" : "Só sua, na aba Minhas contas") + "</li>"
           + "<li>Categoria: " + esc(p.categoria) + "</li>"
           + "</ul>"
           + '<div class="pending-actions">'
@@ -5832,7 +5832,7 @@
         msgAssistente("user", texto);
         var t = texto.toLowerCase();
         if (/^(ajuda|como (uso|funciona)|o que (você|voce) (faz|sabe))/.test(t)) {
-          msgAssistente("bot", "Eu adiciono contas e receitas direto no painel. É só dizer o nome, o valor e o dia — por exemplo: “Conta de luz R$ 180 dia 10”, “Salário R$ 5.000 dia 5” ou “Geladeira R$ 3.000 em 10x dia 20”. Diga “fixa” para repetir todo mês ou “única” para só este mês. Para compartilhar a conta com a outra pessoa, fale o nome dela: “Internet da Poliane R$ 99 dia 20” — ela entra como compartilhada e aparece nos dois aparelhos; sem nome, fica só na sua aba Geral. Também respondo “quanto falta pagar?” e “qual o saldo?”.");
+          msgAssistente("bot", "Eu adiciono contas e receitas direto no painel. É só dizer o nome, o valor e o dia — por exemplo: “Conta de luz R$ 180 dia 10”, “Salário R$ 5.000 dia 5” ou “Geladeira R$ 3.000 em 10x dia 20”. Diga “fixa” para repetir todo mês ou “única” para só este mês. Para compartilhar a conta com a outra pessoa, fale o nome dela: “Internet da Poliane R$ 99 dia 20” — ela entra como compartilhada e aparece nos dois aparelhos; sem nome, fica só na sua aba Minhas contas. Também respondo “quanto falta pagar?” e “qual o saldo?”.");
           return;
         }
         if (responderResumoAssistente(t)) return;
