@@ -462,6 +462,113 @@
         .lock-dots::after { animation: none; content: "..."; }
       }
 
+      /* ---------- bloqueio de app (PIN / padrão / digital) ---------- */
+      .menu-item-status { margin-left: auto; font-size: 12.5px; font-weight: 600; color: var(--brand); white-space: nowrap; }
+      .applock-badge {
+        width: 64px; height: 64px; margin: 0 auto 14px;
+        border-radius: 999px;
+        background: var(--brand-soft); color: var(--brand);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .applock-badge svg { width: 30px; height: 30px; }
+      .applock-center { text-align: center; }
+      .applock-msg { display: none; font-size: 14px; font-weight: 600; margin: 10px 0 4px; color: var(--danger); }
+      .applock-msg.show { display: block; }
+      .applock-msg.ok { color: var(--brand); }
+      .applock-hint { font-size: 12.5px; color: var(--ink-2); margin: 4px 0 0; line-height: 1.45; }
+      .applock-status {
+        display: flex; align-items: center; gap: 10px;
+        background: var(--surface-2); border-radius: 12px;
+        padding: 12px 14px; margin-bottom: 14px; font-weight: 600;
+      }
+      .applock-status svg { width: 20px; height: 20px; color: var(--brand); flex: none; }
+      /* PIN: bolinhas + teclado numérico */
+      .pin-dots { display: flex; gap: 14px; justify-content: center; margin: 8px 0 18px; }
+      .pin-dot {
+        width: 15px; height: 15px; border-radius: 999px;
+        border: 2px solid var(--ink-2);
+        transition: background 0.12s ease, border-color 0.12s ease, transform 0.12s ease;
+      }
+      .pin-dot.filled { background: var(--brand); border-color: var(--brand); transform: scale(1.1); }
+      .pin-pad { display: grid; grid-template-columns: repeat(3, 68px); gap: 10px; justify-content: center; margin-bottom: 6px; }
+      .pin-key {
+        min-height: 56px;
+        border: 1px solid var(--line); border-radius: 999px;
+        background: var(--surface); color: var(--ink);
+        font-family: "Sora", "Public Sans", sans-serif;
+        font-size: 20px; font-weight: 600;
+        -webkit-tap-highlight-color: transparent;
+        transition: background 0.13s ease, transform 0.1s ease;
+      }
+      .pin-key:hover { background: var(--surface-2); }
+      .pin-key:active { transform: scale(0.94); background: var(--brand-soft); }
+      .pin-key.util { font-size: 16px; color: var(--ink-2); border-color: transparent; background: transparent; }
+      .pin-key.empty { border-color: transparent; background: transparent; pointer-events: none; min-height: 56px; }
+      /* padrão: grade 3×3 desenhável */
+      .pattern-wrap {
+        position: relative;
+        width: 252px; height: 252px;
+        margin: 4px auto 8px;
+        touch-action: none;
+        user-select: none; -webkit-user-select: none;
+      }
+      .pattern-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+      .pattern-dot {
+        position: absolute;
+        width: 22px; height: 22px;
+        margin: -11px 0 0 -11px;
+        border-radius: 999px;
+        border: 2.5px solid var(--ink-2);
+        background: var(--surface);
+        pointer-events: none;
+        transition: background 0.12s ease, border-color 0.12s ease, transform 0.12s ease;
+      }
+      .pattern-dot.on { background: var(--brand); border-color: var(--brand); transform: scale(1.25); }
+      /* escolha do método */
+      .lock-method-list { display: grid; gap: 10px; margin-bottom: 8px; }
+      .lock-method {
+        display: flex; align-items: center; gap: 13px;
+        width: 100%; text-align: left;
+        padding: 14px;
+        border: 1.5px solid var(--line); border-radius: 14px;
+        background: var(--surface); color: var(--ink);
+        -webkit-tap-highlight-color: transparent;
+      }
+      .lock-method:hover { border-color: var(--brand); }
+      .lock-method .lm-ico {
+        width: 44px; height: 44px; flex: none;
+        border-radius: 12px;
+        background: var(--brand-soft); color: var(--brand);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .lock-method .lm-ico svg { width: 22px; height: 22px; }
+      .lock-method .lm-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+      .lock-method .lm-title { font-weight: 700; font-size: 15.5px; }
+      .lock-method .lm-desc { font-size: 13px; color: var(--ink-2); line-height: 1.4; }
+      /* digital */
+      .applock-bio-btn {
+        width: 88px; height: 88px;
+        margin: 4px auto 14px;
+        border-radius: 999px;
+        border: 1.5px solid var(--brand);
+        background: var(--brand-soft); color: var(--brand);
+        display: flex; align-items: center; justify-content: center;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .applock-bio-btn svg { width: 44px; height: 44px; }
+      .applock-bio-btn:active { transform: scale(0.96); }
+      @keyframes applock-shake {
+        10%, 90% { transform: translateX(-1px); }
+        20%, 80% { transform: translateX(2px); }
+        30%, 50%, 70% { transform: translateX(-4px); }
+        40%, 60% { transform: translateX(4px); }
+      }
+      .shake { animation: applock-shake 0.45s ease; }
+      @media (prefers-reduced-motion: reduce) {
+        .shake { animation: none; }
+        .pin-dot, .pattern-dot { transition: none; }
+      }
+
       /* ---------- app view ---------- */
       .app-wrap { max-width: 880px; margin: 0 auto; padding: 20px 16px 80px; }
       /* Barra superior sempre visível: fixa no topo ao rolar (sticky) e com o
@@ -1373,6 +1480,34 @@
       </div>
     </section>
 
+    <!-- ============ APPLOCK VIEW (bloqueio do aparelho, depois do login) ============ -->
+    <section id="view-applock" class="view">
+      <div class="lock-wrap">
+        <div class="lock-card">
+          <div class="applock-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <h1>Aplicativo bloqueado</h1>
+          <p class="lock-sub" id="applock-sub">Desbloqueie para continuar.</p>
+          <div id="applock-pin" hidden></div>
+          <div id="applock-pattern" hidden></div>
+          <div id="applock-bio" hidden>
+            <div class="applock-center">
+              <button class="applock-bio-btn" type="button" id="btn-applock-bio" aria-label="Usar digital">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M9 6.8a6 6 0 0 1 9 5.2c0 .47 0 1.17-.02 2"/></svg>
+              </button>
+            </div>
+            <button class="btn btn-primary" type="button" id="btn-applock-bio-go">Usar digital</button>
+          </div>
+          <p class="applock-msg" id="applock-error" role="alert"></p>
+          <div class="lock-alt">
+            <button class="linkbtn" type="button" id="btn-applock-esqueci">Esqueci o bloqueio</button>
+            <p class="applock-hint">Isso sai da conta Google neste aparelho. Ao entrar de novo com o Google, o bloqueio é apagado — suas contas continuam seguras.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ============ APP VIEW ============ -->
     <section id="view-app" class="view">
       <div class="app-wrap">
@@ -1472,6 +1607,11 @@
                 <button class="menu-item" id="menu-notif-perm" type="button" role="menuitem" hidden>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
                   <span>Ativar notificações no aparelho</span>
+                </button>
+                <button class="menu-item" id="btn-applock" type="button" role="menuitem">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  <span>Bloqueio de app</span>
+                  <span class="menu-item-status" id="applock-menu-status"></span>
                 </button>
                 <div class="menu-sep" role="separator"></div>
                 <button class="menu-item" id="btn-export" type="button" role="menuitem">
@@ -2046,7 +2186,7 @@
 
       /* ================= views ================= */
       function mostrarView(nome) {
-        ["lock", "app"].forEach(function (v) {
+        ["lock", "app", "applock"].forEach(function (v) {
           $("view-" + v).classList.toggle("active", v === nome);
         });
         window.scrollTo(0, 0);
@@ -2301,7 +2441,7 @@
           var liberado = (usuarioAtual.email && usuarioAtual.email === acessoPainel.donoEmail) || ehMembroLiberado(usuarioAtual.uid);
           if (liberado) {
             atualizarMenuUsuario();
-            desbloquear();
+            entrarNoPainel();
           }
         }, function () {});
       }
@@ -2331,7 +2471,7 @@
               return;
             }
             atualizarMenuUsuario();
-            desbloquear();
+            entrarNoPainel();
             ouvirAcesso();
           }).catch(function (e) {
             $("lock-error-text").textContent = "Não foi possível verificar o seu acesso (" + (e.code || e.message) + "). Confira sua conexão e tente de novo.";
@@ -3920,6 +4060,584 @@
       document.addEventListener("keydown", function (ev) {
         if (ev.key === "Escape" && $("modal-overlay").classList.contains("open")) fecharModal();
       });
+
+      /* ================= bloqueio de app (só neste aparelho) =================
+         PIN de 4 dígitos, padrão 3×3 ou digital (WebAuthn). Guarda SÓ o
+         hash (SHA-256) do PIN/padrão — ou o ID da credencial, no caso da
+         digital — em localStorage: nunca o PIN/padrão em texto claro,
+         nada sincroniza com o Firestore e o aparelho de outra pessoa não
+         é afetado. O bloqueio aparece DEPOIS do login com Google, ao
+         abrir o painel; não interfere no fluxo de login. Quem esquece
+         toca em "Esqueci o bloqueio": sai da conta Google e, ao entrar
+         de novo, o bloqueio deste aparelho é apagado (os dados seguem
+         seguros no Firestore, sob a conta Google). */
+      var APPLOCK_KEY = "dmf.applock.v1";
+      var APPLOCK_ESQUECI_KEY = "dmf.applock.esqueci";
+      var appLockPassed = false;
+      var applockVisivel = false;
+      var ICON_LOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+      var ICON_PIN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><path d="M10 3 8 21"/><path d="M16 3l-2 18"/></svg>';
+      var ICON_PADRAO_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="1.8"/><circle cx="12" cy="5" r="1.8"/><circle cx="19" cy="5" r="1.8"/><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/><circle cx="5" cy="19" r="1.8"/><circle cx="12" cy="19" r="1.8"/><circle cx="19" cy="19" r="1.8"/></svg>';
+      var ICON_FP_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M9 6.8a6 6 0 0 1 9 5.2c0 .47 0 1.17-.02 2"/></svg>';
+
+      function appLockConfig() {
+        try {
+          var raw = localStorage.getItem(APPLOCK_KEY);
+          if (!raw) return null;
+          var c = JSON.parse(raw);
+          if (c && (c.method === "pin" || c.method === "pattern" || c.method === "bio")) return c;
+        } catch (e) {}
+        return null;
+      }
+      function salvarAppLock(cfg) {
+        try { localStorage.setItem(APPLOCK_KEY, JSON.stringify(cfg)); } catch (e) {}
+        atualizarStatusMenuBloqueio();
+      }
+      function limparAppLock() {
+        try { localStorage.removeItem(APPLOCK_KEY); } catch (e) {}
+        atualizarStatusMenuBloqueio();
+      }
+      function nomeMetodoBloqueio(cfg) {
+        if (!cfg) return "";
+        if (cfg.method === "pin") return "PIN de 4 dígitos";
+        if (cfg.method === "pattern") return "Padrão";
+        return "Digital";
+      }
+      function atualizarStatusMenuBloqueio() {
+        var el = $("applock-menu-status");
+        if (!el) return;
+        var cfg = appLockConfig();
+        el.textContent = cfg ? nomeMetodoBloqueio(cfg) : "";
+      }
+      function msgBloqueio(id, texto) {
+        var el = $(id);
+        if (!el) return;
+        el.textContent = texto || "";
+        el.classList.toggle("show", !!texto);
+      }
+
+      /* hash SHA-256 (crypto.subtle) do PIN/padrão — o valor digitado
+         nunca é guardado, só o hash dele */
+      function sha256Hex(texto) {
+        if (window.crypto && crypto.subtle && crypto.subtle.digest && window.TextEncoder) {
+          return crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto)).then(function (buf) {
+            var bytes = new Uint8Array(buf);
+            var hex = "";
+            for (var i = 0; i < bytes.length; i++) hex += ("0" + bytes[i].toString(16)).slice(-2);
+            return hex;
+          });
+        }
+        /* contexto sem crypto.subtle: hash simples só para o recurso
+           não travar — o caminho normal é o SHA-256 acima */
+        var h1 = 0x811c9dc5, h2 = 0x01000193;
+        for (var j = 0; j < texto.length; j++) {
+          h1 = Math.imul(h1 ^ texto.charCodeAt(j), 0x01000193);
+          h2 = Math.imul(h2 + texto.charCodeAt(j), 0x85ebca6b);
+        }
+        return Promise.resolve(("0000000" + (h1 >>> 0).toString(16)).slice(-8) + ("0000000" + (h2 >>> 0).toString(16)).slice(-8));
+      }
+      function hashPin(pin) { return sha256Hex("dmf.applock.pin:" + pin); }
+      function hashPadrao(seq) { return sha256Hex("dmf.applock.pattern:" + seq.join("-")); }
+
+      /* ---------- digital (WebAuthn, autenticador da plataforma) ---------- */
+      function bioSuportada() {
+        return !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create && navigator.credentials.get);
+      }
+      function bioPlataformaDisponivel() {
+        if (!bioSuportada()) return Promise.resolve(false);
+        if (typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable !== "function") return Promise.resolve(false);
+        return PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(function (ok) { return !!ok; }, function () { return false; });
+      }
+      function bufParaB64url(buf) {
+        var bytes = new Uint8Array(buf);
+        var s = "";
+        for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+        return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+      function b64urlParaBuf(txt) {
+        var s = String(txt || "").replace(/-/g, "+").replace(/_/g, "/");
+        while (s.length % 4) s += "=";
+        var bin = atob(s);
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes.buffer;
+      }
+      function bytesAleatorios(n) {
+        var b = new Uint8Array(n);
+        crypto.getRandomValues(b);
+        return b;
+      }
+      function registrarDigital() {
+        var userId = (usuarioAtual && usuarioAtual.uid && window.TextEncoder)
+          ? new TextEncoder().encode(usuarioAtual.uid).slice(0, 32)
+          : bytesAleatorios(16);
+        return navigator.credentials.create({
+          publicKey: {
+            challenge: bytesAleatorios(32),
+            rp: { name: "Financeiro" },
+            user: {
+              id: userId,
+              name: (usuarioAtual && usuarioAtual.email) || "financeiro",
+              displayName: (usuarioAtual && usuarioAtual.nome) || "Financeiro"
+            },
+            pubKeyCredParams: [
+              { type: "public-key", alg: -7 },
+              { type: "public-key", alg: -257 }
+            ],
+            authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "preferred" },
+            timeout: 60000,
+            attestation: "none"
+          }
+        }).then(function (cred) {
+          if (!cred || !cred.rawId) throw new Error("sem credencial");
+          return bufParaB64url(cred.rawId);
+        });
+      }
+      function verificarDigital(credId) {
+        var publicKey = {
+          challenge: bytesAleatorios(32),
+          userVerification: "required",
+          timeout: 60000
+        };
+        if (credId) {
+          try { publicKey.allowCredentials = [{ type: "public-key", id: b64urlParaBuf(credId) }]; } catch (e) {}
+        }
+        return navigator.credentials.get({ publicKey: publicKey });
+      }
+
+      /* ---------- teclado de PIN: 4 bolinhas + números ---------- */
+      function montarPinPad(alvo, aoCompletar) {
+        var valor = "";
+        var html = '<div class="pin-dots" aria-hidden="true">'
+          + '<span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>'
+          + '</div><div class="pin-pad">';
+        ["1", "2", "3", "4", "5", "6", "7", "8", "9"].forEach(function (d) {
+          html += '<button type="button" class="pin-key" data-pin="' + d + '">' + d + "</button>";
+        });
+        html += '<span class="pin-key empty"></span>'
+          + '<button type="button" class="pin-key" data-pin="0">0</button>'
+          + '<button type="button" class="pin-key util" data-pin="apagar" aria-label="Apagar dígito">⌫</button>'
+          + "</div>";
+        alvo.innerHTML = html;
+        var dots = alvo.querySelectorAll(".pin-dot");
+        function pintar() {
+          Array.prototype.forEach.call(dots, function (d, i) { d.classList.toggle("filled", i < valor.length); });
+        }
+        function limpar() { valor = ""; pintar(); }
+        alvo.onclick = function (ev) {
+          var btn = ev.target && ev.target.closest ? ev.target.closest("[data-pin]") : null;
+          if (!btn) return;
+          var k = btn.getAttribute("data-pin");
+          if (k === "apagar") { valor = valor.slice(0, -1); pintar(); return; }
+          if (valor.length >= 4) return;
+          valor += k;
+          pintar();
+          if (valor.length === 4) {
+            var completo = valor;
+            setTimeout(function () { aoCompletar(completo); }, 140);
+          }
+        };
+        return { limpar: limpar };
+      }
+
+      /* ---------- padrão: grade 3×3 desenhável ---------- */
+      var PADRAO_TAM = 252;
+      function centroPontoPadrao(i) {
+        return { x: ((i % 3) + 0.5) * (PADRAO_TAM / 3), y: (Math.floor(i / 3) + 0.5) * (PADRAO_TAM / 3) };
+      }
+      function montarPadrao(alvo, aoCompletar) {
+        var seq = [];
+        var desenhando = false;
+        var atual = null;
+        var html = '<div class="pattern-wrap" role="application" aria-label="Grade de padrão, 3 por 3">'
+          + '<svg viewBox="0 0 252 252" aria-hidden="true"><polyline style="stroke:var(--brand)" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.85" points=""/></svg>';
+        for (var n = 0; n < 9; n++) {
+          var c0 = centroPontoPadrao(n);
+          html += '<span class="pattern-dot" data-ponto="' + n + '" style="left:' + c0.x + "px;top:" + c0.y + 'px"></span>';
+        }
+        html += "</div>";
+        alvo.innerHTML = html;
+        var wrap = alvo.querySelector(".pattern-wrap");
+        var linha = alvo.querySelector("polyline");
+        var dotsEls = alvo.querySelectorAll(".pattern-dot");
+        function pintar() {
+          var pts = seq.map(function (i) { var c = centroPontoPadrao(i); return c.x + "," + c.y; });
+          if (desenhando && atual && seq.length) pts.push(atual.x + "," + atual.y);
+          linha.setAttribute("points", pts.join(" "));
+          Array.prototype.forEach.call(dotsEls, function (d) {
+            d.classList.toggle("on", seq.indexOf(Number(d.getAttribute("data-ponto"))) >= 0);
+          });
+        }
+        function limpar() { seq = []; atual = null; pintar(); }
+        function posicao(ev) {
+          var r = wrap.getBoundingClientRect();
+          return { x: (ev.clientX - r.left) * (PADRAO_TAM / r.width), y: (ev.clientY - r.top) * (PADRAO_TAM / r.height) };
+        }
+        function pontoPerto(p) {
+          for (var i = 0; i < 9; i++) {
+            var c = centroPontoPadrao(i);
+            var dx = p.x - c.x, dy = p.y - c.y;
+            if (dx * dx + dy * dy <= 34 * 34) return i;
+          }
+          return -1;
+        }
+        function aoMover(ev) {
+          if (!desenhando) return;
+          var p = posicao(ev);
+          atual = p;
+          var idx = pontoPerto(p);
+          if (idx >= 0 && seq.indexOf(idx) < 0) seq.push(idx);
+          pintar();
+        }
+        function aoSoltar() {
+          if (!desenhando) return;
+          desenhando = false;
+          atual = null;
+          window.removeEventListener("pointermove", aoMover);
+          window.removeEventListener("pointerup", aoSoltar);
+          window.removeEventListener("pointercancel", aoSoltar);
+          pintar();
+          if (seq.length) aoCompletar(seq.slice());
+        }
+        wrap.onpointerdown = function (ev) {
+          ev.preventDefault();
+          var p = posicao(ev);
+          var idx = pontoPerto(p);
+          if (idx < 0) return;
+          seq = [idx];
+          atual = p;
+          desenhando = true;
+          pintar();
+          window.addEventListener("pointermove", aoMover);
+          window.addEventListener("pointerup", aoSoltar);
+          window.addEventListener("pointercancel", aoSoltar);
+        };
+        return { limpar: limpar };
+      }
+      function tremer(el) {
+        if (!el) return;
+        el.classList.remove("shake");
+        void el.offsetWidth;
+        el.classList.add("shake");
+        setTimeout(function () { el.classList.remove("shake"); }, 500);
+      }
+
+      /* ---------- entrada no painel: bloqueio vale depois do login ---------- */
+      function entrarNoPainel() {
+        /* recuperação do "Esqueci o bloqueio": quem saiu da conta e
+           entrou de novo com o Google tem o bloqueio apagado aqui */
+        var esqueci = false;
+        try { esqueci = localStorage.getItem(APPLOCK_ESQUECI_KEY) === "1"; } catch (e) {}
+        if (esqueci) {
+          try { localStorage.removeItem(APPLOCK_ESQUECI_KEY); } catch (e) {}
+          limparAppLock();
+          appLockPassed = true;
+        }
+        if (appLockConfig() && !appLockPassed) {
+          mostrarTelaBloqueioApp();
+          return;
+        }
+        desbloquear();
+      }
+      function appLockSucesso() {
+        appLockPassed = true;
+        applockVisivel = false;
+        desbloquear();
+      }
+      function mostrarTelaBloqueioApp() {
+        var cfg = appLockConfig();
+        if (!cfg) { desbloquear(); return; }
+        if (applockVisivel) return;
+        applockVisivel = true;
+        mostrarView("applock");
+        var sub = $("applock-sub");
+        msgBloqueio("applock-error", "");
+        $("applock-pin").hidden = cfg.method !== "pin";
+        $("applock-pattern").hidden = cfg.method !== "pattern";
+        $("applock-bio").hidden = cfg.method !== "bio";
+        if (cfg.method === "pin") {
+          sub.textContent = "Digite o seu PIN de 4 dígitos para continuar.";
+          var pad = montarPinPad($("applock-pin"), function (pin) {
+            hashPin(pin).then(function (h) {
+              if (h === cfg.hash) { appLockSucesso(); return; }
+              msgBloqueio("applock-error", "PIN incorreto. Tente de novo.");
+              tremer($("applock-pin"));
+              pad.limpar();
+            });
+          });
+        } else if (cfg.method === "pattern") {
+          sub.textContent = "Desenhe o seu padrão para continuar.";
+          var grade = montarPadrao($("applock-pattern"), function (seq) {
+            hashPadrao(seq).then(function (h) {
+              if (h === cfg.hash) { appLockSucesso(); return; }
+              msgBloqueio("applock-error", "Padrão incorreto. Tente de novo.");
+              tremer($("applock-pattern"));
+              grade.limpar();
+            });
+          });
+        } else {
+          sub.textContent = "Use a sua digital para continuar.";
+        }
+      }
+      function tentarDigitalNaTela() {
+        var cfg = appLockConfig();
+        if (!cfg || cfg.method !== "bio") return;
+        msgBloqueio("applock-error", "");
+        if (!bioSuportada()) {
+          msgBloqueio("applock-error", "Este aparelho/navegador não suporta digital. Toque em “Esqueci o bloqueio” para entrar de novo com o Google.");
+          return;
+        }
+        verificarDigital(cfg.credId).then(function () {
+          appLockSucesso();
+        }).catch(function () {
+          msgBloqueio("applock-error", "Não foi possível confirmar a digital. Tente de novo ou toque em “Esqueci o bloqueio”.");
+        });
+      }
+      $("btn-applock-bio-go").addEventListener("click", tentarDigitalNaTela);
+      $("btn-applock-bio").addEventListener("click", tentarDigitalNaTela);
+      /* "Esqueci o bloqueio": anota o pedido, sai da conta Google e
+         volta para a tela de login; ao entrar de novo com o Google,
+         entrarNoPainel apaga o bloqueio deste aparelho */
+      $("btn-applock-esqueci").addEventListener("click", function () {
+        var gravou = false;
+        try {
+          localStorage.setItem(APPLOCK_ESQUECI_KEY, "1");
+          gravou = localStorage.getItem(APPLOCK_ESQUECI_KEY) === "1";
+        } catch (e) {}
+        /* sem onde anotar (armazenamento indisponível): apaga já —
+           o login com Google continua sendo obrigatório para entrar */
+        if (!gravou) limparAppLock();
+        applockVisivel = false;
+        appLockPassed = false;
+        if (auth) auth.signOut().catch(function () {});
+      });
+
+      /* ---------- configuração do bloqueio (menu "...") ---------- */
+      function abrirBloqueioApp() {
+        fecharMenu();
+        var cfg = appLockConfig();
+        if (cfg) renderBloqueioAtual(cfg);
+        else renderEscolherMetodo(false);
+      }
+      $("btn-applock").addEventListener("click", abrirBloqueioApp);
+
+      function renderBloqueioAtual(cfg) {
+        abrirModal(
+          "<h2>Bloqueio de app</h2>"
+          + '<div class="applock-status">' + ICON_LOCK_SVG + "<span>Bloqueio ativado: " + esc(nomeMetodoBloqueio(cfg)) + "</span></div>"
+          + '<p style="margin:0 0 16px;color:var(--ink-2)">O bloqueio vale só neste aparelho e não é enviado para a nuvem. Para alterar ou remover, confirme o bloqueio atual.</p>'
+          + '<div class="btn-row">'
+          + '<button class="btn btn-primary" type="button" id="btn-applock-alterar">Alterar bloqueio</button>'
+          + '<button class="btn btn-ghost" type="button" id="btn-applock-remover">Remover bloqueio</button>'
+          + "</div>"
+          + '<div class="btn-row"><button class="btn btn-ghost" type="button" id="btn-applock-fechar">Fechar</button></div>'
+        );
+        $("btn-applock-fechar").addEventListener("click", fecharModal);
+        $("btn-applock-alterar").addEventListener("click", function () { renderVerificarAtual(cfg, "alterar"); });
+        $("btn-applock-remover").addEventListener("click", function () { renderVerificarAtual(cfg, "remover"); });
+      }
+      function renderVerificarAtual(cfg, destino) {
+        var titulo = destino === "remover" ? "Remover bloqueio" : "Alterar bloqueio";
+        var corpo = "";
+        if (cfg.method === "pin") {
+          corpo = '<p style="margin:0 0 8px;color:var(--ink-2)">Digite o PIN atual para continuar.</p><div id="cfg-pin"></div>';
+        } else if (cfg.method === "pattern") {
+          corpo = '<p style="margin:0 0 8px;color:var(--ink-2)">Desenhe o padrão atual para continuar.</p><div id="cfg-padrao"></div>';
+        } else {
+          corpo = '<p style="margin:0 0 10px;color:var(--ink-2)">Confirme com a sua digital para continuar.</p>'
+            + '<div class="applock-center"><button class="applock-bio-btn" type="button" id="cfg-bio-btn" aria-label="Confirmar com a digital">' + ICON_FP_SVG + "</button></div>"
+            + '<div class="btn-row" style="justify-content:center"><button class="btn btn-primary" type="button" id="cfg-bio-go">Confirmar com a digital</button></div>';
+        }
+        corpo += '<p class="applock-msg" id="cfg-msg" role="alert"></p>'
+          + '<div class="btn-row"><button class="btn btn-ghost" type="button" id="cfg-voltar">Voltar</button></div>';
+        abrirModal("<h2>" + titulo + "</h2>" + corpo);
+        $("cfg-voltar").addEventListener("click", function () { renderBloqueioAtual(cfg); });
+        function confirmado() {
+          if (destino === "remover") {
+            limparAppLock();
+            appLockPassed = true;
+            fecharModal();
+            toast("Bloqueio removido deste aparelho.");
+          } else {
+            renderEscolherMetodo(true);
+          }
+        }
+        if (cfg.method === "pin") {
+          var pad = montarPinPad($("cfg-pin"), function (pin) {
+            hashPin(pin).then(function (h) {
+              if (h === cfg.hash) { confirmado(); return; }
+              msgBloqueio("cfg-msg", "PIN incorreto. Tente de novo.");
+              tremer($("cfg-pin"));
+              pad.limpar();
+            });
+          });
+        } else if (cfg.method === "pattern") {
+          var grade = montarPadrao($("cfg-padrao"), function (seq) {
+            hashPadrao(seq).then(function (h) {
+              if (h === cfg.hash) { confirmado(); return; }
+              msgBloqueio("cfg-msg", "Padrão incorreto. Tente de novo.");
+              tremer($("cfg-padrao"));
+              grade.limpar();
+            });
+          });
+        } else {
+          var tentar = function () {
+            msgBloqueio("cfg-msg", "");
+            if (!bioSuportada()) {
+              msgBloqueio("cfg-msg", "Este aparelho/navegador não suporta digital. Se a digital não funciona mais, saia da conta e entre de novo com o Google para apagar o bloqueio.");
+              return;
+            }
+            verificarDigital(cfg.credId).then(function () { confirmado(); }).catch(function () {
+              msgBloqueio("cfg-msg", "Não foi possível confirmar a digital. Tente de novo.");
+            });
+          };
+          $("cfg-bio-go").addEventListener("click", tentar);
+          $("cfg-bio-btn").addEventListener("click", tentar);
+        }
+      }
+      function renderEscolherMetodo(depoisDeVerificar) {
+        abrirModal(
+          "<h2>" + (depoisDeVerificar ? "Escolher novo bloqueio" : "Bloqueio de app") + "</h2>"
+          + '<p style="margin:0 0 16px;color:var(--ink-2)">Escolha como desbloquear o Financeiro neste aparelho. O bloqueio fica guardado só aqui — nada é enviado para a nuvem.</p>'
+          + '<div class="lock-method-list">'
+          + '<button class="lock-method" type="button" data-metodo="pin"><span class="lm-ico">' + ICON_PIN_SVG + '</span><span class="lm-text"><span class="lm-title">PIN de 4 dígitos</span><span class="lm-desc">Um código numérico rápido de digitar.</span></span></button>'
+          + '<button class="lock-method" type="button" data-metodo="pattern"><span class="lm-ico">' + ICON_PADRAO_SVG + '</span><span class="lm-text"><span class="lm-title">Padrão</span><span class="lm-desc">Desenhe ligando os pontos da grade 3×3.</span></span></button>'
+          + '<button class="lock-method" type="button" data-metodo="bio"><span class="lm-ico">' + ICON_FP_SVG + '</span><span class="lm-text"><span class="lm-title">Digital</span><span class="lm-desc">A digital cadastrada neste aparelho.</span></span></button>'
+          + "</div>"
+          + '<div class="btn-row"><button class="btn btn-ghost" type="button" id="cfg-cancelar">Cancelar</button></div>'
+        );
+        $("cfg-cancelar").addEventListener("click", function () {
+          var cfg = appLockConfig();
+          if (depoisDeVerificar && cfg) renderBloqueioAtual(cfg);
+          else fecharModal();
+        });
+        Array.prototype.forEach.call(document.querySelectorAll("[data-metodo]"), function (b) {
+          b.addEventListener("click", function () {
+            var m = b.getAttribute("data-metodo");
+            if (m === "pin") renderPinSetup("");
+            else if (m === "pattern") renderPadraoSetup("");
+            else renderBioSetup();
+          });
+        });
+      }
+      function renderPinSetup(msgErro) {
+        abrirModal(
+          "<h2>Criar PIN</h2>"
+          + '<p style="margin:0 0 8px;color:var(--ink-2)">Digite um PIN de 4 dígitos.</p>'
+          + '<div id="cfg-pin"></div>'
+          + '<p class="applock-msg" id="cfg-msg" role="alert"></p>'
+          + '<div class="btn-row"><button class="btn btn-ghost" type="button" id="cfg-cancelar">Cancelar</button></div>'
+        );
+        if (msgErro) msgBloqueio("cfg-msg", msgErro);
+        $("cfg-cancelar").addEventListener("click", fecharModal);
+        montarPinPad($("cfg-pin"), function (pin) {
+          hashPin(pin).then(function (h) { renderPinConfirmar(h); });
+        });
+      }
+      function renderPinConfirmar(hash1) {
+        abrirModal(
+          "<h2>Confirmar PIN</h2>"
+          + '<p style="margin:0 0 8px;color:var(--ink-2)">Digite o PIN de novo para confirmar.</p>'
+          + '<div id="cfg-pin"></div>'
+          + '<p class="applock-msg" id="cfg-msg" role="alert"></p>'
+          + '<div class="btn-row"><button class="btn btn-ghost" type="button" id="cfg-cancelar">Cancelar</button></div>'
+        );
+        $("cfg-cancelar").addEventListener("click", fecharModal);
+        montarPinPad($("cfg-pin"), function (pin) {
+          hashPin(pin).then(function (h) {
+            if (h === hash1) {
+              salvarAppLock({ method: "pin", hash: h });
+              appLockPassed = true;
+              fecharModal();
+              toast("Bloqueio por PIN ativado neste aparelho.");
+            } else {
+              renderPinSetup("Os PINs não conferem. Vamos começar de novo.");
+            }
+          });
+        });
+      }
+      function renderPadraoSetup(msgErro) {
+        abrirModal(
+          "<h2>Criar padrão</h2>"
+          + '<p style="margin:0 0 8px;color:var(--ink-2)">Desenhe um padrão ligando pelo menos 4 pontos.</p>'
+          + '<div id="cfg-padrao"></div>'
+          + '<p class="applock-msg" id="cfg-msg" role="alert"></p>'
+          + '<div class="btn-row"><button class="btn btn-ghost" type="button" id="cfg-cancelar">Cancelar</button></div>'
+        );
+        if (msgErro) msgBloqueio("cfg-msg", msgErro);
+        $("cfg-cancelar").addEventListener("click", fecharModal);
+        var grade = montarPadrao($("cfg-padrao"), function (seq) {
+          if (seq.length < 4) {
+            msgBloqueio("cfg-msg", "Use pelo menos 4 pontos.");
+            grade.limpar();
+            return;
+          }
+          msgBloqueio("cfg-msg", "");
+          hashPadrao(seq).then(function (h) { renderPadraoConfirmar(h); });
+        });
+      }
+      function renderPadraoConfirmar(hash1) {
+        abrirModal(
+          "<h2>Confirmar padrão</h2>"
+          + '<p style="margin:0 0 8px;color:var(--ink-2)">Desenhe o padrão de novo para confirmar.</p>'
+          + '<div id="cfg-padrao"></div>'
+          + '<p class="applock-msg" id="cfg-msg" role="alert"></p>'
+          + '<div class="btn-row"><button class="btn btn-ghost" type="button" id="cfg-cancelar">Cancelar</button></div>'
+        );
+        $("cfg-cancelar").addEventListener("click", fecharModal);
+        var grade = montarPadrao($("cfg-padrao"), function (seq) {
+          hashPadrao(seq).then(function (h) {
+            if (h === hash1) {
+              salvarAppLock({ method: "pattern", hash: h });
+              appLockPassed = true;
+              fecharModal();
+              toast("Bloqueio por padrão ativado neste aparelho.");
+            } else {
+              renderPadraoSetup("Os padrões não conferem. Vamos começar de novo.");
+            }
+          });
+        });
+      }
+      function renderBioSetup() {
+        abrirModal(
+          "<h2>Usar digital</h2>"
+          + '<p style="margin:0 0 14px;color:var(--ink-2)">Conferindo se este aparelho aceita desbloqueio por digital…</p>'
+          + '<div id="cfg-bio-corpo"></div>'
+          + '<p class="applock-msg" id="cfg-msg" role="alert"></p>'
+          + '<div class="btn-row"><button class="btn btn-ghost" type="button" id="cfg-cancelar">Cancelar</button></div>'
+        );
+        $("cfg-cancelar").addEventListener("click", fecharModal);
+        bioPlataformaDisponivel().then(function (ok) {
+          var corpo = $("cfg-bio-corpo");
+          if (!corpo) return; /* a configuração foi fechada no meio da conferência */
+          if (!ok) {
+            /* sem suporte à digital: avisa com clareza e oferece os
+               outros métodos — nunca trava nem bloqueia o painel */
+            corpo.innerHTML = '<p style="margin:0 0 14px">Este aparelho/navegador não suporta digital. Sem problema: escolha o PIN ou o padrão.</p>'
+              + '<div class="btn-row"><button class="btn btn-primary" type="button" id="cfg-bio-usar-pin">Usar PIN</button>'
+              + '<button class="btn btn-ghost" type="button" id="cfg-bio-usar-padrao">Usar padrão</button></div>';
+            $("cfg-bio-usar-pin").addEventListener("click", function () { renderPinSetup(""); });
+            $("cfg-bio-usar-padrao").addEventListener("click", function () { renderPadraoSetup(""); });
+            return;
+          }
+          corpo.innerHTML = '<div class="applock-center"><button class="applock-bio-btn" type="button" id="cfg-bio-btn" aria-label="Registrar digital">' + ICON_FP_SVG + "</button></div>"
+            + '<div class="btn-row" style="justify-content:center"><button class="btn btn-primary" type="button" id="cfg-bio-go">Registrar digital</button></div>';
+          var registrar = function () {
+            msgBloqueio("cfg-msg", "");
+            registrarDigital().then(function (credId) {
+              salvarAppLock({ method: "bio", credId: credId });
+              appLockPassed = true;
+              fecharModal();
+              toast("Bloqueio por digital ativado neste aparelho.");
+            }).catch(function () {
+              msgBloqueio("cfg-msg", "Não foi possível registrar a digital. Tente de novo ou escolha PIN ou padrão.");
+            });
+          };
+          $("cfg-bio-go").addEventListener("click", registrar);
+          $("cfg-bio-btn").addEventListener("click", registrar);
+        });
+      }
+      atualizarStatusMenuBloqueio();
 
       var CATEGORIAS = ["Moradia", "Alimentação", "Transporte", "Saúde", "Lazer", "Assinaturas", "Educação", "Contas da casa", "Pix", "Outros"];
       var CATEGORIAS_RECEITA = ["Salário", "Freelance", "Vendas", "Aluguel recebido", "Investimentos", "Pix recebido", "Benefícios", "Outros"];
