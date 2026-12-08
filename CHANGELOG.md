@@ -8,6 +8,15 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 85 — 08/12/2026 — fundo por link aceita pin.it, fallback e restauração segura — commit `9421298e` (painel)
+- Correção: o link do Pinterest ficava só em "Buscando..." e a imagem não era aplicada, e ao reiniciar o fundo sumia.
+- Agora aceita também o link curto pin.it (do compartilhamento do app do Pinterest): resolve o pin e busca a imagem.
+- Se a API de pins do Pinterest falhar, tenta extrair a imagem da página do pin como segunda chance.
+- Usa a imagem que a API devolve, sem reescrever o link (a reescrita podia gerar um link que não existe).
+- Ao abrir o app, o fundo por link só aparece se a imagem carregar; se o link quebrou, volta ao fundo padrão em vez de ficar em branco.
+- O menu mostra "Buscando imagem..." enquanto resolve o link.
+- O rodapé agora mostra "Versão 85" (BUILD_NO atualizado no único ponto).
+
 ## Build 84 — 08/12/2026 — fundo por link resolve pin do Pinterest e página — commit `35bb86d0` (painel)
 - Correção: colar um link do Pinterest (página do pin, não a imagem direta) não aplicava o fundo — a validação só aceitava link direto de imagem.
 - Agora, ao colar um link, o app tenta nesta ordem: (1) carregar direto como imagem; (2) se for pin do Pinterest, busca a imagem pela API pública de pins do Pinterest e aplica; (3) se for outra página, tenta extrair a imagem da página (og:image, twitter:image ou a maior imagem).
