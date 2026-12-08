@@ -8,6 +8,11 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 88 — 08/12/2026 — menu superior sempre fixo no topo — commit `e11313fb` (painel)
+- A barra superior (mês/ano, conexão, sino, calculadora e menu "...") agora fica sempre fixa no topo ao rolar — antes era `sticky` e não segurava em alguns celulares; agora é `fixed`.
+- Um espaço reservado (`.appbar-spacer`) segura a altura da barra para o conteúdo não subir por baixo dela; a altura é ajustada por JS a cada render e ao redimensionar (o botão "Voltar ao mês atual" muda a altura da barra).
+- O rodapé agora mostra "Versão 88" (BUILD_NO atualizado no único ponto).
+
 ## Build 87 — 08/12/2026 — fundo atualiza na hora ao trocar ou remover — commit `287d6450` (painel)
 - Correção: ao remover o fundo ou colocar outro link, o fundo não atualizava e ficava na imagem antiga.
 - Agora o fundo é aplicado na hora (síncrono) ao trocar ou remover; a conferência de que a imagem carrega roda em segundo plano e só volta ao padrão se o link estiver quebrado.
