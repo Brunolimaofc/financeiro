@@ -1932,7 +1932,7 @@
 
       /* Número da build exibido no rodapé da tela de contas.
          Para atualizar a versão, mude só este número. */
-      var BUILD_NO = 83;
+      var BUILD_NO = 84;
       (function preencherVersao() {
         var el = document.getElementById("build-no");
         if (el) el.textContent = BUILD_NO;
@@ -2074,6 +2074,116 @@
         reader.onerror = function () { cb(null); };
         reader.readAsDataURL(file);
       }
+      /* acha a imagem principal dentro do HTML de uma página (og:image, twitter:image, pinimg ou <img>) */
+      function extrairImagemDeHtml(html) {
+        var m = html.match(/<meta[^>]+property=["']og:image(?::secure_url)?["'][^>]*content=["']([^"']+)["']/i)
+             || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]*property=["']og:image(?::secure_url)?["']/i);
+        if (m && /^https?:\/\//.test(m[1])) return m[1];
+        m = html.match(/<meta[^>]+name=["']twitter:image(?::src)?["'][^>]*content=["']([^"']+)["']/i)
+         || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]*name=["']twitter:image(?::src)?["']/i);
+        if (m && /^https?:\/\//.test(m[1])) return m[1];
+        var pinimgs = html.match(/https:\/\/i\.pinimg\.com\/[^\s"'<>\\]+\.(?:jpg|jpeg|png|webp|gif)/gi) || [];
+        var bestPin = null, bestScore = -1;
+        pinimgs.forEach(function (u) {
+          var score = 0;
+          if (/\/originals\//.test(u)) score = 5;
+          else if (/\/736x\//.test(u)) score = 4;
+          else if (/\/564x\//.test(u)) score = 3;
+          else if (/\/474x\//.test(u)) score = 2;
+          else if (/\/236x\//.test(u)) score = 1;
+          if (score > bestScore) { bestScore = score; bestPin = u; }
+        });
+        if (bestPin) return bestPin;
+        m = html.match(/<img[^>]+src=["'](https?:\/\/[^"']+)["']/i);
+        if (m) return m[1];
+        return null;
+      }
+      /* resolve um link de pin do Pinterest pela API pública de pins (CORS liberado) e devolve a imagem */
+      function resolverPinPinterest(url, cb) {
+        var seg = url.match(/\/pin\/([^/?#]+)/i);
+        if (!seg) { cb(null); return; }
+        var idm = seg[1].match(/(\d+)$/);
+        if (!idm) { cb(null); return; }
+        var api = "https://widgets.pinterest.com/v3/pidgets/pins/info/?pin_ids=" + idm[1];
+        var xhr = new XMLHttpRequest();
+        xhr.open("GET", api, true);
+        xhr.timeout = 15000;
+        xhr.onload = function () {
+          if (xhr.status < 200 || xhr.status >= 300) { cb(null); return; }
+          var data = null;
+          try { data = JSON.parse(xhr.responseText); } catch (e) { cb(null); return; }
+          var pin = data && data.data && data.data[0];
+          if (!pin) { cb(null); return; }
+          var imgUrl = null;
+          var imgs = pin.images || {};
+          if (imgs.originals && imgs.originals.url) imgUrl = imgs.originals.url;
+          else if (imgs["564x"] && imgs["564x"].url) imgUrl = imgs["564x"].url;
+          else if (imgs["736x"] && imgs["736x"].url) imgUrl = imgs["736x"].url;
+          else {
+            var best = null, bestW = 0;
+            Object.keys(imgs).forEach(function (k) {
+              var it = imgs[k];
+              if (it && it.url && it.width && it.width > bestW) { bestW = it.width; best = it.url; }
+            });
+            imgUrl = best;
+          }
+          if (!imgUrl && pin.story_pin_data && pin.story_pin_data.pages && pin.story_pin_data.pages[0]) {
+            var sim = pin.story_pin_data.pages[0].image && pin.story_pin_data.pages[0].image.images;
+            if (sim) {
+              if (sim.originals && sim.originals.url) imgUrl = sim.originals.url;
+              else if (sim["736x"] && sim["736x"].url) imgUrl = sim["736x"].url;
+            }
+          }
+          if (imgUrl) imgUrl = imgUrl.replace(/^(https:\/\/i\.pinimg\.com\/)[^\/]+(\/.*)$/, "$1originals$2");
+          cb(imgUrl || null);
+        };
+        xhr.onerror = function () { cb(null); };
+        xhr.ontimeout = function () { cb(null); };
+        try { xhr.send(); } catch (e) { cb(null); }
+      }
+      /* busca a imagem de uma página qualquer via proxy (melhor esforço; nem todo site permite) */
+      function buscarImagemNaPagina(url, cb) {
+        var proxy = "https://api.allorigins.win/raw?url=" + encodeURIComponent(url);
+        var xhr = new XMLHttpRequest();
+        xhr.open("GET", proxy, true);
+        xhr.timeout = 20000;
+        xhr.onload = function () {
+          if (xhr.status < 200 || xhr.status >= 300) { cb(null); return; }
+          cb(extrairImagemDeHtml(xhr.responseText || ""));
+        };
+        xhr.onerror = function () { cb(null); };
+        xhr.ontimeout = function () { cb(null); };
+        try { xhr.send(); } catch (e) { cb(null); }
+      }
+      /* resolve um link colado para a imagem de fundo: direto, pin do Pinterest ou página qualquer */
+      function resolverLinkImagem(url, cb) {
+        var done = false;
+        function finish(v) { if (!done) { done = true; cb(v); } }
+        var probe = new Image();
+        probe.onload = function () { finish(url); };
+        probe.onerror = function () {
+          if (/pinterest\.[a-z]+\/pin\//i.test(url)) {
+            toast("Buscando a imagem do Pinterest...");
+            resolverPinPinterest(url, function (imgUrl) {
+              if (!imgUrl) { finish(null); return; }
+              var p2 = new Image();
+              p2.onload = function () { finish(imgUrl); };
+              p2.onerror = function () { finish(null); };
+              p2.src = imgUrl;
+            });
+            return;
+          }
+          toast("Buscando a imagem do link...");
+          buscarImagemNaPagina(url, function (imgUrl) {
+            if (!imgUrl) { finish(null); return; }
+            var p2 = new Image();
+            p2.onload = function () { finish(imgUrl); };
+            p2.onerror = function () { finish(null); };
+            p2.src = imgUrl;
+          });
+        };
+        probe.src = url;
+      }
       (function initFundo() {
         aplicarFundo();
         var galleryBtn = document.getElementById("btn-bg-gallery");
@@ -2108,18 +2218,16 @@
           if (applyUrlBtn) {
             applyUrlBtn.addEventListener("click", function () {
               var url = (urlInput.value || "").trim();
-              if (!/^https?:\/\/.+/.test(url)) { toast("Cole um link direto de imagem começando com http:// ou https://."); return; }
-              var probe = new Image();
-              probe.onload = function () {
-                if (salvarFundo({ type: "url", value: url })) {
+              if (!/^https?:\/\/.+/.test(url)) { toast("Cole um link começando com http:// ou https://."); return; }
+              resolverLinkImagem(url, function (imgUrl) {
+                if (!imgUrl) { toast("Não consegui pegar a imagem desse link. Salve a imagem na galeria e use \"Escolher da galeria\"."); return; }
+                if (salvarFundo({ type: "url", value: imgUrl })) {
                   urlRow.hidden = true;
                   toast("Fundo atualizado com a imagem do link.");
                 } else {
                   toast("Não consegui salvar o fundo. Tente de novo.");
                 }
-              };
-              probe.onerror = function () { toast("Não consegui carregar essa imagem. Confira se o link é direto para a imagem."); };
-              probe.src = url;
+              });
             });
           }
         }
