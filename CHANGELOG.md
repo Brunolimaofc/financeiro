@@ -8,6 +8,13 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 83 — 08/12/2026 — personalizar fundo do app (galeria ou link) — commit `75ec04f8` (painel)
+- Solicitação: opção no menu para personalizar o fundo do app com uma imagem, colando um link direto de qualquer lugar ou puxando uma imagem da galeria.
+- Menu "..." agora tem a seção "Fundo do app": "Escolher da galeria" (abre a galeria do aparelho), "Colar link da imagem" (abre um campo para colar o link direto e aplicar) e "Remover fundo" (volta ao padrão).
+- Imagem da galeria é reduzida (maior lado 1600px, JPEG) antes de salvar, para caber no armazenamento do aparelho. O link é conferido antes de aplicar (só aplica se a imagem carregar).
+- O fundo é só neste aparelho (localStorage `dmf.bg.v1`, não vai para o Firebase) e a grade de pontinhos some quando há foto. Um véu com a cor do tema cobre a foto para o texto continuar legível.
+- O rodapé agora mostra "Versão 83" (BUILD_NO atualizado no único ponto).
+
 ## Build 82 — 07/12/2026 — avisos de vencimento compactos, botão "Marcar paga" ao lado — commit `35cb41db` (painel)
 - Solicitação: "Esses avisos de vencimento dias próximos está ocupando muito espaço cada conta. Tenta fazer com que ele ocupe menos espaço e deixe mais completo assim pro lado direito. É, eu tô vendo que está ocupando muito espaço tipo tem mais espaço pro lado o botão tá embaixo tenta fazer com que ele fique mais compacto e fácil acesso pra botar que foi pago também".
 - Cada aviso era 3 linhas: nome e vencimento ocupavam a largura toda e o valor com o botão desciam para baixo.
