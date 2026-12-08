@@ -1932,7 +1932,7 @@
 
       /* Número da build exibido no rodapé da tela de contas.
          Para atualizar a versão, mude só este número. */
-      var BUILD_NO = 84;
+      var BUILD_NO = 85;
       (function preencherVersao() {
         var el = document.getElementById("build-no");
         if (el) el.textContent = BUILD_NO;
@@ -2028,19 +2028,27 @@
         var statusEl = document.getElementById("bg-status");
         var removeBtn = document.getElementById("btn-bg-remove");
         if (!el) return;
-        if (bg) {
-          el.style.backgroundImage = 'url("' + bg.value.replace(/"/g, "%22") + '")';
+        function mostrar(valor, rotulo) {
+          el.style.backgroundImage = 'url("' + valor.replace(/"/g, "%22") + '")';
           el.hidden = false;
           document.body.classList.add("has-custom-bg");
-          if (statusEl) statusEl.textContent = bg.type === "url" ? ("Link: " + bg.value) : "Imagem da galeria";
+          if (statusEl) statusEl.textContent = rotulo;
           if (removeBtn) removeBtn.hidden = false;
-        } else {
+        }
+        function padrao() {
           el.style.backgroundImage = "";
           el.hidden = true;
           document.body.classList.remove("has-custom-bg");
           if (statusEl) statusEl.textContent = "Padrão";
           if (removeBtn) removeBtn.hidden = true;
         }
+        if (!bg) { padrao(); return; }
+        if (bg.type === "data") { mostrar(bg.value, "Imagem da galeria"); return; }
+        /* link: só mostra se a imagem carregar; se o link quebrou, volta ao padrão em vez de ficar em branco */
+        var probe = new Image();
+        probe.onload = function () { mostrar(bg.value, "Link: " + bg.value); };
+        probe.onerror = function () { padrao(); };
+        probe.src = bg.value;
       }
       function salvarFundo(bg) {
         try { localStorage.setItem(BG_KEY, JSON.stringify(bg)); } catch (e) { return false; }
@@ -2134,52 +2142,76 @@
               else if (sim["736x"] && sim["736x"].url) imgUrl = sim["736x"].url;
             }
           }
-          if (imgUrl) imgUrl = imgUrl.replace(/^(https:\/\/i\.pinimg\.com\/)[^\/]+(\/.*)$/, "$1originals$2");
           cb(imgUrl || null);
         };
         xhr.onerror = function () { cb(null); };
         xhr.ontimeout = function () { cb(null); };
         try { xhr.send(); } catch (e) { cb(null); }
       }
-      /* busca a imagem de uma página qualquer via proxy (melhor esforço; nem todo site permite) */
-      function buscarImagemNaPagina(url, cb) {
+      /* busca o HTML de uma página qualquer via proxy (melhor esforço; nem todo site permite) */
+      function buscarPagina(url, cb) {
         var proxy = "https://api.allorigins.win/raw?url=" + encodeURIComponent(url);
         var xhr = new XMLHttpRequest();
         xhr.open("GET", proxy, true);
         xhr.timeout = 20000;
         xhr.onload = function () {
           if (xhr.status < 200 || xhr.status >= 300) { cb(null); return; }
-          cb(extrairImagemDeHtml(xhr.responseText || ""));
+          cb(xhr.responseText || "");
         };
         xhr.onerror = function () { cb(null); };
         xhr.ontimeout = function () { cb(null); };
         try { xhr.send(); } catch (e) { cb(null); }
       }
-      /* resolve um link colado para a imagem de fundo: direto, pin do Pinterest ou página qualquer */
+      /* busca a imagem de uma página qualquer via proxy */
+      function buscarImagemNaPagina(url, cb) {
+        buscarPagina(url, function (html) {
+          cb(html ? extrairImagemDeHtml(html) : null);
+        });
+      }
+      /* resolve um link curto pin.it: busca a página (segue o redirecionamento) e extrai a imagem ou o id do pin */
+      function resolverPinIt(url, cb) {
+        buscarPagina(url, function (html) {
+          if (!html) { cb(null); return; }
+          var img = extrairImagemDeHtml(html);
+          if (img) { cb(img); return; }
+          var m = html.match(/\/pin\/(\d+)/);
+          if (m) resolverPinPinterest("https://www.pinterest.com/pin/" + m[1] + "/", cb);
+          else cb(null);
+        });
+      }
+      /* resolve um link colado para a imagem de fundo: direto, pin do Pinterest, pin.it ou página qualquer */
       function resolverLinkImagem(url, cb) {
         var done = false;
         function finish(v) { if (!done) { done = true; cb(v); } }
+        function tentarImagem(imgUrl) {
+          var p = new Image();
+          p.onload = function () { finish(imgUrl); };
+          p.onerror = function () { finish(null); };
+          p.src = imgUrl;
+        }
         var probe = new Image();
         probe.onload = function () { finish(url); };
         probe.onerror = function () {
           if (/pinterest\.[a-z]+\/pin\//i.test(url)) {
             toast("Buscando a imagem do Pinterest...");
             resolverPinPinterest(url, function (imgUrl) {
-              if (!imgUrl) { finish(null); return; }
-              var p2 = new Image();
-              p2.onload = function () { finish(imgUrl); };
-              p2.onerror = function () { finish(null); };
-              p2.src = imgUrl;
+              if (imgUrl) { tentarImagem(imgUrl); return; }
+              buscarImagemNaPagina(url, function (img2) {
+                if (img2) tentarImagem(img2); else finish(null);
+              });
+            });
+            return;
+          }
+          if (/pin\.it\//i.test(url)) {
+            toast("Buscando a imagem do Pinterest...");
+            resolverPinIt(url, function (imgUrl) {
+              if (imgUrl) tentarImagem(imgUrl); else finish(null);
             });
             return;
           }
           toast("Buscando a imagem do link...");
           buscarImagemNaPagina(url, function (imgUrl) {
-            if (!imgUrl) { finish(null); return; }
-            var p2 = new Image();
-            p2.onload = function () { finish(imgUrl); };
-            p2.onerror = function () { finish(null); };
-            p2.src = imgUrl;
+            if (imgUrl) tentarImagem(imgUrl); else finish(null);
           });
         };
         probe.src = url;
@@ -2219,12 +2251,19 @@
             applyUrlBtn.addEventListener("click", function () {
               var url = (urlInput.value || "").trim();
               if (!/^https?:\/\/.+/.test(url)) { toast("Cole um link começando com http:// ou https://."); return; }
+              var statusEl = document.getElementById("bg-status");
+              if (statusEl) statusEl.textContent = "Buscando imagem...";
               resolverLinkImagem(url, function (imgUrl) {
-                if (!imgUrl) { toast("Não consegui pegar a imagem desse link. Salve a imagem na galeria e use \"Escolher da galeria\"."); return; }
+                if (!imgUrl) {
+                  aplicarFundo();
+                  toast("Não consegui pegar a imagem desse link. Salve a imagem na galeria e use \"Escolher da galeria\".");
+                  return;
+                }
                 if (salvarFundo({ type: "url", value: imgUrl })) {
                   urlRow.hidden = true;
                   toast("Fundo atualizado com a imagem do link.");
                 } else {
+                  aplicarFundo();
                   toast("Não consegui salvar o fundo. Tente de novo.");
                 }
               });
