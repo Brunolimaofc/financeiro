@@ -1932,7 +1932,7 @@
 
       /* Número da build exibido no rodapé da tela de contas.
          Para atualizar a versão, mude só este número. */
-      var BUILD_NO = 86;
+      var BUILD_NO = 87;
       (function preencherVersao() {
         var el = document.getElementById("build-no");
         if (el) el.textContent = BUILD_NO;
@@ -2022,6 +2022,7 @@
         } catch (e) {}
         return null;
       }
+      var bgProbeImg = null; /* guarda a imagem de conferência para não ser descartada antes de carregar */
       function aplicarFundo() {
         var bg = lerFundo();
         var el = document.getElementById("app-bg");
@@ -2044,11 +2045,15 @@
         }
         if (!bg) { padrao(); return; }
         if (bg.type === "data") { mostrar(bg.value, "Imagem da galeria"); return; }
-        /* link: só mostra se a imagem carregar; se o link quebrou, volta ao padrão em vez de ficar em branco */
-        var probe = new Image();
-        probe.onload = function () { mostrar(bg.value, "Link: " + bg.value); };
-        probe.onerror = function () { padrao(); };
-        probe.src = bg.value;
+        /* link: mostra na hora (atualiza o fundo imediatamente) e confere em segundo plano;
+           se a imagem não carregar, volta ao padrão — só se o fundo salvo ainda for este link */
+        mostrar(bg.value, "Link: " + bg.value);
+        bgProbeImg = new Image();
+        bgProbeImg.onerror = function () {
+          var atual = lerFundo();
+          if (atual && atual.type === "url" && atual.value === bg.value) padrao();
+        };
+        bgProbeImg.src = bg.value;
       }
       function salvarFundo(bg) {
         try { localStorage.setItem(BG_KEY, JSON.stringify(bg)); } catch (e) { return false; }
@@ -2198,18 +2203,19 @@
         try { xhr.send(); } catch (e) { cb(null); }
       }
       /* resolve um link colado para a imagem de fundo: direto, Microlink, pin do Pinterest, pin.it ou página qualquer */
+      var bgProbeAtivo = null; /* guarda a imagem de conferência para não ser descartada antes de carregar */
       function resolverLinkImagem(url, cb) {
         var done = false;
         function finish(v) { if (!done) { done = true; cb(v); } }
         function tentarImagem(imgUrl, proximo) {
-          var p = new Image();
-          p.onload = function () { finish(imgUrl); };
-          p.onerror = function () { if (proximo) proximo(); else finish(null); };
-          p.src = imgUrl;
+          bgProbeAtivo = new Image();
+          bgProbeAtivo.onload = function () { finish(imgUrl); };
+          bgProbeAtivo.onerror = function () { if (proximo) proximo(); else finish(null); };
+          bgProbeAtivo.src = imgUrl;
         }
-        var probe = new Image();
-        probe.onload = function () { finish(url); };
-        probe.onerror = function () {
+        bgProbeAtivo = new Image();
+        bgProbeAtivo.onload = function () { finish(url); };
+        bgProbeAtivo.onerror = function () {
           var isPin = /pinterest\.[a-z]+\/pin\//i.test(url);
           var isPinIt = /pin\.it\//i.test(url);
           if (isPin || isPinIt) toast("Buscando a imagem do Pinterest...");
@@ -2243,7 +2249,7 @@
           }
           tentarMicrolink();
         };
-        probe.src = url;
+        bgProbeAtivo.src = url;
       }
       (function initFundo() {
         aplicarFundo();
