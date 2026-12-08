@@ -8,6 +8,12 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 87 — 08/12/2026 — fundo atualiza na hora ao trocar ou remover — commit `287d6450` (painel)
+- Correção: ao remover o fundo ou colocar outro link, o fundo não atualizava e ficava na imagem antiga.
+- Agora o fundo é aplicado na hora (síncrono) ao trocar ou remover; a conferência de que a imagem carrega roda em segundo plano e só volta ao padrão se o link estiver quebrado.
+- As imagens de conferência ficam guardadas numa variável para não serem descartadas antes de carregar.
+- O rodapé agora mostra "Versão 87" (BUILD_NO atualizado no único ponto).
+
 ## Build 86 — 08/12/2026 — fundo por link usa Microlink para resolver pin e pin.it — commit `66b61ff2` (painel)
 - Correção: o link do Pinterest continuava sem buscar a imagem — a API de pins e o proxy nem sempre respondiam no celular.
 - Agora o app resolve o link primeiro pelo Microlink (serviço de prévia de link, que segue redirecionamento e devolve a imagem da página) — funciona com pin, pin.it e qualquer página. Testado com dois pins reais, devolveu a imagem certa.
