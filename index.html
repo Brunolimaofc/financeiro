@@ -1932,7 +1932,7 @@
 
       /* Número da build exibido no rodapé da tela de contas.
          Para atualizar a versão, mude só este número. */
-      var BUILD_NO = 85;
+      var BUILD_NO = 86;
       (function preencherVersao() {
         var el = document.getElementById("build-no");
         if (el) el.textContent = BUILD_NO;
@@ -2179,40 +2179,69 @@
           else cb(null);
         });
       }
-      /* resolve um link colado para a imagem de fundo: direto, pin do Pinterest, pin.it ou página qualquer */
+      /* resolve um link qualquer para a imagem da página via Microlink (segue redirecionamento, funciona com pin e pin.it) */
+      function resolverMicrolink(url, cb) {
+        var api = "https://api.microlink.io/?url=" + encodeURIComponent(url);
+        var xhr = new XMLHttpRequest();
+        xhr.open("GET", api, true);
+        xhr.timeout = 20000;
+        xhr.onload = function () {
+          if (xhr.status < 200 || xhr.status >= 300) { cb(null); return; }
+          var data = null;
+          try { data = JSON.parse(xhr.responseText); } catch (e) { cb(null); return; }
+          var img = data && data.data && data.data.image;
+          var imgUrl = img && img.url;
+          cb((typeof imgUrl === "string" && /^https?:\/\//.test(imgUrl)) ? imgUrl : null);
+        };
+        xhr.onerror = function () { cb(null); };
+        xhr.ontimeout = function () { cb(null); };
+        try { xhr.send(); } catch (e) { cb(null); }
+      }
+      /* resolve um link colado para a imagem de fundo: direto, Microlink, pin do Pinterest, pin.it ou página qualquer */
       function resolverLinkImagem(url, cb) {
         var done = false;
         function finish(v) { if (!done) { done = true; cb(v); } }
-        function tentarImagem(imgUrl) {
+        function tentarImagem(imgUrl, proximo) {
           var p = new Image();
           p.onload = function () { finish(imgUrl); };
-          p.onerror = function () { finish(null); };
+          p.onerror = function () { if (proximo) proximo(); else finish(null); };
           p.src = imgUrl;
         }
         var probe = new Image();
         probe.onload = function () { finish(url); };
         probe.onerror = function () {
-          if (/pinterest\.[a-z]+\/pin\//i.test(url)) {
-            toast("Buscando a imagem do Pinterest...");
-            resolverPinPinterest(url, function (imgUrl) {
-              if (imgUrl) { tentarImagem(imgUrl); return; }
-              buscarImagemNaPagina(url, function (img2) {
-                if (img2) tentarImagem(img2); else finish(null);
+          var isPin = /pinterest\.[a-z]+\/pin\//i.test(url);
+          var isPinIt = /pin\.it\//i.test(url);
+          if (isPin || isPinIt) toast("Buscando a imagem do Pinterest...");
+          else toast("Buscando a imagem do link...");
+          function tentarMicrolink() {
+            resolverMicrolink(url, function (imgUrl) {
+              if (imgUrl) tentarImagem(imgUrl, tentarPinterest);
+              else tentarPinterest();
+            });
+          }
+          function tentarPinterest() {
+            if (isPin) {
+              resolverPinPinterest(url, function (img2) {
+                if (img2) tentarImagem(img2, tentarProxy);
+                else tentarProxy();
               });
-            });
-            return;
+            } else if (isPinIt) {
+              resolverPinIt(url, function (img2) {
+                if (img2) tentarImagem(img2, tentarProxy);
+                else tentarProxy();
+              });
+            } else {
+              tentarProxy();
+            }
           }
-          if (/pin\.it\//i.test(url)) {
-            toast("Buscando a imagem do Pinterest...");
-            resolverPinIt(url, function (imgUrl) {
-              if (imgUrl) tentarImagem(imgUrl); else finish(null);
+          function tentarProxy() {
+            buscarImagemNaPagina(url, function (img2) {
+              if (img2) tentarImagem(img2, null);
+              else finish(null);
             });
-            return;
           }
-          toast("Buscando a imagem do link...");
-          buscarImagemNaPagina(url, function (imgUrl) {
-            if (imgUrl) tentarImagem(imgUrl); else finish(null);
-          });
+          tentarMicrolink();
         };
         probe.src = url;
       }
