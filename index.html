@@ -471,6 +471,26 @@
         color: var(--ink-2); opacity: 0.55;
       }
       .app-footer p { margin: 0; }
+      /* com fundo personalizado, o texto do rodapé ganha uma pílula com a
+         cor de superfície do tema, para continuar legível sobre a foto
+         (o véu global não muda) */
+      body.has-custom-bg .app-footer { opacity: 1; }
+      body.has-custom-bg .app-footer p {
+        width: fit-content;
+        margin-inline: auto;
+        background: color-mix(in srgb, var(--surface) 82%, transparent);
+        border-radius: 999px;
+        padding: 2px 12px;
+      }
+      /* mesmo pill nos outros textos miúdos sobre a foto (mesmo achado):
+         o texto de contas puladas e o contador da barra de filtros usam
+         --ink-2 e também apagavam sobre áreas claras da foto */
+      body.has-custom-bg #puladas-texto,
+      body.has-custom-bg .toolbar .count {
+        background: color-mix(in srgb, var(--surface) 82%, transparent);
+        border-radius: 999px;
+        padding: 2px 10px;
+      }
       .lock-spinner {
         width: 46px; height: 46px;
         margin: 6px auto 16px;
@@ -627,6 +647,17 @@
       #btn-today { display: none; font-size: 13px; padding: 2px 4px; min-height: 28px; }
       #btn-today.show { display: inline-block; }
       .appbar-actions { display: flex; align-items: center; gap: 8px; }
+      @media (max-width: 560px) {
+        /* barra superior no celular: fonte menor do mês, vãos menores e
+           botões um pouco menores, para o "..." caber em 360px mesmo com
+           a fonte Sora (mais larga que a fallback do sandbox) */
+        .appbar { gap: 8px; padding-inline: 12px; }
+        .monthnav { gap: 4px; }
+        .monthnav h1 { font-size: 20px; }
+        .monthnav .iconbtn { width: 34px; height: 34px; }
+        .appbar-actions { gap: 6px; }
+        .appbar-actions .iconbtn { width: 36px; height: 36px; }
+      }
 
       /* ---------- calculadora flutuante ---------- */
       .calc-wrap { position: relative; flex: none; }
@@ -918,7 +949,7 @@
         font-weight: 600; font-size: 12.5px;
       }
       .alert-unflag:hover { background: var(--avisada-btn-hover); border-color: var(--avisada-btn-hover); color: var(--avisada-btn-ink); }
-      .alert-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
+      .alert-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
       .alert-row {
         display: flex; align-items: center; gap: 8px 10px;
         flex-wrap: wrap;
@@ -946,6 +977,27 @@
         font-weight: 600; font-size: 13.5px;
       }
       .alert-pay:hover { background: var(--brand-strong); }
+      @media (max-width: 560px) {
+        /* "Marcar paga" um pouco mais baixo no celular; vale em todas as
+           larguras de celular e não muda o arranjo das linhas */
+        .alert-pay { min-height: 32px; padding: 5px 10px; font-size: 13px; }
+        .alert-row { padding-top: 8px; padding-bottom: 8px; }
+      }
+      @media (max-width: 400px) {
+        /* só nas telas mais estreitas (360/390) as linhas ficam altas
+           demais (até 182px) porque o nome fica espremido ao lado do
+           valor + botão: o lado direito desce para uma segunda linha em
+           largura total e o nome usa a largura toda (o flex-wrap é
+           necessário porque valor + "Marcar paga" + "Cancelar aviso"
+           não cabem numa só linha em 360px). Em 428px o arranjo original
+           já é tão compacto quanto no desktop (máx. 121px) e empilhar
+           deixaria as linhas mais altas, por isso o corte é 400px e não
+           560px. A linha avisada tem 3 controles no lado direito, então
+           ali o lado continua em coluna ao lado do nome. */
+        .alert-side { flex: 1 1 100%; flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+        .alert-side .alert-unflag { margin-left: auto; }
+        .alert-row.is-aviso .alert-side { flex: none; flex-direction: column; align-items: flex-end; }
+      }
       .chip-soon { background: var(--warn-soft); color: var(--warn); }
       /* total somado das contas próximas a vencer, em linha própria no final do grupo */
       .alerts-total-row {
@@ -1166,7 +1218,7 @@
         .empty .btn-row .btn { font-size: 14px; padding-inline: 8px; }
       }
 
-      .bill-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+      .bill-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
       .bill {
         display: flex; align-items: flex-start; gap: 12px;
         background: var(--bill-despesa);
@@ -1279,6 +1331,17 @@
         font-size: 13px; font-weight: 700;
       }
       .bill-actions .btn-pular:hover { background: var(--surface-2); color: var(--ink); border-color: var(--ink-2); }
+      @media (max-width: 560px) {
+        /* cartão no celular: o lado direito (valor + ações) desce para uma
+           segunda linha em largura total, para o cartão caber na tela e o
+           nome ter a largura toda; sem isso a coluna implícita da grade
+           dimensionava pelo cartão mais largo e o valor/botões saíam da
+           tela (o flex-wrap é necessário porque Avisar + Pular + 3 botões
+           não cabem ao lado do valor em 360px) */
+        .bill { flex-wrap: wrap; }
+        .bill-side { flex: 1 1 100%; display: flex; flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+        .bill-actions { margin-left: auto; }
+      }
       /* linha discreta no fim da lista: quantas contas fixas foram
          puladas neste mês, com ação para ver e restaurar */
       .puladas-info {
@@ -1286,6 +1349,7 @@
         margin: 16px 4px 2px;
         font-size: 13px; color: var(--ink-2); text-align: center;
       }
+      .puladas-info[hidden] { display: none; }
 
       .empty {
         text-align: center;
@@ -1975,7 +2039,7 @@
 
       /* Número da build exibido no rodapé da tela de contas.
          Para atualizar a versão, mude só este número. */
-      var BUILD_NO = 90;
+      var BUILD_NO = 91;
       (function preencherVersao() {
         var el = document.getElementById("build-no");
         if (el) el.textContent = BUILD_NO;
@@ -4170,6 +4234,8 @@
             $("puladas-texto").textContent = puladas.length === 1
               ? "1 conta pulada neste mês"
               : puladas.length + " contas puladas neste mês";
+          } else {
+            $("puladas-texto").textContent = "";
           }
         }
         atualizarBarraSelecao();
