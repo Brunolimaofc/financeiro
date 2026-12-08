@@ -8,6 +8,14 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 90 — 08/12/2026 — cartões de conta mais compactos — commit `1a3b6aa8` (painel)
+- O botão "Pular este mês" ficou só "Pular" (o texto completo continua no rótulo de acessibilidade e no título): era o que mais espremia a coluna do texto e fazia nome, categoria e observação quebrarem em várias linhas.
+- Os botões de ação (editar, duplicar, apagar) ficaram um pouco menores (32px) e as pílulas "Avisar"/"Pular" mais baixas, liberando largura para o texto.
+- O círculo e o valor agora alinham no topo do cartão, junto da primeira linha do nome, em vez de ficarem no meio vertical de um cartão alto.
+- Espaçamento interno do cartão um pouco menor (11px em vez de 13px na vertical).
+- Medido no navegador: o cartão "Acordo Notas XML" passou de 188px para 141px de altura, e um cartão com "Avisar" + "Pular" (ex.: "Internet Casa") de 208px para 119px; nenhum cartão ficou mais alto. De quebra, o selo "Vence em 3 dias" não fica mais cortado por cima do botão "Avisar" em telas estreitas.
+- O rodapé agora mostra "Versão 90" (BUILD_NO atualizado no único ponto).
+
 ## Build 89 — 08/12/2026 — 11 melhorias no painel — commit `3e68b2b6` (painel)
 - Ver todas as parcelas: tocar no chip "Parcela n/total" abre o plano completo (todas as parcelas com mês, valor e paga/pendente, mais os totais já pago e falta pagar).
 - Quem marcou como pago e quando: o pagamento grava quem marcou (uid + nome) e a conta mostra "Pago por Poliane em 05/12"; sem o dado (pagamento antigo), mostra só "Paga" como antes.
