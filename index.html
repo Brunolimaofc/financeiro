@@ -603,19 +603,23 @@
       }
 
       /* ---------- app view ---------- */
-      .app-wrap { max-width: 880px; margin: 0 auto; padding: 20px 16px 80px; }
-      /* Barra superior sempre visível: fixa no topo ao rolar (sticky) e com o
-         conteúdo abaixo da área segura do aparelho — no app instalado a tela
-         começa sob a barra de status/ilha do celular (viewport-fit=cover +
-         status translúcida), então sem o env(safe-area-inset-top) o ponto de
-         conexão, o sino e o menu ficavam escondidos atrás do relógio/ilha. */
+      .app-wrap { max-width: 880px; margin: 0 auto; padding: 0 16px 80px; }
+      /* Barra superior sempre visível: fixa no topo (position: fixed — o
+         sticky não segurava em alguns celulares) e com o conteúdo abaixo da
+         área segura do aparelho — no app instalado a tela começa sob a barra
+         de status/ilha do celular (viewport-fit=cover + status translúcida),
+         então sem o env(safe-area-inset-top) o ponto de conexão, o sino e o
+         menu ficavam escondidos atrás do relógio/ilha. O .appbar-spacer
+         reserva a altura da barra para o conteúdo não subir por baixo dela;
+         a altura é ajustada por JS (ajustarEspacoAppbar). */
       .appbar {
-        position: sticky; top: 0; z-index: 60;
+        position: fixed; top: 0; left: 0; right: 0; z-index: 60;
         display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
-        margin: -20px -16px 8px;
+        max-width: 880px; margin: 0 auto;
         padding: calc(20px + env(safe-area-inset-top, 0px)) 16px 10px;
         background: var(--bg);
       }
+      .appbar-spacer { height: calc(68px + env(safe-area-inset-top, 0px)); margin-bottom: 8px; }
       .monthnav { display: flex; align-items: center; gap: 6px; }
       .monthnav h1 { font-size: 25px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
       .monthnav .iconbtn { border: none; background: transparent; box-shadow: none; width: 38px; height: 38px; }
@@ -1455,6 +1459,7 @@
          topo, resumo mensal e ações ocupando a largura toda do conteúdo. */
       @media (min-width: 1024px) {
         .app-wrap { max-width: 1200px; }
+        .appbar { max-width: 1200px; }
         .dash {
           display: grid;
           grid-template-columns: minmax(0, 1fr);
@@ -1716,6 +1721,7 @@
             </div>
           </div>
         </div>
+        <div class="appbar-spacer" id="appbar-spacer" aria-hidden="true"></div>
 
         <div class="dash">
         <div class="summary">
@@ -1932,7 +1938,7 @@
 
       /* Número da build exibido no rodapé da tela de contas.
          Para atualizar a versão, mude só este número. */
-      var BUILD_NO = 87;
+      var BUILD_NO = 88;
       (function preencherVersao() {
         var el = document.getElementById("build-no");
         if (el) el.textContent = BUILD_NO;
@@ -3803,6 +3809,17 @@
         render();
       }
 
+      /* reserva a altura da barra superior fixa para o conteúdo não subir por
+         baixo dela; roda após cada render (o botão "Voltar ao mês atual"
+         muda a altura da barra) e ao redimensionar */
+      function ajustarEspacoAppbar() {
+        var bar = document.querySelector(".appbar");
+        var sp = document.getElementById("appbar-spacer");
+        if (!bar || !sp) return;
+        sp.style.height = bar.offsetHeight + "px";
+      }
+      window.addEventListener("resize", ajustarEspacoAppbar);
+
       function render() {
         $("month-title").textContent = rotuloMes(mesVisivel);
         $("btn-today").classList.toggle("show", mesVisivel !== mesAtualStr());
@@ -3899,6 +3916,7 @@
         $("bill-list").innerHTML = visDespesas.map(itemHtml).join("");
         atualizarBarraSelecao();
         renderResumoAno();
+        ajustarEspacoAppbar();
       }
 
       /* filtro de dono usado pelo resumo do ano: respeita a aba ativa
