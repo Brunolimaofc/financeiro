@@ -8,6 +8,21 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 89 — 08/12/2026 — 11 melhorias no painel — commit `3e68b2b6` (painel)
+- Ver todas as parcelas: tocar no chip "Parcela n/total" abre o plano completo (todas as parcelas com mês, valor e paga/pendente, mais os totais já pago e falta pagar).
+- Quem marcou como pago e quando: o pagamento grava quem marcou (uid + nome) e a conta mostra "Pago por Poliane em 05/12"; sem o dado (pagamento antigo), mostra só "Paga" como antes.
+- Conta fixa não aparece em meses anteriores à criação: a lista só mostra a fixa a partir do mês em que foi criada (mesmo critério que já existia nos avisos).
+- Assistente marca como pago: dizer "marcar Internet como paga" ou "paguei a Internet" (voz ou texto) pede confirmação e marca a conta; funciona também para receita ("recebi o salário").
+- Duplicar conta: botão "Duplicar" na conta abre o formulário já preenchido com os dados da original, como conta nova.
+- Pular um mês da conta fixa: ação "Pular este mês" esconde só a ocorrência daquele mês (a conta volta sozinha no mês seguinte); uma linha "conta pulada neste mês" permite ver e restaurar.
+- Busca também por valor e observações: buscar "287" encontra "Celular Poli R$ 287,90", e buscar palavra das observações também encontra.
+- Ordenar a lista por valor: controle na barra de filtros (Dia / Valor / Nome), mantendo "não pagas primeiro" e o padrão atual (Dia).
+- Avisar com recado: campo opcional de mensagem no diálogo "Avisar sobre esta conta", mostrado no painel de avisos junto com quem avisou.
+- Mês de início para conta fixa: campo opcional "Começa em" no formulário da fixa (reutiliza `mesInicio`, sem mudar regras); sem ele, vale o mês de criação.
+- Editar o valor da parcelada sem mudar os meses passados: o novo valor vale a partir do mês atual em diante (histórico `historicoValor`); os meses passados e já pagos mantêm o valor antigo. A tela "Ver parcelas" também respeita o histórico.
+- Detalhe técnico: os campos novos (`mesesPulados`, `historicoValor`) só entram via edição (update, sem validação de chaves nas regras v6); na importação de backup, o primeiro `set` vai sem eles e um segundo `set` os grava. Nenhuma mudança de regras do Firestore foi necessária.
+- O rodapé agora mostra "Versão 89" (BUILD_NO atualizado no único ponto).
+
 ## Build 88 — 08/12/2026 — menu superior sempre fixo no topo — commit `e11313fb` (painel)
 - A barra superior (mês/ano, conexão, sino, calculadora e menu "...") agora fica sempre fixa no topo ao rolar — antes era `sticky` e não segurava em alguns celulares; agora é `fixed`.
 - Um espaço reservado (`.appbar-spacer`) segura a altura da barra para o conteúdo não subir por baixo dela; a altura é ajustada por JS a cada render e ao redimensionar (o botão "Voltar ao mês atual" muda a altura da barra).
