@@ -8,6 +8,13 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 84 — 08/12/2026 — fundo por link resolve pin do Pinterest e página — commit `35bb86d0` (painel)
+- Correção: colar um link do Pinterest (página do pin, não a imagem direta) não aplicava o fundo — a validação só aceitava link direto de imagem.
+- Agora, ao colar um link, o app tenta nesta ordem: (1) carregar direto como imagem; (2) se for pin do Pinterest, busca a imagem pela API pública de pins do Pinterest e aplica; (3) se for outra página, tenta extrair a imagem da página (og:image, twitter:image ou a maior imagem).
+- Se não conseguir pegar a imagem do link, avisa para salvar a imagem na galeria e usar "Escolher da galeria".
+- Limite honesto: a busca na página depende de um serviço gratuito externo e nem todo site permite; o caminho mais garantido continua sendo salvar a imagem na galeria.
+- O rodapé agora mostra "Versão 84" (BUILD_NO atualizado no único ponto).
+
 ## Build 83 — 08/12/2026 — personalizar fundo do app (galeria ou link) — commit `75ec04f8` (painel)
 - Solicitação: opção no menu para personalizar o fundo do app com uma imagem, colando um link direto de qualquer lugar ou puxando uma imagem da galeria.
 - Menu "..." agora tem a seção "Fundo do app": "Escolher da galeria" (abre a galeria do aparelho), "Colar link da imagem" (abre um campo para colar o link direto e aplicar) e "Remover fundo" (volta ao padrão).
