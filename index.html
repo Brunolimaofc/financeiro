@@ -1168,11 +1168,11 @@
 
       .bill-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
       .bill {
-        display: flex; align-items: center; gap: 12px;
+        display: flex; align-items: flex-start; gap: 12px;
         background: var(--bill-despesa);
         border: 1px solid var(--line);
         border-radius: 12px;
-        padding: 13px 14px;
+        padding: 11px 14px;
       }
       .bill.is-receita { background: var(--bill-receita); }
       .bill.is-selected { background: color-mix(in srgb, var(--brand) 9%, var(--surface)); }
@@ -1247,7 +1247,7 @@
       .list-section > h2 { font-size: 15.5px; font-weight: 700; margin: 0 2px 10px; }
       .bill-actions { display: flex; gap: 2px; justify-content: flex-end; margin-top: 2px; }
       .bill-actions button {
-        width: 36px; height: 36px;
+        width: 32px; height: 32px;
         display: inline-flex; align-items: center; justify-content: center;
         border: none; background: transparent; border-radius: 8px; color: var(--ink-2);
       }
@@ -1255,7 +1255,7 @@
       .bill-actions button.del:hover { color: var(--danger); }
       .bill-actions svg { width: 17px; height: 17px; }
       .bill-actions .btn-avisar {
-        width: auto; height: 36px;
+        width: auto; height: 32px;
         padding: 0 11px;
         gap: 6px;
         border: 1px solid var(--line);
@@ -1270,7 +1270,7 @@
       .bill-actions .btn-avisar.is-avisada:hover { background: var(--avisada-btn-hover); border-color: var(--avisada-btn-hover); color: var(--avisada-btn-ink); }
       .chip-aviso { background: var(--avisada-btn); color: var(--avisada-btn-ink); }
       .bill-actions .btn-pular {
-        width: auto; height: 36px;
+        width: auto; height: 32px;
         padding: 0 11px;
         border: 1px solid var(--line);
         border-radius: 999px;
@@ -1975,7 +1975,7 @@
 
       /* Número da build exibido no rodapé da tela de contas.
          Para atualizar a versão, mude só este número. */
-      var BUILD_NO = 89;
+      var BUILD_NO = 90;
       (function preencherVersao() {
         var el = document.getElementById("build-no");
         if (el) el.textContent = BUILD_NO;
@@ -3778,7 +3778,7 @@
         var acoesHtml = modoSelecao ? "" :
           '<div class="bill-actions">'
           + (oc.receita ? "" : '<button type="button" class="btn-avisar' + (oc.aviso ? " is-avisada" : "") + '" data-act="avisar" aria-label="' + (oc.aviso ? "Cancelar o aviso desta conta" : "Avisar sobre esta conta") + '" title="' + (oc.aviso ? "Cancelar aviso" : "Avisar a todos sobre esta conta") + '">' + ICON_MEGA + (oc.aviso ? "Avisada" : "Avisar") + "</button>")
-          + (c.tipo === "fixa" && !oc.pago ? '<button type="button" class="btn-pular" data-act="pular" aria-label="Pular ' + esc(c.nome) + ' só neste mês" title="Pular só este mês">Pular este mês</button>' : "")
+          + (c.tipo === "fixa" && !oc.pago ? '<button type="button" class="btn-pular" data-act="pular" aria-label="Pular ' + esc(c.nome) + ' só neste mês" title="Pular só este mês">Pular</button>' : "")
           + '<button type="button" data-act="edit" aria-label="' + (oc.receita ? "Editar receita" : "Editar conta") + '" title="Editar">' + ICON_EDIT + "</button>"
           + '<button type="button" data-act="duplicar" aria-label="' + (oc.receita ? "Duplicar receita" : "Duplicar conta") + '" title="Duplicar">' + ICON_DUP + "</button>"
           + '<button type="button" class="del" data-act="del" aria-label="' + (oc.receita ? "Apagar receita" : "Apagar conta") + '" title="Apagar">' + ICON_TRASH + "</button>"
