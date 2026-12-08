@@ -8,6 +8,12 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 86 — 08/12/2026 — fundo por link usa Microlink para resolver pin e pin.it — commit `66b61ff2` (painel)
+- Correção: o link do Pinterest continuava sem buscar a imagem — a API de pins e o proxy nem sempre respondiam no celular.
+- Agora o app resolve o link primeiro pelo Microlink (serviço de prévia de link, que segue redirecionamento e devolve a imagem da página) — funciona com pin, pin.it e qualquer página. Testado com dois pins reais, devolveu a imagem certa.
+- Se o Microlink falhar, tenta a API de pins do Pinterest, depois o resolvedor de pin.it, depois o proxy — em cadeia, até um deles devolver uma imagem que carregue.
+- O rodapé agora mostra "Versão 86" (BUILD_NO atualizado no único ponto).
+
 ## Build 85 — 08/12/2026 — fundo por link aceita pin.it, fallback e restauração segura — commit `9421298e` (painel)
 - Correção: o link do Pinterest ficava só em "Buscando..." e a imagem não era aplicada, e ao reiniciar o fundo sumia.
 - Agora aceita também o link curto pin.it (do compartilhamento do app do Pinterest): resolve o pin e busca a imagem.
