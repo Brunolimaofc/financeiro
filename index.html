@@ -188,6 +188,19 @@
       [data-theme="dark"] body::before {
         background-image: radial-gradient(circle, var(--dots) 1.35px, transparent 1.6px);
       }
+      /* fundo personalizado do app (imagem por link ou da galeria), atrás de tudo */
+      #app-bg { position: fixed; inset: 0; z-index: -1; background-size: cover; background-position: center; background-repeat: no-repeat; pointer-events: none; }
+      /* véu com a cor do tema sobre a foto, para o texto continuar legível */
+      #app-bg::after { content: ""; position: absolute; inset: 0; background: var(--bg); opacity: 0.5; }
+      #app-bg[hidden] { display: none; }
+      /* com fundo personalizado, a grade de pontinhos some para a foto aparecer */
+      body.has-custom-bg::before { display: none; }
+      /* controles do fundo no menu */
+      .bg-status { display: block; margin-top: 6px; font-size: 13px; color: var(--ink-2); overflow-wrap: anywhere; }
+      .bg-url-row { display: flex; gap: 6px; margin-top: 8px; }
+      .bg-url-row[hidden] { display: none; }
+      .bg-url-row input { flex: 1 1 auto; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); font-size: 13.5px; }
+      .bg-url-row button { flex: none; padding: 8px 12px; border: none; border-radius: 8px; background: var(--brand); color: var(--on-brand); font-weight: 600; font-size: 13.5px; }
       h1, h2, h3 { font-family: "Sora", "Public Sans", sans-serif; margin: 0; }
       button { font: inherit; cursor: pointer; }
       input, select, textarea { font: inherit; color: var(--ink); }
@@ -1460,6 +1473,7 @@
     </style>
   </head>
   <body>
+    <div id="app-bg" hidden aria-hidden="true"></div>
     <!-- ============ LOCK VIEW ============ -->
     <section id="view-lock" class="view">
       <div class="lock-wrap">
@@ -1636,6 +1650,28 @@
                   </div>
                   <span class="menu-accent-name" id="accent-name">Azul</span>
                 </div>
+                <div class="menu-sep" role="separator"></div>
+                <div class="menu-section">
+                  <span class="menu-section-title">Fundo do app</span>
+                  <span class="bg-status" id="bg-status">Padrão</span>
+                  <div class="bg-url-row" id="bg-url-row" hidden>
+                    <input type="url" id="input-bg-url" placeholder="Cole o link direto da imagem" inputmode="url" aria-label="Link direto da imagem de fundo" />
+                    <button type="button" id="btn-bg-apply-url">Aplicar</button>
+                  </div>
+                </div>
+                <button class="menu-item" id="btn-bg-gallery" type="button" role="menuitem">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                  <span>Escolher da galeria</span>
+                </button>
+                <button class="menu-item" id="btn-bg-url" type="button" role="menuitem">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                  <span>Colar link da imagem</span>
+                </button>
+                <button class="menu-item" id="btn-bg-remove" type="button" role="menuitem" hidden>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  <span>Remover fundo</span>
+                </button>
+                <input type="file" id="input-bg-file" accept="image/*" hidden aria-label="Escolher imagem da galeria para o fundo" />
                 <button class="menu-item" id="menu-notif-perm" type="button" role="menuitem" hidden>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
                   <span>Ativar notificações no aparelho</span>
@@ -1896,7 +1932,7 @@
 
       /* Número da build exibido no rodapé da tela de contas.
          Para atualizar a versão, mude só este número. */
-      var BUILD_NO = 82;
+      var BUILD_NO = 83;
       (function preencherVersao() {
         var el = document.getElementById("build-no");
         if (el) el.textContent = BUILD_NO;
@@ -1970,6 +2006,131 @@
           try { localStorage.setItem(ACCENT_KEY, nome); } catch (e) {}
         });
       });
+
+      /* ================= fundo do app (imagem) ================= */
+      /* fundo personalizado por aparelho (só neste aparelho, não vai para o Firebase):
+         imagem da galeria (salva reduzida) ou link direto de imagem */
+      var BG_KEY = "dmf.bg.v1";
+      var BG_MAX = 1600; /* maior lado da imagem da galeria, para caber no armazenamento local */
+      function lerFundo() {
+        var raw = null;
+        try { raw = localStorage.getItem(BG_KEY); } catch (e) {}
+        if (!raw) return null;
+        try {
+          var v = JSON.parse(raw);
+          if (v && (v.type === "url" || v.type === "data") && typeof v.value === "string" && v.value) return v;
+        } catch (e) {}
+        return null;
+      }
+      function aplicarFundo() {
+        var bg = lerFundo();
+        var el = document.getElementById("app-bg");
+        var statusEl = document.getElementById("bg-status");
+        var removeBtn = document.getElementById("btn-bg-remove");
+        if (!el) return;
+        if (bg) {
+          el.style.backgroundImage = 'url("' + bg.value.replace(/"/g, "%22") + '")';
+          el.hidden = false;
+          document.body.classList.add("has-custom-bg");
+          if (statusEl) statusEl.textContent = bg.type === "url" ? ("Link: " + bg.value) : "Imagem da galeria";
+          if (removeBtn) removeBtn.hidden = false;
+        } else {
+          el.style.backgroundImage = "";
+          el.hidden = true;
+          document.body.classList.remove("has-custom-bg");
+          if (statusEl) statusEl.textContent = "Padrão";
+          if (removeBtn) removeBtn.hidden = true;
+        }
+      }
+      function salvarFundo(bg) {
+        try { localStorage.setItem(BG_KEY, JSON.stringify(bg)); } catch (e) { return false; }
+        aplicarFundo();
+        return true;
+      }
+      /* reduz a imagem da galeria para caber no armazenamento local */
+      function processarImagemGaleria(file, cb) {
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var img = new Image();
+          img.onload = function () {
+            var w = img.width, h = img.height;
+            if (w > BG_MAX || h > BG_MAX) {
+              var s = Math.min(BG_MAX / w, BG_MAX / h);
+              w = Math.max(1, Math.round(w * s));
+              h = Math.max(1, Math.round(h * s));
+            }
+            var canvas = document.createElement("canvas");
+            canvas.width = w; canvas.height = h;
+            var ctx = canvas.getContext("2d");
+            if (!ctx) { cb(null); return; }
+            ctx.drawImage(img, 0, 0, w, h);
+            var dataUrl = "";
+            try { dataUrl = canvas.toDataURL("image/jpeg", 0.8); } catch (e) { cb(null); return; }
+            cb(dataUrl);
+          };
+          img.onerror = function () { cb(null); };
+          img.src = ev.target.result;
+        };
+        reader.onerror = function () { cb(null); };
+        reader.readAsDataURL(file);
+      }
+      (function initFundo() {
+        aplicarFundo();
+        var galleryBtn = document.getElementById("btn-bg-gallery");
+        var urlBtn = document.getElementById("btn-bg-url");
+        var removeBtn = document.getElementById("btn-bg-remove");
+        var fileInput = document.getElementById("input-bg-file");
+        var urlRow = document.getElementById("bg-url-row");
+        var urlInput = document.getElementById("input-bg-url");
+        var applyUrlBtn = document.getElementById("btn-bg-apply-url");
+        if (galleryBtn && fileInput) {
+          galleryBtn.addEventListener("click", function () { fileInput.click(); });
+          fileInput.addEventListener("change", function () {
+            var f = fileInput.files && fileInput.files[0];
+            fileInput.value = "";
+            if (!f) return;
+            if (!/^image\//.test(f.type || "")) { toast("Escolha um arquivo de imagem."); return; }
+            processarImagemGaleria(f, function (dataUrl) {
+              if (!dataUrl) { toast("Não consegui ler essa imagem. Tente outra."); return; }
+              if (salvarFundo({ type: "data", value: dataUrl })) {
+                toast("Fundo atualizado com a imagem da galeria.");
+              } else {
+                toast("A imagem ficou muito grande para salvar. Tente uma imagem menor.");
+              }
+            });
+          });
+        }
+        if (urlBtn && urlRow && urlInput) {
+          urlBtn.addEventListener("click", function () {
+            urlRow.hidden = !urlRow.hidden;
+            if (!urlRow.hidden) urlInput.focus();
+          });
+          if (applyUrlBtn) {
+            applyUrlBtn.addEventListener("click", function () {
+              var url = (urlInput.value || "").trim();
+              if (!/^https?:\/\/.+/.test(url)) { toast("Cole um link direto de imagem começando com http:// ou https://."); return; }
+              var probe = new Image();
+              probe.onload = function () {
+                if (salvarFundo({ type: "url", value: url })) {
+                  urlRow.hidden = true;
+                  toast("Fundo atualizado com a imagem do link.");
+                } else {
+                  toast("Não consegui salvar o fundo. Tente de novo.");
+                }
+              };
+              probe.onerror = function () { toast("Não consegui carregar essa imagem. Confira se o link é direto para a imagem."); };
+              probe.src = url;
+            });
+          }
+        }
+        if (removeBtn) {
+          removeBtn.addEventListener("click", function () {
+            try { localStorage.removeItem(BG_KEY); } catch (e) {}
+            aplicarFundo();
+            toast("Fundo padrão restaurado.");
+          });
+        }
+      })();
 
       /* ================= menu superior ================= */
       function fecharMenu() {
