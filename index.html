@@ -933,6 +933,7 @@
       .alert-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
       .alert-name { font-weight: 700; font-size: 14.5px; overflow-wrap: anywhere; }
       .alert-when { font-size: 13px; color: var(--ink-2); }
+      .alert-recado { font-size: 13px; color: var(--ink-2); font-style: italic; overflow-wrap: anywhere; }
       .alert-row.is-overdue .alert-when { color: var(--danger); font-weight: 600; }
       .alert-row.is-today .alert-when { color: var(--warn); font-weight: 700; }
       .alert-amount { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 600; font-size: 14.5px; white-space: nowrap; }
@@ -1224,6 +1225,15 @@
         white-space: nowrap;
       }
       .chip-parcela { background: var(--brand-soft); color: var(--brand); }
+      /* o chip de parcela é um botão (abre a lista de parcelas) */
+      button.chip { border: none; }
+      /* lista de parcelas dentro do modal de "Ver parcelas" */
+      .parcelas-lista { list-style: none; margin: 0 0 14px; padding: 0; }
+      .parcelas-lista li { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+      .parcelas-lista li:last-child { border-bottom: none; }
+      .parcelas-lista li > span:first-child { flex: 1; min-width: 0; }
+      .parcelas-lista .bill-amount { font-size: 15px; }
+      .parcelas-total { display: flex; justify-content: space-between; gap: 8px; padding: 7px 0 0; font-weight: 700; }
       .chip-dono { background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); padding: 2px 8px; }
       .chip-late { background: var(--danger-soft); color: var(--danger); }
       .bill-meta { color: var(--ink-2); font-size: 13.5px; margin-top: 2px; }
@@ -1259,6 +1269,23 @@
       .bill-actions .btn-avisar.is-avisada { background: var(--avisada-btn); border-color: var(--avisada-btn); color: var(--avisada-btn-ink); box-shadow: 0 4px 14px var(--avisada-glow); }
       .bill-actions .btn-avisar.is-avisada:hover { background: var(--avisada-btn-hover); border-color: var(--avisada-btn-hover); color: var(--avisada-btn-ink); }
       .chip-aviso { background: var(--avisada-btn); color: var(--avisada-btn-ink); }
+      .bill-actions .btn-pular {
+        width: auto; height: 36px;
+        padding: 0 11px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--surface);
+        color: var(--ink-2);
+        font-size: 13px; font-weight: 700;
+      }
+      .bill-actions .btn-pular:hover { background: var(--surface-2); color: var(--ink); border-color: var(--ink-2); }
+      /* linha discreta no fim da lista: quantas contas fixas foram
+         puladas neste mês, com ação para ver e restaurar */
+      .puladas-info {
+        display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px;
+        margin: 16px 4px 2px;
+        font-size: 13px; color: var(--ink-2); text-align: center;
+      }
 
       .empty {
         text-align: center;
@@ -1816,7 +1843,7 @@
         <div class="filterbar" id="filterbar">
           <div class="search-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input id="busca-input" type="search" placeholder="Buscar por nome da conta…" aria-label="Buscar por nome da conta" autocomplete="off" />
+            <input id="busca-input" type="search" placeholder="Buscar por nome, valor ou observação…" aria-label="Buscar por nome, valor ou observação" autocomplete="off" />
           </div>
           <div class="filter-row">
             <select id="filtro-categoria" aria-label="Filtrar por categoria">
@@ -1827,6 +1854,11 @@
               <button type="button" class="situacao-btn" data-situacao="pagas" aria-pressed="false">Pagas</button>
               <button type="button" class="situacao-btn" data-situacao="pendentes" aria-pressed="false">Pendentes</button>
             </div>
+            <select id="filtro-ordem" aria-label="Ordenar lista">
+              <option value="dia">Ordenar: dia</option>
+              <option value="valor">Ordenar: valor</option>
+              <option value="nome">Ordenar: nome</option>
+            </select>
           </div>
           <button type="button" class="linkbtn" id="btn-limpar-filtros" hidden>Limpar filtros</button>
         </div>
@@ -1859,6 +1891,11 @@
         <div class="list-section" id="contas-wrap" hidden>
           <h2>Contas a pagar</h2>
           <ul class="bill-list" id="bill-list"></ul>
+        </div>
+
+        <div class="puladas-info" id="puladas-info" hidden>
+          <span id="puladas-texto"></span>
+          <button class="btn btn-ghost btn-small" id="btn-ver-puladas" type="button">Ver / restaurar</button>
         </div>
 
         <div class="empty" id="filtro-vazio" hidden>
@@ -1938,7 +1975,7 @@
 
       /* Número da build exibido no rodapé da tela de contas.
          Para atualizar a versão, mude só este número. */
-      var BUILD_NO = 88;
+      var BUILD_NO = 89;
       (function preencherVersao() {
         var el = document.getElementById("build-no");
         if (el) el.textContent = BUILD_NO;
@@ -2614,7 +2651,7 @@
       var desbloqueado = false;
       var ouvintesAtivos = false;
       var contas = [];               // docs da coleção "contas"
-      var pagamentos = {};           // chave contaId|mes -> true
+      var pagamentos = {};           // chave contaId|mes -> doc do pagamento
       var avisos = {};               // chave contaId|mes -> doc da coleção "avisos"
       var mesVisivel = mesAtualStr();
       var auth = null;               // Firebase Authentication
@@ -3179,7 +3216,15 @@
             if (key.indexOf(op.docId + "|") === 0) delete avisos[key];
           });
         } else if (op.kind === "pagamentos.set") {
-          pagamentos[op.data.contaId + "|" + op.data.mes] = true;
+          /* guarda o doc (quem pagou e quando) para exibir na lista;
+             o pagoEm otimista usa o relógio do aparelho até confirmar */
+          pagamentos[op.data.contaId + "|" + op.data.mes] = {
+            contaId: op.data.contaId,
+            mes: op.data.mes,
+            pagoPor: op.data.pagoPor || "",
+            pagoPorNome: op.data.pagoPorNome || "",
+            pagoEm: tsFalso(op.opMs || Date.now())
+          };
         } else if (op.kind === "pagamentos.delete") {
           delete pagamentos[op.contaId + "|" + op.mes];
         } else if (op.kind === "avisos.set") {
@@ -3187,6 +3232,7 @@
             contaId: op.data.contaId,
             mes: op.data.mes,
             avisadoPor: op.data.avisadoPor,
+            recado: op.data.recado || "",
             avisadoEm: tsFalso(op.opMs || Date.now())
           };
         } else if (op.kind === "avisos.delete") {
@@ -3485,7 +3531,7 @@
           pagamentos = {};
           snap.forEach(function (doc) {
             var d = doc.data();
-            if (d.contaId && d.mes) pagamentos[d.contaId + "|" + d.mes] = true;
+            if (d.contaId && d.mes) pagamentos[d.contaId + "|" + d.mes] = d;
           });
           aplicarFilaSobreEstado();
           if (desbloqueado) render();
@@ -3622,12 +3668,24 @@
         contas.forEach(function (c) {
           var oc = null;
           if (c.tipo === "fixa") {
-            oc = { conta: c, parcela: null };
+            /* a fixa só aparece a partir do mês de início efetivo:
+               mesInicio, se preenchido; senão o mês de criação;
+               sem nenhum dos dois, vale para todos os meses (legado).
+               Um mês listado em mesesPulados não gera ocorrência:
+               a conta some da lista e volta sozinha no mês seguinte */
+            var inicioFixa = c.mesInicio || "";
+            if (!inicioFixa && c.criadoEm && typeof c.criadoEm.toDate === "function") inicioFixa = mesDe(c.criadoEm.toDate());
+            if ((!inicioFixa || inicioFixa <= mes) && mesesPuladosDe(c).indexOf(mes) < 0) oc = { conta: c, parcela: null };
           } else if (c.tipo === "unica") {
             if (c.mes === mes) oc = { conta: c, parcela: null };
           } else if (c.tipo === "parcelada") {
             var n = diffMeses(c.mesInicio || mes, mes) + 1;
-            if (n >= 1 && n <= Number(c.parcelasTotal || 0)) oc = { conta: c, parcela: n };
+            /* a ocorrência carrega uma CÓPIA da conta com o valor em
+               vigor neste mês (historicoValor): exibição, totais,
+               alertas e PDF passam a usar o valor do mês sem tocar
+               nos outros lugares. A conta original continua no array
+               `contas` — é ela que o formulário de edição abre */
+            if (n >= 1 && n <= Number(c.parcelasTotal || 0)) oc = { conta: Object.assign({}, c, { valor: valorNoMes(c, mes) }), parcela: n };
           }
           if (oc) {
             var dia = Math.min(Number(c.dia) || 1, diasNoMes(mes));
@@ -3646,9 +3704,19 @@
             lista.push(oc);
           }
         });
+        /* não pagas primeiro, sempre; o critério escolhido em
+           ordemLista ("dia" | "valor" | "nome") vale como secundário */
         lista.sort(function (a, b) {
           if (a.pago !== b.pago) return a.pago ? 1 : -1;
-          if (a.dia !== b.dia) return a.dia - b.dia;
+          if (ordemLista === "valor") {
+            var va = Number(a.conta.valor) || 0, vb = Number(b.conta.valor) || 0;
+            if (va !== vb) return vb - va;
+          } else if (ordemLista === "nome") {
+            var cmpNome = String(a.conta.nome || "").localeCompare(String(b.conta.nome || ""));
+            if (cmpNome !== 0) return cmpNome;
+          } else {
+            if (a.dia !== b.dia) return a.dia - b.dia;
+          }
           return String(a.conta.nome || "").localeCompare(String(b.conta.nome || ""));
         });
         return lista;
@@ -3657,28 +3725,39 @@
       var ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
       var ICON_EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>';
       var ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+      var ICON_DUP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
       var ICON_MEGA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>';
 
       function itemHtml(oc) {
         var c = oc.conta;
         var chips = "";
-        if (oc.parcela) chips += '<span class="chip chip-parcela">Parcela ' + oc.parcela + "/" + Number(c.parcelasTotal) + "</span>";
+        if (oc.parcela) chips += '<button type="button" class="chip chip-parcela" data-act="parcelas" aria-label="Ver todas as parcelas de ' + esc(c.nome) + '" title="Ver parcelas">Parcela ' + oc.parcela + "/" + Number(c.parcelasTotal) + "</button>";
         if (filtroDono === "compartilhadas") {
           var nomeDonoItem = nomeDonoDe(c);
           if (nomeDonoItem) chips += '<span class="chip chip-dono">' + esc(nomeDonoItem) + "</span>";
         } else if (compartilhadaDe(c)) {
           chips += '<span class="chip chip-parcela">Compartilhada</span>';
         }
+        /* quem marcou como pago/recebido e quando: pagamentos novos
+           guardam pagoPorNome e pagoEm; os antigos (sem esses campos)
+           continuam mostrando só "Paga"/"Recebida" */
+        var pg = pagamentos[c.id + "|" + oc.mes];
+        var rotuloPago = "";
+        if (pg && typeof pg === "object" && pg.pagoPorNome) {
+          var dataPg = pg.pagoEm && typeof pg.pagoEm.toDate === "function" ? pg.pagoEm.toDate() : null;
+          var dataPgFmt = dataPg ? ("0" + dataPg.getDate()).slice(-2) + "/" + ("0" + (dataPg.getMonth() + 1)).slice(-2) : "";
+          rotuloPago = (oc.receita ? "Recebida por " : "Paga por ") + pg.pagoPorNome + (dataPgFmt ? " em " + dataPgFmt : "");
+        }
         if (oc.receita) {
           chips += oc.pago
-            ? '<span class="chip chip-receita">Recebida</span>'
+            ? '<span class="chip chip-receita">' + esc(rotuloPago || "Recebida") + "</span>"
             : '<span class="chip">A receber</span>';
         } else {
           if (oc.atrasada) chips += '<span class="chip chip-late">' + (oc.diasAte <= -1 ? "Atrasada há " + (-oc.diasAte) + (oc.diasAte === -1 ? " dia" : " dias") : "Atrasada") + "</span>";
           else if (!oc.pago && oc.diasAte === 0) chips += '<span class="chip chip-soon">Vence hoje</span>';
           else if (!oc.pago && oc.diasAte === 1) chips += '<span class="chip chip-soon">Vence amanhã</span>';
           else if (!oc.pago && oc.diasAte > 1 && oc.diasAte <= 5) chips += '<span class="chip chip-soon">Vence em ' + oc.diasAte + " dias</span>";
-          if (oc.pago) chips += '<span class="chip">Paga</span>';
+          if (oc.pago) chips += '<span class="chip">' + esc(rotuloPago || "Paga") + "</span>";
         }
         if (!oc.receita && oc.aviso) {
           var quemAvisou = DONO_LABEL[oc.aviso.avisadoPor] || oc.aviso.avisadoPor || "";
@@ -3699,7 +3778,9 @@
         var acoesHtml = modoSelecao ? "" :
           '<div class="bill-actions">'
           + (oc.receita ? "" : '<button type="button" class="btn-avisar' + (oc.aviso ? " is-avisada" : "") + '" data-act="avisar" aria-label="' + (oc.aviso ? "Cancelar o aviso desta conta" : "Avisar sobre esta conta") + '" title="' + (oc.aviso ? "Cancelar aviso" : "Avisar a todos sobre esta conta") + '">' + ICON_MEGA + (oc.aviso ? "Avisada" : "Avisar") + "</button>")
+          + (c.tipo === "fixa" && !oc.pago ? '<button type="button" class="btn-pular" data-act="pular" aria-label="Pular ' + esc(c.nome) + ' só neste mês" title="Pular só este mês">Pular este mês</button>' : "")
           + '<button type="button" data-act="edit" aria-label="' + (oc.receita ? "Editar receita" : "Editar conta") + '" title="Editar">' + ICON_EDIT + "</button>"
+          + '<button type="button" data-act="duplicar" aria-label="' + (oc.receita ? "Duplicar receita" : "Duplicar conta") + '" title="Duplicar">' + ICON_DUP + "</button>"
           + '<button type="button" class="del" data-act="del" aria-label="' + (oc.receita ? "Apagar receita" : "Apagar conta") + '" title="Apagar">' + ICON_TRASH + "</button>"
           + "</div>";
         return '<li class="bill' + (oc.pago ? " is-paid" : "") + (oc.atrasada ? " is-overdue" : "") + (oc.proxima ? " is-due-soon" : "") + (oc.receita ? " is-receita" : "") + (oc.aviso ? " is-avisada" : "") + (selecionado ? " is-selected" : "") + '" data-id="' + esc(c.id) + '">'
@@ -3713,6 +3794,158 @@
           + "</div></li>";
       }
 
+      /* ================= valor por mês (histórico de valor) ================
+         historicoValor é uma lista de {mes, valor}, ordenada por mês:
+         cada entrada vale "a partir deste mês, o valor é este". A
+         primeira entrada é o mês de início da conta com o valor
+         original; cada edição de valor acrescenta (ou atualiza) a
+         entrada do mês da edição. Conta sem histórico usa valor. */
+      function valorNoMes(conta, mes) {
+        var hist = conta && Array.isArray(conta.historicoValor) ? conta.historicoValor : null;
+        if (hist) {
+          var melhor = null;
+          hist.forEach(function (e) {
+            if (e && typeof e.mes === "string" && e.mes <= mes && (!melhor || e.mes > melhor.mes)) melhor = e;
+          });
+          if (melhor) return Number(melhor.valor) || 0;
+        }
+        return Number(conta.valor) || 0;
+      }
+
+      /* ================= parcelas de uma conta parcelada ================
+         valor da parcela de uma conta parcelada num mês "AAAA-MM".
+         Respeita o historicoValor: se o valor mudou no meio do
+         parcelamento, cada parcela mostra o valor em vigor no mês
+         dela — os meses passados não mudam. */
+      function valorParcelaNoMes(conta, mes) {
+        return valorNoMes(conta, mes);
+      }
+
+      /* ================= pular um mês da conta fixa =================
+         mesesPulados é uma lista de "AAAA-MM" na conta. O mês pulado
+         não gera ocorrência (ocorrenciasDoMes) e a conta volta
+         sozinha no mês seguinte; a linha discreta no fim da lista
+         mostra quantas foram puladas e permite restaurar. */
+      function mesesPuladosDe(c) {
+        if (!c || !Array.isArray(c.mesesPulados)) return [];
+        return c.mesesPulados.filter(function (m) { return mesValidoBackup(m); });
+      }
+      /* fixas da aba ativa que foram puladas no mês: as que apareceriam
+         nele se não fosse o pulo (mesmo critério de início de
+         ocorrenciasDoMes, sem o mês pulado) */
+      function contasPuladasNoMes(mes) {
+        return contas.filter(function (c) {
+          if (c.tipo !== "fixa") return false;
+          if (mesesPuladosDe(c).indexOf(mes) < 0) return false;
+          var inicioFixa = c.mesInicio || "";
+          if (!inicioFixa && c.criadoEm && typeof c.criadoEm.toDate === "function") inicioFixa = mesDe(c.criadoEm.toDate());
+          if (inicioFixa && inicioFixa > mes) return false;
+          return pertenceAba(c);
+        });
+      }
+      /* grava o pulo (ou o restauro) sem apagar nenhum campo da conta:
+         monta o documento completo a partir da conta em memória, com
+         mesesPulados atualizado, e preserva criadoEm via op.criadoEmMs
+         — o mesmo padrão de salvarConta. É um set sobre um documento
+         que já existe, ou seja, update nas regras: não passa pela
+         validação de criação (contaValida/hasOnly). Aplica na memória
+         na hora, para a lista e o modal reagirem sem esperar o
+         retorno do Firestore. */
+      function gravarMesesPulados(conta, mes, adicionar) {
+        var lista = mesesPuladosDe(conta);
+        var idx = lista.indexOf(mes);
+        if (adicionar) { if (idx < 0) lista.push(mes); }
+        else { if (idx >= 0) lista.splice(idx, 1); }
+        lista.sort();
+        var dados = {};
+        for (var k in conta) dados[k] = conta[k];
+        delete dados.id;
+        delete dados.criadoEm;
+        delete dados.atualizadoEm;
+        dados.mesesPulados = lista;
+        var op = { kind: "contas.set", docId: conta.id, data: dados, tsFields: ["atualizadoEm"] };
+        if (conta.criadoEm && typeof conta.criadoEm.toMillis === "function") op.criadoEmMs = conta.criadoEm.toMillis();
+        aplicarOpNaMemoria(op);
+        if (desbloqueado) render();
+        return tentarEscrita(op);
+      }
+      function confirmarPularMes(conta, mes) {
+        var ehRec = conta.natureza === "receita";
+        var substantivo = ehRec ? "receita" : "conta";
+        abrirModal(
+          "<h2>Pular " + esc(conta.nome) + " só em " + esc(rotuloMes(mes).toLowerCase()) + "?</h2>"
+          + '<p style="margin:0 0 18px;color:var(--ink-2)">' + (ehRec ? "A receita" : "A conta") + " não aparece neste mês e volta sozinha no mês seguinte.</p>"
+          + '<div class="btn-row">'
+          + '<button class="btn btn-primary" type="button" id="btn-confirmar-pular">Pular este mês</button>'
+          + '<button class="btn btn-ghost" type="button" id="btn-cancelar-pular">Cancelar</button>'
+          + "</div>"
+        );
+        $("btn-cancelar-pular").addEventListener("click", fecharModal);
+        $("btn-confirmar-pular").addEventListener("click", function () {
+          gravarMesesPulados(conta, mes, true);
+          fecharModal();
+          toast("“" + conta.nome + "” pulada em " + rotuloMes(mes).toLowerCase() + " — volta sozinha no mês seguinte.");
+        });
+      }
+      /* modal com as contas puladas no mês visível, cada uma com um
+         botão Restaurar (tira o mês de mesesPulados). Depois de
+         restaurar uma, a lista é remontada — ou o modal fecha, se
+         não sobrou nenhuma. */
+      function mostrarPuladas() {
+        var puladas = contasPuladasNoMes(mesVisivel);
+        if (!puladas.length) { fecharModal(); return; }
+        var linhas = puladas.map(function (c) {
+          return '<li><span class="sc-name">' + esc(c.nome) + " — " + esc(fmtBRL.format(Number(c.valor) || 0)) + '</span>'
+            + '<button class="btn btn-ghost btn-small" type="button" data-restaurar="' + esc(c.id) + '">Restaurar</button></li>';
+        }).join("");
+        abrirModal(
+          "<h2>Contas puladas em " + esc(rotuloMes(mesVisivel).toLowerCase()) + "</h2>"
+          + '<p style="margin:0 0 14px;color:var(--ink-2)">Estas contas fixas não aparecem neste mês e voltam sozinhas no mês seguinte. Toque em Restaurar para trazê-la de volta já neste mês.</p>'
+          + '<ul class="sel-confirm-list">' + linhas + "</ul>"
+          + '<div class="btn-row"><button class="btn btn-primary" type="button" id="btn-puladas-fechar">Fechar</button></div>'
+        );
+        $("btn-puladas-fechar").addEventListener("click", fecharModal);
+        Array.prototype.forEach.call(document.querySelectorAll("[data-restaurar]"), function (btn) {
+          btn.addEventListener("click", function () {
+            var id = btn.getAttribute("data-restaurar");
+            var conta = null;
+            contas.forEach(function (c) { if (c.id === id) conta = c; });
+            if (!conta) return;
+            gravarMesesPulados(conta, mesVisivel, false);
+            toast("“" + conta.nome + "” volta a aparecer em " + rotuloMes(mesVisivel).toLowerCase() + ".");
+            mostrarPuladas();
+          });
+        });
+      }
+
+      /* abre um modal listando todas as parcelas de 1 até
+         parcelasTotal: número, mês, valor e paga/pendente, com os
+         totais (já pago e falta pagar) no fim. Não altera a lista
+         principal nem ocorrenciasDoMes. */
+      function mostrarParcelas(conta) {
+        var total = Number(conta.parcelasTotal) || 0;
+        var ehRec = conta.natureza === "receita";
+        var linhas = "";
+        var pagoTotal = 0, faltaTotal = 0;
+        for (var n = 1; n <= total; n++) {
+          var mes = somarMeses(conta.mesInicio || mesVisivel, n - 1);
+          var valor = valorParcelaNoMes(conta, mes);
+          var paga = !!pagamentos[conta.id + "|" + mes];
+          if (paga) pagoTotal += valor; else faltaTotal += valor;
+          linhas += "<li><span>Parcela " + n + "/" + total + " — " + esc(rotuloMes(mes)) + "</span>"
+            + '<span class="bill-amount">' + fmtBRL.format(valor) + "</span>"
+            + '<span class="chip ' + (paga ? "chip-receita" : "") + '">' + (paga ? (ehRec ? "Recebida" : "Paga") : (ehRec ? "A receber" : "Pendente")) + "</span></li>";
+        }
+        abrirModal(
+          "<h2>Parcelas — " + esc(conta.nome) + "</h2>"
+          + '<ul class="parcelas-lista">' + linhas + "</ul>"
+          + '<div class="parcelas-total"><span>' + (ehRec ? "Já recebido" : "Já pago") + "</span><span>" + fmtBRL.format(pagoTotal) + "</span></div>"
+          + '<div class="parcelas-total"><span>' + (ehRec ? "Falta receber" : "Falta pagar") + "</span><span>" + fmtBRL.format(faltaTotal) + "</span></div>"
+          + '<div class="btn-row"><button class="btn btn-primary" type="button" id="btn-parcelas-fechar">Fechar</button></div>'
+        );
+        $("btn-parcelas-fechar").addEventListener("click", fecharModal);
+      }
+
       /* ================= busca e filtros da lista =================
          Valem só para a lista exibida, dentro da aba de dono ativa.
          O resumo mensal, os gráficos e os alertas NÃO usam estes filtros:
@@ -3724,6 +3957,7 @@
          "receitas" | "despesas" | "recebidas" | "desp-pagas" | "a-pagar" | "vencidas".
          É exclusivo com o filtro de situação da barra: ligar um desliga o outro. */
       var filtroResumo = "";
+      var ordemLista = "dia";        // "dia" | "valor" | "nome" — só na sessão
       var categoriasFiltroAssinatura = "";
 
       /* ================= modo de seleção (marcar várias de uma vez) =================
@@ -3742,7 +3976,19 @@
       }
       function correspondeFiltros(oc) {
         var termo = filtroBusca.trim();
-        if (termo && normalizarBusca(oc.conta.nome).indexOf(normalizarBusca(termo)) < 0) return false;
+        if (termo) {
+          /* a busca casa com o nome, com as observações e com o valor
+             (formatado em BRL e o número puro), de modo que buscar
+             "287" encontre "Celular Poli R$ 287,90" */
+          var termoN = normalizarBusca(termo);
+          var valorFmt = fmtBRL.format(Number(oc.conta.valor) || 0);
+          var valorNum = String(Number(oc.conta.valor) || 0);
+          var achou = normalizarBusca(oc.conta.nome).indexOf(termoN) >= 0
+            || normalizarBusca(valorFmt).indexOf(termoN) >= 0
+            || normalizarBusca(valorNum).indexOf(termoN) >= 0
+            || normalizarBusca(oc.conta.observacoes).indexOf(termoN) >= 0;
+          if (!achou) return false;
+        }
         if (filtroCategoria && categoriaDe(oc.conta) !== filtroCategoria) return false;
         if (filtroSituacao === "pagas" && !oc.pago) return false;
         if (filtroSituacao === "pendentes" && oc.pago) return false;
@@ -3914,6 +4160,18 @@
         $("contas-wrap").hidden = visDespesas.length === 0;
         $("receita-list").innerHTML = visReceitas.map(itemHtml).join("");
         $("bill-list").innerHTML = visDespesas.map(itemHtml).join("");
+        /* linha discreta no fim da lista: contas fixas puladas neste
+           mês (aba ativa), com ação para ver e restaurar */
+        var puladas = contasPuladasNoMes(mesVisivel);
+        var puladasEl = $("puladas-info");
+        if (puladasEl) {
+          puladasEl.hidden = puladas.length === 0;
+          if (puladas.length) {
+            $("puladas-texto").textContent = puladas.length === 1
+              ? "1 conta pulada neste mês"
+              : puladas.length + " contas puladas neste mês";
+          }
+        }
         atualizarBarraSelecao();
         renderResumoAno();
         ajustarEspacoAppbar();
@@ -4037,7 +4295,9 @@
           : "";
         return '<li class="alert-row is-aviso">'
           + '<div class="alert-main"><div class="alert-name">' + nome + '</div>'
-          + '<div class="alert-when">' + esc(textoQuandoAlerta(oc)) + (quem ? " • Avisada por " + esc(quem) : "") + "</div></div>"
+          + '<div class="alert-when">' + esc(textoQuandoAlerta(oc)) + (quem ? " • Avisada por " + esc(quem) : "") + "</div>"
+          + (oc.aviso.recado ? '<div class="alert-recado">' + esc(oc.aviso.recado) + "</div>" : "")
+          + "</div>"
           + '<div class="alert-side"><span class="alert-amount">' + fmtBRL.format(Number(c.valor) || 0) + "</span>"
           + btnPaga
           + '<button type="button" class="alert-unflag" data-alert-unflag="' + esc(c.id) + '" data-mes="' + esc(oc.mes) + '">Cancelar aviso</button></div>'
@@ -4219,6 +4479,10 @@
         filtroCategoria = this.value;
         render();
       });
+      $("filtro-ordem").addEventListener("change", function () {
+        ordemLista = this.value;
+        render();
+      });
       Array.prototype.forEach.call(document.querySelectorAll("[data-situacao]"), function (btn) {
         btn.addEventListener("click", function () {
           filtroSituacao = btn.getAttribute("data-situacao");
@@ -4251,6 +4515,7 @@
       $("btn-saldo-tudo").addEventListener("click", limparFiltros);
       $("btn-limpar-filtros").addEventListener("click", limparFiltros);
       $("btn-limpar-filtros-vazio").addEventListener("click", limparFiltros);
+      $("btn-ver-puladas").addEventListener("click", mostrarPuladas);
 
       /* ================= list actions ================= */
       function tratarCliqueLista(ev) {
@@ -4271,8 +4536,11 @@
         if (!conta) return;
         var act = btn.getAttribute("data-act");
         if (act === "toggle") alternarPago(conta);
+        else if (act === "parcelas") mostrarParcelas(conta);
         else if (act === "avisar") alternarAviso(conta);
+        else if (act === "pular") confirmarPularMes(conta, mesVisivel);
         else if (act === "edit") abrirFormConta(conta);
+        else if (act === "duplicar") abrirFormConta(conta, null, true);
         else if (act === "del") confirmarApagar(conta);
       }
       $("bill-list").addEventListener("click", tratarCliqueLista);
@@ -4287,7 +4555,12 @@
           tentarEscrita({
             kind: "pagamentos.set",
             docId: docId,
-            data: { contaId: conta.id, mes: mesPagamento },
+            data: {
+              contaId: conta.id,
+              mes: mesPagamento,
+              pagoPor: usuarioAtual ? usuarioAtual.uid : "",
+              pagoPorNome: usuarioAtual ? (usuarioAtual.nome || usuarioAtual.email) : ""
+            },
             tsFields: ["pagoEm"]
           });
         }
@@ -4427,6 +4700,8 @@
           "<h2>Avisar sobre esta conta</h2>"
           + '<p style="margin:0 0 4px"><strong>' + esc(conta.nome) + "</strong> — " + fmtBRL.format(Number(conta.valor) || 0) + "</p>"
           + '<p style="margin:0 0 16px;color:var(--ink-2)">Vence dia ' + dia + " de " + esc(rotuloMes(mesVisivel).toLowerCase()) + ". O aviso aparece em destaque no painel e mostra que foi você" + (meuNome ? " (" + esc(meuNome) + ")" : "") + " quem avisou.</p>"
+          + '<div class="field"><label for="f-recado">Recado (opcional)</label>'
+          + '<textarea id="f-recado" rows="2" placeholder="Ex.: vou pagar dia 15"></textarea></div>'
           + '<div class="btn-row">'
           + '<button class="btn btn-primary" type="button" id="btn-enviar-aviso">Enviar aviso</button>'
           + '<button class="btn btn-ghost" type="button" id="btn-cancelar-aviso">Cancelar</button>'
@@ -4435,10 +4710,11 @@
         $("btn-cancelar-aviso").addEventListener("click", fecharModal);
         $("btn-enviar-aviso").addEventListener("click", function () {
           var quem = meuNome;
+          var recado = ($("f-recado") ? $("f-recado").value : "").trim();
           tentarEscrita({
             kind: "avisos.set",
             docId: conta.id + "_" + mesVisivel,
-            data: { contaId: conta.id, mes: mesVisivel, avisadoPor: quem },
+            data: { contaId: conta.id, mes: mesVisivel, avisadoPor: quem, recado: recado },
             tsFields: ["avisadoEm"]
           }).then(function (res) {
             registrarAvisoCriado(conta.id, mesVisivel);
@@ -5054,12 +5330,16 @@
       var CATEGORIAS = ["Moradia", "Alimentação", "Transporte", "Saúde", "Lazer", "Assinaturas", "Educação", "Contas da casa", "Pix", "Outros"];
       var CATEGORIAS_RECEITA = ["Salário", "Freelance", "Vendas", "Aluguel recebido", "Investimentos", "Pix recebido", "Benefícios", "Outros"];
 
-      function abrirFormConta(conta, naturezaNova) {
-        editandoId = conta ? conta.id : null;
+      function abrirFormConta(conta, naturezaNova, comoNova) {
+        /* comoNova = duplicar: abre o formulário preenchido com os
+           dados da conta original, mas como conta nova (editandoId
+           nulo) — a duplicata ganha id e criadoEm próprios ao salvar */
+        editandoId = conta && !comoNova ? conta.id : null;
         var natureza = conta ? (conta.natureza === "receita" ? "receita" : "despesa") : (naturezaNova === "receita" ? "receita" : "despesa");
         /* a seção de compartilhar só aparece em conta própria:
-           conta nova é sempre de quem está logado */
-        var minhaContaForm = !conta || ehMinha(conta);
+           conta nova é sempre de quem está logado — e a duplicata
+           também é conta nova, mesmo que a original seja de outra pessoa */
+        var minhaContaForm = comoNova || !conta || ehMinha(conta);
         /* pessoas que podem ser marcadas: as do painel, menos quem
            está logado. Ao editar conta antiga (compartilhada sem
            lista), compartilhadaComDe devolve todas as pessoas, então
@@ -5088,13 +5368,13 @@
         }
         var tipo = conta ? conta.tipo : "fixa";
         var mesForm = conta && conta.tipo === "unica" ? conta.mes : mesVisivel;
-        var mesInicio = conta && conta.tipo === "parcelada" ? conta.mesInicio : mesVisivel;
+        var mesInicio = (conta && (conta.tipo === "parcelada" || conta.tipo === "fixa") && conta.mesInicio) ? conta.mesInicio : mesVisivel;
         function opcoesCategorias(nat) {
           return (nat === "receita" ? CATEGORIAS_RECEITA : CATEGORIAS).map(function (cat) { return '<option value="' + esc(cat) + '">'; }).join("");
         }
         var opcoes = opcoesCategorias(natureza);
         abrirModal(
-          '<h2 id="form-titulo">' + (conta ? (natureza === "receita" ? "Editar receita" : "Editar conta") : (natureza === "receita" ? "Nova receita" : "Nova conta")) + "</h2>"
+          '<h2 id="form-titulo">' + (conta && !comoNova ? (natureza === "receita" ? "Editar receita" : "Editar conta") : (natureza === "receita" ? "Nova receita" : "Nova conta")) + "</h2>"
           + '<form id="form-conta" class="nat-' + natureza + '" novalidate>'
           + '<div class="tipo-group cols-2" role="radiogroup" aria-label="Despesa ou receita">'
           + '<label><input type="radio" name="f-natureza" value="despesa"' + (natureza === "despesa" ? " checked" : "") + " />Despesa</label>"
@@ -5120,6 +5400,10 @@
           + '<div class="field"><label for="f-mes-inicio">Primeira parcela em</label>'
           + '<input id="f-mes-inicio" type="month" value="' + esc(mesInicio) + '" /></div>'
           + "</div></div>"
+          + '<div class="cond" id="cond-fixa">'
+          + '<div class="field"><label for="f-mes-inicio-fixa">Começa em</label>'
+          + '<input id="f-mes-inicio-fixa" type="month" value="' + esc(mesInicio) + '" /></div>'
+          + "</div>"
           + '<div class="cond" id="cond-unica">'
           + '<div class="field"><label for="f-mes-unica" id="lbl-mes-unica">' + (natureza === "receita" ? "Mês da receita" : "Mês da conta") + '</label>'
           + '<input id="f-mes-unica" type="month" value="' + esc(mesForm) + '" /></div>'
@@ -5132,12 +5416,13 @@
           + shareHtml
           + '<p class="form-error" id="conta-error"></p>'
           + '<div class="btn-row">'
-          + '<button class="btn btn-primary" type="submit" id="btn-submit-conta">' + (conta ? "Salvar alterações" : (natureza === "receita" ? "Adicionar receita" : "Adicionar conta")) + "</button>"
+          + '<button class="btn btn-primary" type="submit" id="btn-submit-conta">' + (conta && !comoNova ? "Salvar alterações" : (natureza === "receita" ? "Adicionar receita" : "Adicionar conta")) + "</button>"
           + '<button class="btn btn-ghost" type="button" id="btn-cancelar-form">Cancelar</button>'
           + "</div></form>"
         );
         function atualizarCond() {
           var t = document.querySelector('input[name="f-tipo"]:checked').value;
+          $("cond-fixa").classList.toggle("show", t === "fixa");
           $("cond-parcelada").classList.toggle("show", t === "parcelada");
           $("cond-unica").classList.toggle("show", t === "unica");
         }
@@ -5167,6 +5452,30 @@
         $("btn-cancelar-form").addEventListener("click", fecharModal);
         $("form-conta").addEventListener("submit", salvarConta);
         setTimeout(function () { var n = $("f-nome"); if (n) n.focus(); }, 30);
+      }
+
+      /* monta/atualiza o historicoValor de uma parcelada quando o valor
+         muda: na primeira mudança, ancora a entrada inicial no mês de
+         início com o valor original; depois só acrescenta (ou atualiza,
+         se já houver entrada naquele mês) a entrada do mês da edição
+         com o valor novo. Sem mudança de valor, o histórico é só
+         preservado — ver salvarConta. */
+      function atualizarHistoricoValor(original, novoValor, mesInicioNovo) {
+        var hist = [];
+        if (Array.isArray(original.historicoValor)) {
+          original.historicoValor.forEach(function (e) {
+            if (e && mesValidoBackup(e.mes) && Number(e.valor) > 0) hist.push({ mes: e.mes, valor: Number(e.valor) });
+          });
+        }
+        var inicio = mesInicioNovo || original.mesInicio || "";
+        if (!hist.length) hist.push({ mes: inicio || mesVisivel, valor: Number(original.valor) || 0 });
+        var mesEfetivo = mesVisivel;
+        if (inicio && mesEfetivo < inicio) mesEfetivo = inicio;
+        var achou = false;
+        hist.forEach(function (e) { if (e.mes === mesEfetivo) { e.valor = novoValor; achou = true; } });
+        if (!achou) hist.push({ mes: mesEfetivo, valor: novoValor });
+        hist.sort(function (a, b) { return a.mes < b.mes ? -1 : (a.mes > b.mes ? 1 : 0); });
+        return hist;
       }
 
       function salvarConta(ev) {
@@ -5229,10 +5538,34 @@
           dados.parcelasTotal = total;
           dados.mesInicio = inicio;
         }
+        if (tipo === "fixa") {
+          /* "Começa em" é opcional: sem valor, a fixa vale desde a
+             criação (ou para todos os meses, se for conta antiga) */
+          var inicioFixa = $("f-mes-inicio-fixa").value;
+          if (inicioFixa) dados.mesInicio = inicioFixa;
+        }
         if (tipo === "unica") {
           var m = $("f-mes-unica").value;
           if (!m) return falhar("Escolha o mês da " + substantivo + ".");
           dados.mes = m;
+        }
+        /* meses pulados e histórico de valor só existem na conta
+           editada: o set substitui o documento inteiro, então sem
+           copiar aqui os dois campos seriam apagados numa edição
+           futura. Nunca entram na criação de conta nova. O histórico
+           só vale para parcelada e os meses pulados só para fixa:
+           se o tipo mudou, o campo perde o sentido e não é copiado. */
+        if (originalSalvar) {
+          if (tipo === "fixa" && Array.isArray(originalSalvar.mesesPulados)) {
+            dados.mesesPulados = originalSalvar.mesesPulados.slice();
+          }
+          if (tipo === "parcelada") {
+            if (valor !== (Number(originalSalvar.valor) || 0)) {
+              dados.historicoValor = atualizarHistoricoValor(originalSalvar, valor, dados.mesInicio);
+            } else if (Array.isArray(originalSalvar.historicoValor)) {
+              dados.historicoValor = originalSalvar.historicoValor.slice();
+            }
+          }
         }
         var op = {
           kind: "contas.set",
@@ -5717,6 +6050,15 @@
           out.mesInicio = c.mesInicio || "";
         }
         if (c.tipo === "unica") out.mes = c.mes || "";
+        if (Array.isArray(c.mesesPulados) && c.mesesPulados.length) {
+          out.mesesPulados = c.mesesPulados.filter(function (m) { return mesValidoBackup(m); });
+        }
+        if (Array.isArray(c.historicoValor) && c.historicoValor.length) {
+          var histBackup = c.historicoValor.filter(function (e) {
+            return e && mesValidoBackup(e.mes) && Number(e.valor) > 0;
+          }).map(function (e) { return { mes: e.mes, valor: Number(e.valor) }; });
+          if (histBackup.length) out.historicoValor = histBackup;
+        }
         var criado = tsParaMsBackup(c.criadoEm);
         if (criado) out.criadoEm = new Date(criado).toISOString();
         var atualizado = tsParaMsBackup(c.atualizadoEm);
@@ -5804,6 +6146,16 @@
         if (tipo === "unica") {
           dados.mes = mesValidoBackup(raw.mes) ? raw.mes : mesAtualStr();
         }
+        if (Array.isArray(raw.mesesPulados)) {
+          var mp = raw.mesesPulados.filter(function (m) { return mesValidoBackup(m); });
+          if (mp.length) dados.mesesPulados = mp;
+        }
+        if (Array.isArray(raw.historicoValor)) {
+          var hv = raw.historicoValor.filter(function (e) {
+            return e && mesValidoBackup(e.mes) && Number(e.valor) > 0;
+          }).map(function (e) { return { mes: e.mes, valor: Number(e.valor) }; });
+          if (hv.length) dados.historicoValor = hv;
+        }
         var id = typeof raw.id === "string" ? raw.id.trim() : "";
         if (!id) id = novoIdLocal();
         var criadoMs = tsParaMsBackup(raw.criadoEmMs != null ? raw.criadoEmMs : raw.criadoEm);
@@ -5884,10 +6236,31 @@
             var falhas = 0;
             novas.forEach(function (n) {
               cadeia = cadeia.then(function () {
-                var op = { kind: "contas.set", docId: n.id, data: n.data, tsFields: ["atualizadoEm"] };
+                /* mesesPulados/historicoValor não passam na validação
+                   de criação das regras v6 (contaValida tem hasOnly
+                   sem essas chaves): a importação cria o documento
+                   sem elas e, num segundo set — que já é update e
+                   não chama contaValida — grava o documento completo.
+                   Sem o segundo passo, a conta seria descartada com
+                   erro de permissão. */
+                var temCamposNovos = Array.isArray(n.data.mesesPulados) || Array.isArray(n.data.historicoValor);
+                var dadosCriacao = n.data;
+                if (temCamposNovos) {
+                  dadosCriacao = {};
+                  for (var k in n.data) dadosCriacao[k] = n.data[k];
+                  delete dadosCriacao.mesesPulados;
+                  delete dadosCriacao.historicoValor;
+                }
+                var op = { kind: "contas.set", docId: n.id, data: dadosCriacao, tsFields: ["atualizadoEm"] };
                 if (n.criadoEmMs) op.criadoEmMs = n.criadoEmMs;
                 else op.tsFields.push("criadoEm");
-                return tentarEscrita(op).catch(function () { falhas++; });
+                return tentarEscrita(op).then(function () {
+                  if (!temCamposNovos) return;
+                  var op2 = { kind: "contas.set", docId: n.id, data: n.data, tsFields: ["atualizadoEm"] };
+                  if (n.criadoEmMs) op2.criadoEmMs = n.criadoEmMs;
+                  else op2.tsFields.push("criadoEm");
+                  return tentarEscrita(op2);
+                }).catch(function () { falhas++; });
               });
             });
             pagamentosNovos.forEach(function (p) {
@@ -6200,16 +6573,131 @@
         return false;
       }
 
+      /* ================= assistente: marcar como paga/recebida ========
+         Intenção "dar baixa": "marcar X como paga/pago", "paguei a X",
+         "paguei X", "marcar X como recebida/recebido", "recebi X",
+         "dar baixa em X", "baixar X" e "quitar X". Detectada ANTES de
+         analisarPedido (que só entende criar conta), em
+         processarPedidoAssistente. A voz passa pelo mesmo caminho: o
+         onresult do reconhecimento chama processarPedidoAssistente. */
+
+      /* extrai o nome da conta e se o pedido fala em receber (receita)
+         ou pagar (despesa); devolve null quando não é uma baixa */
+      function extrairBaixaAssistente(t) {
+        var m = t.match(/marcar\s+(.+?)\s+como\s+(paga|pago|recebida|recebido)\b/);
+        if (m) return { nome: m[1], receita: /recebid/.test(m[2]) };
+        m = t.match(/dar\s+baixa\s+em\s+(.+)/);
+        if (m) return { nome: m[1], receita: false };
+        m = t.match(/^(?:paguei|baixar|quitar)\s+(?:a\s+|o\s+|as\s+|os\s+)?(.+)/);
+        if (m) return { nome: m[1], receita: false };
+        m = t.match(/^recebi\s+(?:a\s+|o\s+|as\s+|os\s+)?(.+)/);
+        if (m) return { nome: m[1], receita: true };
+        return null;
+      }
+
+      /* tira do nome extraído os artigos e a palavra "conta"/"receita"/
+         "despesa" que sobram da frase da intenção */
+      function limparNomeBaixa(nome) {
+        var s = String(nome || "").trim();
+        s = s.replace(/^(a|o|as|os)\s+/i, "");
+        s = s.replace(/^(conta|receita|despesa)\s+(de|da|do)\s+/i, "");
+        s = s.replace(/^(conta|receita|despesa)\s+/i, "");
+        return s.replace(/\s+/g, " ").trim();
+      }
+
+      /* busca a conta pelo nome normalizado nas ocorrências do mês
+         visível (só o que o usuário pode ver): primeiro a
+         correspondência exata, depois a parcial (o nome contém o texto
+         ou vice-versa) */
+      function buscarContaAssistente(nomeBusca) {
+        var alvo = normalizarBusca(nomeBusca);
+        if (!alvo) return [];
+        var exatas = [], parciais = [];
+        ocorrenciasDoMes(mesVisivel).forEach(function (oc) {
+          if (!visivelParaMim(oc.conta)) return;
+          var nomeN = normalizarBusca(oc.conta.nome || "");
+          if (nomeN === alvo) exatas.push(oc);
+          else if (nomeN.indexOf(alvo) >= 0 || alvo.indexOf(nomeN) >= 0) parciais.push(oc);
+        });
+        return exatas.length ? exatas : parciais;
+      }
+
+      function processarBaixaAssistente(baixa) {
+        var nome = limparNomeBaixa(baixa.nome);
+        if (!nome) {
+          msgAssistente("bot", "Qual conta você quer marcar como " + (baixa.receita ? "recebida" : "paga") + "? Diga o nome dela — por exemplo: “Paguei a conta de luz”.");
+          return;
+        }
+        var achadas = buscarContaAssistente(nome);
+        if (achadas.length === 0) {
+          msgAssistente("bot", "Não encontrei nenhuma conta com o nome “" + nome + "” em " + rotuloMes(mesVisivel).toLowerCase() + ". Confira o nome na lista e tente de novo.");
+          return;
+        }
+        if (achadas.length > 1) {
+          var listaNomes = achadas.map(function (oc) { return "“" + oc.conta.nome + "” (" + fmtBRL.format(Number(oc.conta.valor) || 0) + ")"; });
+          msgAssistente("bot", "Encontrei mais de uma conta parecida com “" + nome + "”: " + listaNomes.join(", ") + ". Qual delas você quer marcar?");
+          return;
+        }
+        mostrarConfirmacaoBaixaAssistente(achadas[0]);
+      }
+
+      /* confirmação no mesmo padrão de mostrarConfirmacaoAssistente:
+         bolha com os detalhes e botões Confirmar/Cancelar; ao confirmar
+         chama alternarPago (que já grava pagoPor) */
+      function mostrarConfirmacaoBaixaAssistente(oc) {
+        var c = oc.conta;
+        var ehRec = !!oc.receita;
+        var verbo = ehRec ? "recebida" : "paga";
+        if (oc.pago) {
+          msgAssistente("bot", "A " + (ehRec ? "receita" : "conta") + " “" + c.nome + "” (" + fmtBRL.format(Number(c.valor) || 0) + ", " + rotuloMes(oc.mes).toLowerCase() + ") já está marcada como " + verbo + ".");
+          return;
+        }
+        var bolha = msgAssistente("bot", "");
+        bolha.innerHTML = "Vou marcar como <strong>" + verbo + "</strong>:"
+          + '<ul class="pending-details">'
+          + "<li><strong>" + esc(c.nome) + "</strong> — " + fmtBRL.format(Number(c.valor) || 0) + "</li>"
+          + "<li>" + (ehRec ? "Receita" : "Despesa") + " de " + esc(rotuloMes(oc.mes)) + "</li>"
+          + "</ul>"
+          + '<div class="pending-actions">'
+          + '<button type="button" class="btn btn-primary btn-small" data-confirma>Confirmar</button>'
+          + '<button type="button" class="btn btn-ghost btn-small" data-cancela>Cancelar</button>'
+          + "</div>";
+        rolarAssistente();
+        var btnConf = bolha.querySelector("[data-confirma]");
+        var btnCanc = bolha.querySelector("[data-cancela]");
+        function travar() {
+          btnConf.disabled = true;
+          btnCanc.disabled = true;
+        }
+        btnCanc.addEventListener("click", function () {
+          travar();
+          msgAssistente("bot", "Tudo bem, cancelei. A conta continua pendente.");
+        });
+        btnConf.addEventListener("click", function () {
+          travar();
+          alternarPago(c, oc.mes);
+          msgAssistente("bot", "Pronto! “" + c.nome + "” de " + fmtBRL.format(Number(c.valor) || 0) + " marcada como " + verbo + " em " + rotuloMes(oc.mes).toLowerCase() + ".");
+          toast(ehRec ? "Receita marcada como recebida." : "Conta marcada como paga.");
+        });
+      }
+
       function processarPedidoAssistente(textoBruto) {
         var texto = String(textoBruto || "").trim();
         if (!texto) return;
         msgAssistente("user", texto);
         var t = texto.toLowerCase();
         if (/^(ajuda|como (uso|funciona)|o que (você|voce) (faz|sabe))/.test(t)) {
-          msgAssistente("bot", "Eu adiciono contas e receitas direto no painel. É só dizer o nome, o valor e o dia — por exemplo: “Conta de luz R$ 180 dia 10”, “Salário R$ 5.000 dia 5” ou “Geladeira R$ 3.000 em 10x dia 20”. Diga “fixa” para repetir todo mês ou “única” para só este mês. Para compartilhar a conta com a outra pessoa, fale o nome dela: “Internet da Poliane R$ 99 dia 20” — ela entra como compartilhada e aparece nos dois aparelhos; sem nome, fica só na sua aba Minhas contas. Também respondo “quanto falta pagar?” e “qual o saldo?”.");
+          msgAssistente("bot", "Eu adiciono contas e receitas direto no painel. É só dizer o nome, o valor e o dia — por exemplo: “Conta de luz R$ 180 dia 10”, “Salário R$ 5.000 dia 5” ou “Geladeira R$ 3.000 em 10x dia 20”. Diga “fixa” para repetir todo mês ou “única” para só este mês. Para compartilhar a conta com a outra pessoa, fale o nome dela: “Internet da Poliane R$ 99 dia 20” — ela entra como compartilhada e aparece nos dois aparelhos; sem nome, fica só na sua aba Minhas contas. Também marco conta como paga: é só dizer “Paguei a conta de luz” ou “Marcar a internet como paga” (para receita, “Recebi o salário”). Também respondo “quanto falta pagar?” e “qual o saldo?”.");
           return;
         }
         if (responderResumoAssistente(t)) return;
+        /* a baixa vem antes de analisarPedido: "paguei a luz" não é
+           uma conta nova, é a conta de luz sendo marcada como paga */
+        var baixa = extrairBaixaAssistente(t);
+        if (baixa) {
+          processarBaixaAssistente(baixa);
+          return;
+        }
         var p = analisarPedido(texto);
         if (p.erro === "valor") {
           msgAssistente("bot", "Não encontrei o valor no seu pedido. Tente de novo incluindo o valor — por exemplo: “Internet R$ 99,90 dia 20 fixa”.");
