@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Financeiro Admin — escudo com visto</title>
+  <desc>Ícone do painel de administração do Financeiro: escudo branco com visto azul sobre fundo azul #0d3a75.</desc>
+  <!-- Fundo: quadrado azul com cantos arredondados -->
+  <rect x="0" y="0" width="512" height="512" rx="96" fill="#0d3a75"/>
+  <!-- Escudo branco -->
+  <path fill="#ffffff" d="M256 84 L404 138 V258 C404 352 334 414 256 436 C178 414 108 352 108 258 V138 Z"/>
+  <!-- Visto azul dentro do escudo -->
+  <polyline points="192,262 238,308 324,206" fill="none" stroke="#0d3a75" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

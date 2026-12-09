@@ -6,13 +6,15 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#0d3a75" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
-    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
-    <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
-    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="icon-admin.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-admin-192.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="icon-admin-512.png" />
+    <link rel="apple-touch-icon" href="icon-admin-192.png" />
+    <link rel="manifest" href="manifest-admin.webmanifest" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Financeiro — Liberação" />
+    <meta name="apple-mobile-web-app-title" content="Financeiro Admin" />
     <title>Painel de liberação — Financeiro</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -154,33 +156,65 @@
       @keyframes girar { to { transform: rotate(360deg); } }
       .versao { margin-top: 18px; font-size: 12.5px; color: var(--ink-2); }
 
-      /* ---------- cabeçalho do admin ---------- */
+      /* ---------- cabeçalho do admin (dashboard) ---------- */
       header.topo {
-        display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap;
-        margin-bottom: 6px;
+        display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+        box-shadow: var(--shadow); padding: 16px; margin-bottom: 14px;
       }
+      header.topo .marca {
+        width: 52px; height: 52px; flex: none; border-radius: 14px;
+        background: var(--brand); color: var(--on-brand);
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      header.topo .marca svg { width: 30px; height: 30px; }
       header.topo .titulos { flex: 1 1 auto; min-width: 0; }
-      header.topo h1 { font-size: 24px; }
+      header.topo h1 { font-size: 22px; line-height: 1.2; }
       header.topo .sub { color: var(--ink-2); font-size: 14px; margin-top: 2px; }
       .quem {
-        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-        background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
-        padding: 10px 12px; margin: 10px 0 16px;
+        display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+        box-shadow: var(--shadow);
+        padding: 12px 14px; margin: 0 0 14px;
+      }
+      .quem .avatar {
+        width: 44px; height: 44px; flex: none; border-radius: 999px;
+        background: var(--brand-soft); color: var(--brand);
+        display: inline-flex; align-items: center; justify-content: center;
+        font-family: "Sora", "Public Sans", sans-serif; font-size: 19px; font-weight: 800;
       }
       .quem .ident { flex: 1 1 auto; min-width: 0; }
-      .quem .nome { font-weight: 700; overflow-wrap: anywhere; }
+      .quem .nome { font-weight: 700; overflow-wrap: anywhere; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
       .quem .email { font-size: 13.5px; color: var(--ink-2); overflow-wrap: anywhere; }
       .chip {
-        display: inline-block; padding: 3px 9px; border-radius: 999px;
+        display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
         background: var(--brand-soft); color: var(--brand);
         font-size: 12.5px; font-weight: 700; white-space: nowrap;
       }
+      .chip::before { content: ""; width: 7px; height: 7px; border-radius: 999px; background: currentColor; flex: none; }
       .chip-ok { background: var(--ok-soft); color: var(--online); }
       .chip-bloq { background: var(--blocked-soft); color: var(--danger); }
       .chip-exp { background: var(--expired-soft); color: var(--warn); }
+      .chip-vital { background: var(--brand-soft); color: var(--brand); }
+      .chip-pend { background: var(--warn-soft); color: var(--warn); }
       .chip-cinza { background: var(--chip); color: var(--ink-2); }
+      .chip-cinza::before, .chip-vital::before { display: none; }
       .link-voltar { color: var(--brand); font-weight: 700; font-size: 14.5px; text-decoration: none; white-space: nowrap; }
       .link-voltar:hover { text-decoration: underline; }
+
+      /* ---------- resumo (indicadores) ---------- */
+      .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+      @media (min-width: 560px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+      .stat {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+        box-shadow: var(--shadow); padding: 12px 14px;
+        border-top: 3px solid var(--brand);
+      }
+      .stat.stat-pend { border-top-color: var(--warn); }
+      .stat.stat-bloq { border-top-color: var(--danger); }
+      .stat.stat-exp { border-top-color: var(--warn); }
+      .stat .num { font-family: "Sora", "Public Sans", sans-serif; font-size: 26px; font-weight: 800; line-height: 1.1; }
+      .stat .rotulo { font-size: 12.5px; font-weight: 700; color: var(--ink-2); margin-top: 2px; }
 
       /* ---------- seletor de cor (mesmas 6 bolinhas do painel) ---------- */
       .swatches { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -201,16 +235,33 @@
       /* ---------- seções / cartões ---------- */
       section.card {
         background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
-        box-shadow: var(--shadow); padding: 16px; margin-bottom: 16px;
+        box-shadow: var(--shadow); padding: 18px 16px; margin-bottom: 16px;
       }
-      section.card h2 { font-size: 18px; margin-bottom: 4px; }
+      section.card .card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+      section.card .card-ico {
+        width: 36px; height: 36px; flex: none; border-radius: 10px;
+        background: var(--brand-soft); color: var(--brand);
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      section.card .card-ico svg { width: 20px; height: 20px; }
+      section.card h2 { font-size: 18px; flex: 1 1 auto; min-width: 0; }
+      section.card .count-badge {
+        flex: none; min-width: 28px; text-align: center;
+        padding: 2px 8px; border-radius: 999px;
+        background: var(--brand-soft); color: var(--brand);
+        font-family: "Sora", "Public Sans", sans-serif; font-size: 13px; font-weight: 800;
+      }
       section.card .desc { color: var(--ink-2); font-size: 14px; margin: 0 0 12px; }
       .empty { color: var(--ink-2); font-size: 14.5px; margin: 6px 0; }
       .lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
       .item {
-        border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+        border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 12px; padding: 12px;
         background: var(--surface);
       }
+      .item.item-ok { border-left-color: var(--online); }
+      .item.item-bloq { border-left-color: var(--danger); }
+      .item.item-exp { border-left-color: var(--warn); }
+      .item.item-pend { border-left-color: var(--warn); }
       .item .linha-nome { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
       .item .nome { font-weight: 700; overflow-wrap: anywhere; }
       .item .email { font-size: 13.5px; color: var(--ink-2); overflow-wrap: anywhere; }
@@ -218,6 +269,8 @@
       .item .meta b { color: var(--ink); font-weight: 600; }
       .item .motivo { font-size: 13.5px; margin-top: 4px; font-style: italic; color: var(--ink-2); overflow-wrap: anywhere; }
       .acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+      .acoes .btn { box-shadow: 0 1px 3px rgba(13, 28, 48, 0.10); }
+      .acoes .btn-primary { box-shadow: 0 2px 8px rgba(13, 58, 117, 0.25); }
       .grupo-titulo {
         font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
         color: var(--ink-2); margin: 14px 0 8px;
@@ -307,7 +360,7 @@
             <p class="lock-sub" id="login-erro-texto">Não foi possível carregar o painel.</p>
             <button class="btn btn-primary" type="button" id="btn-retry" style="width:100%">Tentar de novo</button>
           </div>
-          <p class="versao">Financeiro — Painel de liberação · Versão <span id="build-no">94</span></p>
+          <p class="versao">Financeiro — Painel de liberação · Versão <span id="build-no">95</span></p>
         </div>
       </div>
     </section>
@@ -328,6 +381,7 @@
     <section id="view-admin" class="view">
       <div class="wrap">
         <header class="topo">
+          <span class="marca" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3.5v5.2c0 5-3.4 9.4-8 10.8-4.6-1.4-8-5.8-8-10.8V5.5L12 2z"/><path d="M8.5 12l2.4 2.4L15.5 9.5"/></svg></span>
           <div class="titulos">
             <h1>Painel de liberação</h1>
             <p class="sub">Quem pode entrar no Financeiro</p>
@@ -339,12 +393,20 @@
         </header>
 
         <div class="quem">
+          <span class="avatar" id="me-avatar" aria-hidden="true">—</span>
           <div class="ident">
             <div class="nome"><span id="me-nome">—</span> <span class="chip" id="me-papel">—</span></div>
             <div class="email" id="me-email">—</div>
           </div>
           <a class="link-voltar" href="index.html">Voltar ao painel</a>
           <button class="btn btn-ghost btn-small" type="button" id="btn-sair">Sair</button>
+        </div>
+
+        <div class="stats" role="group" aria-label="Resumo do painel">
+          <div class="stat stat-pend"><div class="num" id="stat-pedidos">0</div><div class="rotulo">Pedidos pendentes</div></div>
+          <div class="stat"><div class="num" id="stat-ativos">0</div><div class="rotulo">Afiliados ativos</div></div>
+          <div class="stat stat-bloq"><div class="num" id="stat-bloqueados">0</div><div class="rotulo">Bloqueados</div></div>
+          <div class="stat stat-exp"><div class="num" id="stat-expirados">0</div><div class="rotulo">Expirados</div></div>
         </div>
 
         <section class="card" aria-labelledby="titulo-cor">
@@ -362,21 +424,33 @@
         </section>
 
         <section class="card" id="sec-pedidos" aria-labelledby="titulo-pedidos">
-          <h2 id="titulo-pedidos">Pedidos pendentes</h2>
+          <div class="card-head">
+            <span class="card-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></span>
+            <h2 id="titulo-pedidos">Pedidos pendentes</h2>
+            <span class="count-badge" id="pedidos-count">0</span>
+          </div>
           <p class="desc">Quem pediu acesso e aguarda decisão.</p>
           <p class="empty" id="pedidos-empty">Nenhum pedido pendente.</p>
           <ul class="lista" id="pedidos-list"></ul>
         </section>
 
         <section class="card" id="sec-afiliados" aria-labelledby="titulo-afiliados">
-          <h2 id="titulo-afiliados">Afiliados</h2>
+          <div class="card-head">
+            <span class="card-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+            <h2 id="titulo-afiliados">Afiliados</h2>
+            <span class="count-badge" id="afiliados-count">0</span>
+          </div>
           <p class="desc" id="afiliados-desc">Membros liberados do painel.</p>
           <p class="empty" id="afiliados-empty">Nenhum afiliado.</p>
           <div id="afiliados-list"></div>
         </section>
 
         <section class="card" id="sec-convites" aria-labelledby="titulo-convites">
-          <h2 id="titulo-convites">Vinculados (convites)</h2>
+          <div class="card-head">
+            <span class="card-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 6L2 7"/></svg></span>
+            <h2 id="titulo-convites">Vinculados (convites)</h2>
+            <span class="count-badge" id="convites-count">0</span>
+          </div>
           <p class="desc">Convide alguém por e-mail: a pessoa vira membro automaticamente ao entrar com aquele e-mail.</p>
           <form class="form-grid" id="form-convite">
             <div class="campo">
@@ -386,6 +460,10 @@
             <div class="campo">
               <label for="convite-nome">Nome (opcional)</label>
               <input type="text" id="convite-nome" placeholder="Nome da pessoa" autocomplete="off" />
+            </div>
+            <div class="campo" id="convite-dono-campo" hidden>
+              <label for="convite-dono">Vincular a qual dono?</label>
+              <select id="convite-dono"></select>
             </div>
             <fieldset class="validade-grupo" id="convite-validade">
               <legend>Validade do convite</legend>
@@ -402,7 +480,11 @@
         </section>
 
         <section class="card" id="sec-donos" aria-labelledby="titulo-donos" hidden>
-          <h2 id="titulo-donos">Donos do painel</h2>
+          <div class="card-head">
+            <span class="card-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3.5v5.2c0 5-3.4 9.4-8 10.8-4.6-1.4-8-5.8-8-10.8V5.5L12 2z"/><path d="M8.5 12l2.4 2.4L15.5 9.5"/></svg></span>
+            <h2 id="titulo-donos">Donos do painel</h2>
+            <span class="count-badge" id="donos-count">0</span>
+          </div>
           <p class="desc">Donos secundários podem liberar os próprios afiliados e gerenciar os próprios convites, mas não veem afiliados de outro dono nem designam donos. Remover um dono tira só o cargo — a pessoa continua membro.</p>
           <form class="form-grid" id="form-dono">
             <div class="campo">
@@ -425,7 +507,7 @@
           <ul class="lista" id="donos-list"></ul>
         </section>
 
-        <p class="rodape">Financeiro — Painel de liberação · Versão 94</p>
+        <p class="rodape">Financeiro — Painel de liberação · Versão 95</p>
       </div>
     </section>
 
@@ -434,6 +516,10 @@
       <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-validade-titulo">
         <h3 id="modal-validade-titulo">Validade do acesso</h3>
         <p class="desc" id="modal-validade-desc"></p>
+        <div class="campo" id="modal-dono-campo" hidden style="margin-bottom:12px">
+          <label for="modal-dono">Vincular afiliado a qual dono?</label>
+          <select id="modal-dono"></select>
+        </div>
         <fieldset class="validade-grupo" id="modal-validade-grupo">
           <legend>Validade (conta a partir de hoje)</legend>
           <label class="opcao"><input type="radio" name="modal-val" value="7" /> 7 dias</label>
@@ -454,10 +540,10 @@
     <script>
       "use strict";
 
-      /* Build 94 — Painel de liberação (admin.html).
+      /* Build 95 — Painel de liberação (admin.html).
          Gerencia meta/acesso do mesmo projeto do painel principal.
          Não registra pedidos nem cria dono: quem não é dono vê "Sem acesso". */
-      var BUILD_NO = 94;
+      var BUILD_NO = 95;
       var elBuildNo = document.getElementById("build-no");
       if (elBuildNo) elBuildNo.textContent = BUILD_NO;
 
@@ -690,6 +776,35 @@
         if (uid === donoUidPrincipal()) return true;
         return !!entradaDonoDe(uid, "");
       }
+      /* Donos com UID conhecido (principal + designados que já entraram):
+         só esses podem receber afiliados vinculados, porque o donoUid
+         é comparado com o uid do login. Donos designados por e-mail que
+         ainda não entraram (uid null) não aparecem aqui. */
+      function donosComUid() {
+        var lista = [];
+        var princ = donoUidPrincipal();
+        lista.push({ uid: princ, nome: (acessoDoc && acessoDoc.donoNome) || "Dono principal" });
+        var donos = donosMapa();
+        Object.keys(donos).forEach(function (k) {
+          var d = donos[k] || {};
+          var uid = d.uid || (k && k.indexOf("@") < 0 ? k : "");
+          if (!uid || uid === princ) return;
+          lista.push({ uid: uid, nome: d.nome || d.email || uid });
+        });
+        return lista;
+      }
+      /* Preenche um <select> de donos, preservando a escolha atual quando
+         ela continua válida; o padrão é o primeiro dono (o principal). */
+      function preencherSelectDono(sel, selecionado) {
+        if (!sel) return;
+        var lista = donosComUid();
+        var atual = selecionado || sel.value || "";
+        sel.innerHTML = lista.map(function (d) {
+          return "<option value=\"" + esc(d.uid) + "\">" + esc(d.nome) + "</option>";
+        }).join("");
+        if (atual && lista.some(function (d) { return d.uid === atual; })) sel.value = atual;
+        else if (lista.length) sel.value = lista[0].uid;
+      }
 
       /* ================= login com Google ================= */
       function iniciarAuth() {
@@ -785,11 +900,48 @@
         $("me-nome").textContent = usuarioAtual.nome || "Sua conta";
         $("me-email").textContent = usuarioAtual.email || "";
         $("me-papel").textContent = souPrincipal() ? "Dono principal" : "Dono do painel";
+        var av = $("me-avatar");
+        if (av) {
+          var ini = ((usuarioAtual.nome || usuarioAtual.email || "?").trim().charAt(0) || "?").toUpperCase();
+          av.textContent = ini;
+        }
         $("sec-donos").hidden = !souPrincipal();
+        /* o seletor de dono do convite só aparece para o principal;
+           um dono secundário vincula os convites a si mesmo */
+        var campoDonoConvite = $("convite-dono-campo");
+        if (campoDonoConvite) {
+          campoDonoConvite.hidden = !souPrincipal();
+          if (souPrincipal()) preencherSelectDono($("convite-dono"));
+        }
+        renderResumo();
         renderPedidos();
         renderAfiliados();
         renderConvites();
         if (souPrincipal()) renderDonos();
+      }
+
+      /* Resumo do topo: contagens de pedidos, ativos, bloqueados e expirados.
+         Um dono secundário vê só os números dos próprios afiliados. */
+      function renderResumo() {
+        var principal = souPrincipal();
+        var pedidos = pedidosMapa();
+        var membros = membrosMapa();
+        var nPedidos = Object.keys(pedidos).length;
+        var nAtivos = 0, nBloq = 0, nExp = 0;
+        Object.keys(membros).forEach(function (k) {
+          var m = membros[k] || {};
+          if (m.uid === donoUidPrincipal()) return;
+          if ((m.email || "").toLowerCase() === ((acessoDoc && acessoDoc.donoEmail) || "").toLowerCase() && (acessoDoc && acessoDoc.donoEmail)) return;
+          if (!principal && (m.donoUid || donoUidPrincipal()) !== usuarioAtual.uid) return;
+          var st = statusMembro(m);
+          if (st === "ativo") nAtivos++;
+          else if (st === "bloqueado") nBloq++;
+          else nExp++;
+        });
+        $("stat-pedidos").textContent = nPedidos;
+        $("stat-ativos").textContent = nAtivos;
+        $("stat-bloqueados").textContent = nBloq;
+        $("stat-expirados").textContent = nExp;
       }
 
       function renderPedidos() {
@@ -801,11 +953,13 @@
           return (db2 ? db2.getTime() : 0) - (da ? da.getTime() : 0);
         });
         if (vazio) vazio.hidden = chaves.length > 0;
+        var badgePedidos = $("pedidos-count");
+        if (badgePedidos) badgePedidos.textContent = chaves.length;
         ul.innerHTML = chaves.map(function (chave, idx) {
           var pd = pedidos[chave] || {};
           var nome = pd.nome || pd.email || "Conta Google";
-          return "<li class=\"item\">"
-            + "<div class=\"linha-nome\"><span class=\"nome\">" + esc(nome) + "</span></div>"
+          return "<li class=\"item item-pend\">"
+            + "<div class=\"linha-nome\"><span class=\"nome\">" + esc(nome) + "</span><span class=\"chip chip-pend\">Pendente</span></div>"
             + (pd.email ? "<div class=\"email\">" + esc(pd.email) + "</div>" : "")
             + "<div class=\"meta\">Pedido em <b>" + esc(fmtDataOu(pd.pedidoEm, "data não registrada")) + "</b></div>"
             + (pd.motivo ? "<div class=\"motivo\">Motivo: " + esc(pd.motivo) + "</div>" : "")
@@ -842,6 +996,8 @@
           return true;
         });
         if (vazio) vazio.hidden = chaves.length > 0;
+        var badgeAfiliados = $("afiliados-count");
+        if (badgeAfiliados) badgeAfiliados.textContent = chaves.length;
         $("afiliados-desc").textContent = principal
           ? "Membros liberados do painel, agrupados por dono."
           : "Só os afiliados aprovados por você.";
@@ -871,13 +1027,15 @@
             var chipSt = st === "ativo" ? "<span class=\"chip chip-ok\">Ativo</span>"
               : st === "bloqueado" ? "<span class=\"chip chip-bloq\">Bloqueado</span>"
               : "<span class=\"chip chip-exp\">Expirado</span>";
+            var chipVital = tsParaData(m.validadeAte) ? "" : " <span class=\"chip chip-vital\">Vitalício</span>";
+            var itemClasse = st === "ativo" ? "item-ok" : st === "bloqueado" ? "item-bloq" : "item-exp";
             var nome = m.nome || m.email || "Conta Google";
             var isDono = ehDonoUid(m.uid || chave);
             var isEu = usuarioAtual && (m.uid === usuarioAtual.uid || chave === usuarioAtual.uid);
             var podeBloquear = !isDono && !isEu;
             var podeRemover = !isDono && !isEu;
-            return "<li class=\"item\">"
-              + "<div class=\"linha-nome\"><span class=\"nome\">" + esc(nome) + "</span>" + chipSt
+            return "<li class=\"item " + itemClasse + "\">"
+              + "<div class=\"linha-nome\"><span class=\"nome\">" + esc(nome) + "</span>" + chipSt + chipVital
               + (isDono ? " <span class=\"chip\">Dono</span>" : "")
               + (isEu ? " <span class=\"chip chip-cinza\">Você</span>" : "") + "</div>"
               + (m.email ? "<div class=\"email\">" + esc(m.email) + "</div>" : "")
@@ -937,11 +1095,14 @@
           return (db2 ? db2.getTime() : 0) - (da ? da.getTime() : 0);
         });
         if (vazio) vazio.hidden = chaves.length > 0;
+        var badgeConvites = $("convites-count");
+        if (badgeConvites) badgeConvites.textContent = chaves.length;
         ul.innerHTML = chaves.map(function (chave) {
           var c = convites[chave] || {};
           var nome = c.nome || c.email || chave;
+          var chipVitalC = tsParaData(c.validadeAte) ? "" : " <span class=\"chip chip-vital\">Vitalício</span>";
           return "<li class=\"item\">"
-            + "<div class=\"linha-nome\"><span class=\"nome\">" + esc(nome) + "</span><span class=\"chip chip-cinza\">Convite</span></div>"
+            + "<div class=\"linha-nome\"><span class=\"nome\">" + esc(nome) + "</span><span class=\"chip chip-cinza\">Convite</span>" + chipVitalC + "</div>"
             + "<div class=\"email\">" + esc(c.email || chave) + "</div>"
             + "<div class=\"meta\">Validade: <b>" + esc(rotuloValidade(c)) + "</b>"
             + (c.criadoEm ? " · criado em <b>" + esc(fmtDataOu(c.criadoEm, "")) + "</b>" : "")
@@ -991,6 +1152,8 @@
           return na.localeCompare(nb, "pt-BR");
         });
         if (vazio) vazio.hidden = chaves.length > 0;
+        var badgeDonos = $("donos-count");
+        if (badgeDonos) badgeDonos.textContent = chaves.length;
         ul.innerHTML = chaves.map(function (chave) {
           var d = donos[chave] || {};
           var nome = d.nome || d.email || chave;
@@ -1031,6 +1194,15 @@
         var quem = (alvo && (alvo.nome || alvo.email)) || "a conta";
         $("modal-validade-titulo").textContent = titulo;
         $("modal-validade-desc").textContent = titulo + " de " + quem + ". A validade conta a partir de hoje.";
+        /* o dono do afiliado só é escolhido na aprovação — e só pelo
+           principal, que vê todos os donos; um dono secundário vincula
+           os seus a si mesmo e não vê o campo */
+        var campoDono = $("modal-dono-campo");
+        if (campoDono) {
+          var mostrarDono = modo === "aprovar" && souPrincipal();
+          campoDono.hidden = !mostrarDono;
+          if (mostrarDono) preencherSelectDono($("modal-dono"));
+        }
         var radio30 = document.querySelector("input[name=\"modal-val\"][value=\"30\"]");
         if (radio30) radio30.checked = true;
         $("modal-dias").value = "";
@@ -1049,13 +1221,19 @@
         var v = lerValidadeModal();
         if (v.erro) { toast(v.erro); return; }
         var validadeAte = validadeAteDe(v.dias);
-        if (modalCtx.modo === "aprovar") aprovarPedido(modalCtx.pedido, validadeAte);
-        else editarValidadeMembro(modalCtx.chave, modalCtx.membro, validadeAte);
+        if (modalCtx.modo === "aprovar") {
+          var donoSel = $("modal-dono");
+          var donoUid = (donoSel && donoSel.value) ? donoSel.value : usuarioAtual.uid;
+          aprovarPedido(modalCtx.pedido, validadeAte, donoUid);
+        } else editarValidadeMembro(modalCtx.chave, modalCtx.membro, validadeAte);
         fecharModalValidade();
       });
 
       /* ================= ações: pedidos ================= */
-      function aprovarPedido(pd, validadeAte) {
+      /* donoUidEscolhido: o dono a quem o afiliado fica vinculado.
+         O principal escolhe no modal; um dono secundário vincula a si
+         mesmo (o campo nem aparece para ele). Sem escolha, usa quem aprovou. */
+      function aprovarPedido(pd, validadeAte, donoUidEscolhido) {
         if (!pd || !pd.uid) { toast("Não foi possível aprovar: pedido sem identificação."); return; }
         var emailLower = (pd.email || "").toLowerCase();
         /* se a pessoa já é membro ativo, só apaga o pedido (não zera
@@ -1091,7 +1269,7 @@
           aprovadoEm: firebase.firestore.FieldValue.serverTimestamp(),
           validadeAte: validadeAte,
           bloqueado: false,
-          donoUid: usuarioAtual.uid,
+          donoUid: donoUidEscolhido || usuarioAtual.uid,
           origem: "pedido"
         };
         var args = [
@@ -1168,13 +1346,18 @@
         if (convitesMapa()[email]) { toast("Já existe um convite para este e-mail."); return; }
         var v = lerValidadeConvite();
         if (v.erro) { toast(v.erro); return; }
+        /* o principal escolhe a qual dono o vinculado fica; um dono
+           secundário vincula os seus a si mesmo (o campo nem aparece) */
+        var donoSelConvite = $("convite-dono");
+        var donoUidConvite = (souPrincipal() && donoSelConvite && donoSelConvite.value)
+          ? donoSelConvite.value : usuarioAtual.uid;
         var convite = {
           email: email,
           nome: nome,
           validadeAte: validadeAteDe(v.dias),
           criadoEm: firebase.firestore.FieldValue.serverTimestamp(),
           criadoPor: usuarioAtual.uid,
-          donoUid: usuarioAtual.uid
+          donoUid: donoUidConvite
         };
         db.doc("meta/acesso").update(
           new firebase.firestore.FieldPath("convites", email), convite

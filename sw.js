@@ -5,15 +5,17 @@
    rápido e funcionar offline. As chamadas ao Firebase/Firestore são de
    outra origem e passam direto, sem cache — os dados são sempre ao vivo. */
 
-var CACHE = "dmf-pwa-v6";
+var CACHE = "dmf-pwa-v7";
 var CORE = [
   "./index.html",
   "./admin.html",
   "./manifest.webmanifest",
+  "./manifest-admin.webmanifest",
   "./icon-192.png",
   "./icon-512.png",
   "./icon-maskable-512.png",
-  "./apple-touch-icon.png"
+  "./apple-touch-icon.png",
+  "./icon-admin.svg"
 ];
 
 self.addEventListener("install", function (event) {
