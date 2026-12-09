@@ -2044,7 +2044,7 @@
 
       /* Número da build exibido no rodapé da tela de contas.
          Para atualizar a versão, mude só este número. */
-      var BUILD_NO = 92;
+      var BUILD_NO = 93;
       (function preencherVersao() {
         var el = document.getElementById("build-no");
         if (el) el.textContent = BUILD_NO;
@@ -2301,7 +2301,7 @@
         var api = "https://api.microlink.io/?url=" + encodeURIComponent(url);
         var xhr = new XMLHttpRequest();
         xhr.open("GET", api, true);
-        xhr.timeout = 20000;
+        xhr.timeout = 30000;
         xhr.onload = function () {
           if (xhr.status < 200 || xhr.status >= 300) { cb(null); return; }
           var data = null;
@@ -2314,7 +2314,27 @@
         xhr.ontimeout = function () { cb(null); };
         try { xhr.send(); } catch (e) { cb(null); }
       }
-      /* resolve um link colado para a imagem de fundo: direto, Microlink, pin do Pinterest, pin.it ou página qualquer */
+      /* resolve um link curto pin.it para o id numérico do pin via Jina Reader:
+         ele segue o redirecionamento e devolve a URL final do pin (sem proxy e
+         sem o limite baixo do Microlink). Devolve null se não conseguir. */
+      function resolverPinItJina(url, cb) {
+        var api = "https://r.jina.ai/" + url;
+        var xhr = new XMLHttpRequest();
+        xhr.open("GET", api, true);
+        xhr.timeout = 25000;
+        xhr.onload = function () {
+          if (xhr.status < 200 || xhr.status >= 300) { cb(null); return; }
+          var txt = xhr.responseText || "";
+          var m = txt.match(/Final URL:\s*(https?:\/\/[^\s]+)/i);
+          var pinUrl = m && m[1];
+          var idm = pinUrl && pinUrl.match(/\/pin\/(\d+)/);
+          cb(idm ? idm[1] : null);
+        };
+        xhr.onerror = function () { cb(null); };
+        xhr.ontimeout = function () { cb(null); };
+        try { xhr.send(); } catch (e) { cb(null); }
+      }
+      /* resolve um link colado para a imagem de fundo: direto, pin do Pinterest (sem limite), Microlink, pin.it ou página qualquer */
       var bgProbeAtivo = null; /* guarda a imagem de conferência para não ser descartada antes de carregar */
       function resolverLinkImagem(url, cb) {
         var done = false;
@@ -2334,24 +2354,36 @@
           else toast("Buscando a imagem do link...");
           function tentarMicrolink() {
             resolverMicrolink(url, function (imgUrl) {
-              if (imgUrl) tentarImagem(imgUrl, tentarPinterest);
-              else tentarPinterest();
+              if (imgUrl) tentarImagem(imgUrl, tentarProxy);
+              else tentarProxy();
             });
           }
           function tentarPinterest() {
             if (isPin) {
               resolverPinPinterest(url, function (img2) {
-                if (img2) tentarImagem(img2, tentarProxy);
-                else tentarProxy();
+                if (img2) tentarImagem(img2, tentarMicrolink);
+                else tentarMicrolink();
               });
             } else if (isPinIt) {
-              resolverPinIt(url, function (img2) {
-                if (img2) tentarImagem(img2, tentarProxy);
-                else tentarProxy();
+              resolverPinItJina(url, function (pinId) {
+                if (pinId) {
+                  resolverPinPinterest("https://www.pinterest.com/pin/" + pinId + "/", function (img2) {
+                    if (img2) tentarImagem(img2, tentarMicrolink);
+                    else tentarMicrolink();
+                  });
+                } else {
+                  tentarPinItProxy();
+                }
               });
             } else {
               tentarProxy();
             }
+          }
+          function tentarPinItProxy() {
+            resolverPinIt(url, function (img2) {
+              if (img2) tentarImagem(img2, tentarMicrolink);
+              else tentarMicrolink();
+            });
           }
           function tentarProxy() {
             buscarImagemNaPagina(url, function (img2) {
@@ -2359,7 +2391,8 @@
               else finish(null);
             });
           }
-          tentarMicrolink();
+          if (isPin || isPinIt) tentarPinterest();
+          else tentarMicrolink();
         };
         bgProbeAtivo.src = url;
       }
