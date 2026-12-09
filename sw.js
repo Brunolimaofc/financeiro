@@ -5,9 +5,10 @@
    rápido e funcionar offline. As chamadas ao Firebase/Firestore são de
    outra origem e passam direto, sem cache — os dados são sempre ao vivo. */
 
-var CACHE = "dmf-pwa-v5";
+var CACHE = "dmf-pwa-v6";
 var CORE = [
   "./index.html",
+  "./admin.html",
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",
@@ -42,14 +43,18 @@ self.addEventListener("fetch", function (event) {
   if (url.origin !== self.location.origin) return; // Firebase, fontes etc.: direto da rede
 
   // Navegação: rede primeiro (pega a versão nova) e cache como reserva offline.
+  // Cada página é guardada sob a própria URL (antes tudo caía em
+  // "./index.html" e navegar para o admin sobrescrevia o painel em cache).
   if (req.mode === "navigate") {
     event.respondWith(
       fetch(req).then(function (res) {
         var copy = res.clone();
-        caches.open(CACHE).then(function (cache) { cache.put("./index.html", copy); });
+        caches.open(CACHE).then(function (cache) { cache.put(req, copy); });
         return res;
       }).catch(function () {
-        return caches.match("./index.html");
+        return caches.match(req).then(function (hit) {
+          return hit || caches.match("./index.html");
+        });
       })
     );
     return;

@@ -1622,6 +1622,13 @@
               <button class="btn btn-primary" type="button" id="btn-pending-sair">Sair e usar outra conta</button>
             </div>
           </div>
+          <div id="lock-bloqueado" hidden>
+            <h1>Acesso bloqueado</h1>
+            <p class="lock-sub" id="lock-bloqueado-text">O seu acesso a este painel foi bloqueado pelo dono do painel. Para voltar a entrar, fale com o dono do painel.</p>
+            <div class="btn-row" style="justify-content:center">
+              <button class="btn btn-primary" type="button" id="btn-bloqueado-sair">Sair e usar outra conta</button>
+            </div>
+          </div>
         </div>
         <p class="lock-credit" id="lock-credit">Feito por Bruno Lima</p>
       </div>
@@ -1808,6 +1815,11 @@
                   <ul class="pedido-list" id="usuarios-list"></ul>
                   <p class="pedidos-empty" id="usuarios-empty" hidden>Nenhum membro liberado ainda. Só você tem acesso ao painel.</p>
                 </div>
+                <div class="menu-sep" role="separator" id="liberacao-sep" hidden></div>
+                <button class="menu-item" id="btn-painel-liberacao" type="button" role="menuitem" hidden>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                  <span>Painel de liberação</span>
+                </button>
                 <div class="menu-sep" role="separator"></div>
                 <button class="menu-item" id="btn-lock-now" type="button" role="menuitem">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
@@ -2044,7 +2056,7 @@
 
       /* Número da build exibido no rodapé da tela de contas.
          Para atualizar a versão, mude só este número. */
-      var BUILD_NO = 93;
+      var BUILD_NO = 94;
       (function preencherVersao() {
         var el = document.getElementById("build-no");
         if (el) el.textContent = BUILD_NO;
@@ -2758,31 +2770,55 @@
       var mesVisivel = mesAtualStr();
       var auth = null;               // Firebase Authentication
       var usuarioAtual = null;       // { uid, nome, email } de quem está logado
-      var acessoPainel = null;       // doc meta/acesso: { donoUid, donoNome, donoEmail, membros: { "<uid>": { email, uid, nome } }, pedidos: { "<uid>": { email, uid, nome } } }
+      var acessoPainel = null;       // doc meta/acesso: { donoUid, donoNome, donoEmail, donos: { "<uid>": { email, uid, nome, designadoEm, designadoPor } }, membros: { "<uid>": { email, uid, nome, aprovadoEm, validadeAte, bloqueado, donoUid, origem } }, pedidos: { "<uid>": { email, uid, nome, pedidoEm, motivo } }, convites: { "<email>": { email, nome, validadeAte, criadoEm, criadoPor, donoUid } } }
       var acessoOuvinteAtivo = false; // escuta do meta/acesso (pedidos novos / liberação)
       var editandoId = null;
       var filtroDono = "geral";      // aba ativa: "geral" (só as minhas) | "compartilhadas"
 
       /* ================= login com Google (Firebase Auth) =================
-         Sem convite e sem liberação automática: a primeira conta que
+         Sem liberação automática: a primeira conta que
          entra vira a dona do painel. Qualquer outra conta que entra
          NÃO acessa o painel sozinha — o pedido dela (nome e e-mail)
          fica registrado em meta/acesso.pedidos e ela fica na tela de
          "aguardando liberação" até o dono liberar ou negar o pedido
          dentro do próprio painel (menu "..."). Quem é liberado entra
          como membro: vê só as próprias contas em "Geral" e as
-         compartilhadas em "Compartilhadas". A sessão fica no
-         navegador (persistência padrão do Firebase Auth) e o
-         onAuthStateChanged troca a tela de login pelo painel. */
+         compartilhadas em "Compartilhadas". Um e-mail com convite em
+         meta/acesso.convites é resgatado na entrada (vira membro com
+         a validade do convite). Membro bloqueado vê a tela de
+         "acesso bloqueado" e não entra; membro com a validade
+         vencida volta a pedir acesso, com o motivo registrado.
+         A sessão fica no navegador (persistência padrão do Firebase
+         Auth) e o onAuthStateChanged troca a tela de login pelo painel. */
       function mostrarLockEstado(estado) {
         $("lock-loading").hidden = estado !== "loading";
         $("lock-credit").hidden = estado !== "loading";
         $("lock-error").hidden = estado !== "error";
         $("lock-login").hidden = estado !== "login";
         $("lock-pending").hidden = estado !== "pending";
+        $("lock-bloqueado").hidden = estado !== "bloqueado";
       }
       function souDono() {
         return !!(usuarioAtual && acessoPainel && acessoPainel.donoUid && acessoPainel.donoUid === usuarioAtual.uid);
+      }
+      /* dono secundário: uid presente no mapa "donos" (pela chave do
+         mapa ou pelo uid guardado no valor). O dono principal é o
+         donoUid do documento; os secundários gerenciam só os seus
+         afiliados (no admin.html). */
+      function ehDonoSecundario() {
+        if (!usuarioAtual || !acessoPainel) return false;
+        var donos = acessoPainel.donos || {};
+        var chaves = Object.keys(donos);
+        for (var i = 0; i < chaves.length; i++) {
+          var dn = donos[chaves[i]];
+          if (chaves[i] === usuarioAtual.uid) return true;
+          if (dn && dn.uid && dn.uid === usuarioAtual.uid) return true;
+        }
+        return false;
+      }
+      /* dono principal ou secundário: quem pode abrir o admin.html */
+      function ehDonoPainel() {
+        return souDono() || ehDonoSecundario();
       }
       /* lista de membros do painel: lê "membros" (mapa por uid)
          sem duplicar por e-mail/uid.
@@ -2832,25 +2868,48 @@
       }
       /* monta o objeto de acesso a partir do documento do Firestore.
          membros é guardado como MAPA com chave uid:
-         { "<uid>": { email, uid, nome } }. Se vier como lista de mapas
+         { "<uid>": { email, uid, nome, aprovadoEm, validadeAte,
+         bloqueado, donoUid, origem } }. Se vier como lista de mapas
          (forma antiga), normaliza para mapa com chave uid (ou e-mail
          em minúsculas quando não há uid). Se já for mapa, mantém.
-         Se não existir, mapa vazio.
+         Se não existir, mapa vazio. Entradas antigas sem os campos
+         novos ganham os defaults: validadeAte null (vitalício),
+         bloqueado false e donoUid = dono principal.
          pedidos segue a mesma regra: mapa por uid; se vier como lista
          (forma antiga), normaliza para mapa por uid. As escritas são
-         sempre no formato de mapa. */
+         sempre no formato de mapa. donos é o mapa de donos
+         secundários por uid e convites o mapa de convites por e-mail
+         em minúsculas; ambos viram mapa vazio quando não existem. */
       function lerAcesso(d) {
         d = d || {};
+        var donoUidPrincipal = d.donoUid || null;
+        function normalizarMembro(m) {
+          if (!m) return null;
+          return {
+            email: (m.email || "").toLowerCase(),
+            uid: m.uid || null,
+            nome: m.nome || "",
+            aprovadoEm: (m.aprovadoEm !== undefined ? m.aprovadoEm : null),
+            validadeAte: (m.validadeAte !== undefined && m.validadeAte !== null ? m.validadeAte : null),
+            bloqueado: !!m.bloqueado,
+            donoUid: m.donoUid || donoUidPrincipal,
+            origem: m.origem || ""
+          };
+        }
         var membrosMapa = {};
         if (Array.isArray(d.membros)) {
           d.membros.forEach(function (m) {
             if (!m) return;
             var chave = m.uid || ((m.email || "").toLowerCase());
             if (!chave) return;
-            membrosMapa[chave] = { email: (m.email || "").toLowerCase(), uid: m.uid || null, nome: m.nome || "" };
+            membrosMapa[chave] = normalizarMembro(m);
           });
         } else if (d.membros && typeof d.membros === "object") {
-          membrosMapa = d.membros;
+          Object.keys(d.membros).forEach(function (k) {
+            var m = d.membros[k];
+            if (!m) return;
+            membrosMapa[k] = normalizarMembro(m);
+          });
         } else {
           membrosMapa = {};
         }
@@ -2860,57 +2919,122 @@
             if (!pd) return;
             var chavePedido = pd.uid || ((pd.email || "").toLowerCase());
             if (!chavePedido) return;
-            pedidosMapa[chavePedido] = { email: (pd.email || "").toLowerCase(), uid: pd.uid || null, nome: pd.nome || "" };
+            pedidosMapa[chavePedido] = { email: (pd.email || "").toLowerCase(), uid: pd.uid || null, nome: pd.nome || "", pedidoEm: (pd.pedidoEm !== undefined ? pd.pedidoEm : null), motivo: pd.motivo || "" };
           });
         } else if (d.pedidos && typeof d.pedidos === "object") {
-          pedidosMapa = d.pedidos;
+          Object.keys(d.pedidos).forEach(function (k) {
+            var pd = d.pedidos[k];
+            if (!pd) return;
+            pedidosMapa[k] = { email: (pd.email || "").toLowerCase(), uid: pd.uid || null, nome: pd.nome || "", pedidoEm: (pd.pedidoEm !== undefined ? pd.pedidoEm : null), motivo: pd.motivo || "" };
+          });
         } else {
           pedidosMapa = {};
+        }
+        var donosMapa = {};
+        if (d.donos && typeof d.donos === "object" && !Array.isArray(d.donos)) {
+          Object.keys(d.donos).forEach(function (k) {
+            var dn = d.donos[k];
+            if (!dn) return;
+            donosMapa[k] = { email: (dn.email || "").toLowerCase(), uid: dn.uid || null, nome: dn.nome || "", designadoEm: (dn.designadoEm !== undefined ? dn.designadoEm : null), designadoPor: dn.designadoPor || "" };
+          });
+        }
+        var convitesMapa = {};
+        if (d.convites && typeof d.convites === "object" && !Array.isArray(d.convites)) {
+          Object.keys(d.convites).forEach(function (k) {
+            var cv = d.convites[k];
+            if (!cv) return;
+            var chaveConvite = ((cv.email || k || "").toLowerCase());
+            if (!chaveConvite) return;
+            convitesMapa[chaveConvite] = { email: chaveConvite, nome: cv.nome || "", validadeAte: (cv.validadeAte !== undefined && cv.validadeAte !== null ? cv.validadeAte : null), criadoEm: (cv.criadoEm !== undefined ? cv.criadoEm : null), criadoPor: cv.criadoPor || "", donoUid: cv.donoUid || donoUidPrincipal };
+          });
         }
         return {
           donoUid: d.donoUid || null,
           donoNome: d.donoNome || "",
           donoEmail: (d.donoEmail || "").toLowerCase(),
           membros: membrosMapa,
-          pedidos: pedidosMapa
+          pedidos: pedidosMapa,
+          donos: donosMapa,
+          convites: convitesMapa
         };
       }
       /* esta conta (uid) já é membro liberado do painel?
          Só vale o uid presente no mapa de membros — é o único
-         caminho que as regras do Firestore reconhecem. */
-      function ehMembroLiberado(uid) {
-        if (!uid) return false;
-        var membros = membrosDoPainel();
-        for (var i = 0; i < membros.length; i++) {
-          var m = membros[i];
-          if (m && m.uid === uid) return true;
+         caminho que as regras do Firestore reconhecem.
+         Expirado = validadeAte != null && validadeAte <= agora;
+         validadeAte ausente (null) é vitalício. */
+      function validadeExpirada(v) {
+        if (v === null || v === undefined) return false;
+        var ms = null;
+        if (v && typeof v.toMillis === "function") ms = v.toMillis();
+        else if (typeof v === "number") ms = v;
+        else if (v instanceof Date) ms = v.getTime();
+        else if (v && typeof v.seconds === "number") ms = v.seconds * 1000;
+        else if (typeof v === "string") { var t = Date.parse(v); if (!isNaN(t)) ms = t; }
+        if (ms === null || isNaN(ms)) return false;
+        return ms <= Date.now();
+      }
+      /* entrada do membro no mapa, pela chave do mapa ou pelo uid
+         guardado no valor; null quando não é membro. */
+      function membroPorUid(uid) {
+        if (!uid || !acessoPainel) return null;
+        var mapa = acessoPainel.membros || {};
+        var chaves = Object.keys(mapa);
+        for (var i = 0; i < chaves.length; i++) {
+          var mb = mapa[chaves[i]];
+          if (mb && (chaves[i] === uid || (mb.uid && mb.uid === uid))) return mb;
         }
-        return false;
+        return null;
+      }
+      function membroBloqueado(uid) {
+        var mb = membroPorUid(uid);
+        return !!(mb && mb.bloqueado);
+      }
+      function membroExpirado(uid) {
+        var mb = membroPorUid(uid);
+        return !!(mb && validadeExpirada(mb.validadeAte));
+      }
+      /* esta conta (uid) já é membro ATIVO do painel? Só vale o uid
+         presente no mapa de membros, sem bloqueio e sem validade
+         vencida — é o único caminho que as regras do Firestore
+         reconhecem. */
+      function ehMembroLiberado(uid) {
+        var mb = membroPorUid(uid);
+        return !!(mb && !mb.bloqueado && !validadeExpirada(mb.validadeAte));
       }
       /* confere o acesso de quem acabou de entrar e devolve o resultado:
-         "dono" | "membro" | "pendente".
-         - sem meta/acesso ainda, quem entrou vira o dono do painel;
-         - o dono entra pelo e-mail cadastrado (uid/nome atualizados);
-         - membro já liberado entra direto (uid/nome atualizados);
-         - qualquer outra conta NÃO entra: o pedido (nome/e-mail/uid)
-           fica registrado em "pedidos" para o dono liberar ou negar. */
+         "dono" | "membro" | "pendente" | "bloqueado", nesta ordem:
+         (a) sem meta/acesso ainda, quem entrou vira o dono do painel;
+         (b) o dono entra pelo e-mail cadastrado (uid/nome atualizados)
+             ou pelo uid no mapa de donos (dono secundário);
+         (c) e-mail com convite em meta/acesso.convites é resgatado:
+             vira membro com a validade do convite e o convite é apagado;
+         (d) membro já liberado e ATIVO entra direto (uid/nome atualizados);
+         (e) membro bloqueado NÃO entra — vê a tela de acesso bloqueado;
+         (f) membro com a validade vencida NÃO entra — o pedido é
+             registrado (ou atualizado) com o motivo "validade vencida";
+         (g) qualquer outra conta NÃO entra: o pedido (nome/e-mail/uid)
+             fica registrado em "pedidos" para o dono liberar ou negar. */
       function garantirAcesso(user) {
         var ref = db.doc("meta/acesso");
         var email = (user.email || "").toLowerCase();
         var nome = user.displayName || "";
         return ref.get().then(function (snap) {
           if (!snap.exists) {
-            var novo = { donoUid: user.uid, donoNome: nome, donoEmail: email, membros: {}, pedidos: {} };
+            var novo = { donoUid: user.uid, donoNome: nome, donoEmail: email, membros: {}, pedidos: {}, donos: {}, convites: {} };
             return ref.set({
               donoUid: novo.donoUid,
               donoNome: novo.donoNome,
               donoEmail: novo.donoEmail,
               membros: {},
               pedidos: {},
+              donos: {},
+              convites: {},
               criadoEm: firebase.firestore.FieldValue.serverTimestamp()
             }).then(function () { acessoPainel = novo; return "dono"; });
           }
           acessoPainel = lerAcesso(snap.data());
+          /* (b) dono principal: e-mail igual ao donoEmail cadastrado */
           if (email && email === acessoPainel.donoEmail) {
             if (acessoPainel.donoUid !== user.uid || (nome && acessoPainel.donoNome !== nome)) {
               acessoPainel.donoUid = user.uid;
@@ -2919,14 +3043,83 @@
             }
             return "dono";
           }
-          /* membro já liberado: procura pelo uid no mapa de membros
+          /* (b) dono secundário: uid presente no mapa de donos */
+          var donosMapa = acessoPainel.donos || {};
+          var chavesDonos = Object.keys(donosMapa);
+          for (var di = 0; di < chavesDonos.length; di++) {
+            var chaveDono = chavesDonos[di];
+            var dn = donosMapa[chaveDono];
+            /* casa por uid ou, quando a entrada foi criada por e-mail
+               (uid null, pessoa nunca entrou), pelo e-mail */
+            var casaDono = dn && (chaveDono === user.uid || (dn.uid && dn.uid === user.uid) || (!dn.uid && email && (dn.email || "").toLowerCase() === email));
+            if (casaDono) {
+              var mudouDono = false;
+              if (nome && dn.nome !== nome) { dn.nome = nome; mudouDono = true; }
+              if (email && (dn.email || "").toLowerCase() !== email) { dn.email = email; mudouDono = true; }
+              if (!dn.uid || dn.uid !== user.uid) { dn.uid = user.uid; mudouDono = true; }
+              /* re-chaveia para o uid quando a chave era o e-mail;
+                 escrita do mapa inteiro (chave de e-mail tem ponto e
+                 caminho pontilhado em string criaria mapa aninhado) */
+              if (chaveDono !== user.uid) {
+                delete donosMapa[chaveDono];
+                donosMapa[user.uid] = dn;
+                mudouDono = true;
+              }
+              if (mudouDono) ref.update({ donos: donosMapa }).catch(function () {});
+              return "dono";
+            }
+          }
+          /* (c) resgate de convite: e-mail em minúsculas no mapa de
+             convites vira membro com a validade do convite; o convite
+             é apagado no mesmo update. */
+          var convitesMapa = acessoPainel.convites || {};
+          var convite = email ? convitesMapa[email] : null;
+          if (convite) {
+            var novoMembro = {
+              email: email,
+              uid: user.uid,
+              nome: nome,
+              aprovadoEm: firebase.firestore.FieldValue.serverTimestamp(),
+              validadeAte: (convite.validadeAte !== undefined && convite.validadeAte !== null ? convite.validadeAte : null),
+              bloqueado: false,
+              donoUid: convite.donoUid || acessoPainel.donoUid || null,
+              origem: "convite"
+            };
+            acessoPainel.membros[user.uid] = novoMembro;
+            delete acessoPainel.convites[email];
+            /* FieldPath: a chave do convite é um e-mail (tem ponto);
+               caminho pontilhado em string criaria mapa aninhado e o
+               convite nunca seria apagado — e o resgate se repetiria
+               a cada login, zerando a validade e desbloqueando. */
+            ref.update(
+              new firebase.firestore.FieldPath("membros", user.uid), novoMembro,
+              new firebase.firestore.FieldPath("convites", email), firebase.firestore.FieldValue.delete()
+            ).catch(function () {});
+            return "membro";
+          }
+          /* (d/e/f) membro existente: procura pelo uid no mapa de membros
              (pela chave do mapa ou pelo uid guardado no valor). */
           var membrosMapa = acessoPainel.membros || {};
           var chavesMembros = Object.keys(membrosMapa);
           for (var mi = 0; mi < chavesMembros.length; mi++) {
             var chaveEntrada = chavesMembros[mi];
             var mb = membrosMapa[chaveEntrada];
-            if (mb && (chaveEntrada === user.uid || (mb.uid && mb.uid === user.uid))) {
+            /* casa por uid ou, quando a entrada foi criada por e-mail
+               (uid null, pessoa nunca entrou), pelo e-mail */
+            if (mb && (chaveEntrada === user.uid || (mb.uid && mb.uid === user.uid) || (!mb.uid && email && (mb.email || "").toLowerCase() === email))) {
+              /* (e) bloqueado: não entra */
+              if (mb.bloqueado) return "bloqueado";
+              /* (f) validade vencida: registra (ou atualiza) o pedido
+                 com o motivo e NÃO entra — fica aguardando o dono */
+              if (validadeExpirada(mb.validadeAte)) {
+                var pedidoVencido = { email: email, uid: user.uid, nome: nome, motivo: "validade vencida", pedidoEm: firebase.firestore.FieldValue.serverTimestamp() };
+                acessoPainel.pedidos[user.uid] = pedidoVencido;
+                var updVencido = {};
+                updVencido["pedidos." + user.uid] = pedidoVencido;
+                ref.update(updVencido).catch(function () {});
+                return "pendente";
+              }
+              /* (d) ativo: mantém a atualização/re-chaveamento existente */
               if (mb.uid !== user.uid || (nome && mb.nome !== nome) || (email && (mb.email || "").toLowerCase() !== email)) {
                 mb.uid = user.uid;
                 if (nome) mb.nome = nome;
@@ -2943,13 +3136,13 @@
               return "membro";
             }
           }
-          /* ainda não liberada: registra (ou atualiza) o pedido de
+          /* (g) ainda não liberada: registra (ou atualiza) o pedido de
              acesso no mapa por uid, com update de campo pontilhado
              (só o próprio pedido é escrito), e NÃO entra — fica
              aguardando o dono decidir */
           var pedidoAtual = acessoPainel.pedidos[user.uid];
           if (!pedidoAtual || pedidoAtual.uid !== user.uid || (nome && pedidoAtual.nome !== nome) || (email && (pedidoAtual.email || "").toLowerCase() !== email)) {
-            var novoPedido = { email: email, uid: user.uid, nome: nome };
+            var novoPedido = { email: email, uid: user.uid, nome: nome, pedidoEm: firebase.firestore.FieldValue.serverTimestamp() };
             acessoPainel.pedidos[user.uid] = novoPedido;
             var updPedido = {};
             updPedido["pedidos." + user.uid] = novoPedido;
@@ -2971,7 +3164,7 @@
             if (souDono()) { renderPedidos(); renderUsuariosPermitidos(); }
             return;
           }
-          var liberado = (usuarioAtual.email && usuarioAtual.email === acessoPainel.donoEmail) || ehMembroLiberado(usuarioAtual.uid);
+          var liberado = (usuarioAtual.email && usuarioAtual.email === acessoPainel.donoEmail) || ehDonoSecundario() || ehMembroLiberado(usuarioAtual.uid);
           if (liberado) {
             atualizarMenuUsuario();
             entrarNoPainel();
@@ -2996,6 +3189,12 @@
           mostrarView("lock");
           mostrarLockEstado("loading");
           garantirAcesso(user).then(function (resultado) {
+            if (resultado === "bloqueado") {
+              /* acesso bloqueado pelo dono: não entra no painel */
+              mostrarLockEstado("bloqueado");
+              ouvirAcesso();
+              return;
+            }
             if (resultado === "pendente") {
               /* pedido registrado: não entra até o dono liberar */
               $("lock-pending-text").textContent = "O pedido da conta " + (usuarioAtual.email || "") + " foi registrado. O dono do painel precisa liberar o seu acesso dentro do painel dele — assim que ele liberar, esta tela entra sozinha, ou é só entrar de novo com esta mesma conta Google.";
@@ -3041,18 +3240,30 @@
       $("btn-pending-sair").addEventListener("click", function () {
         if (auth) auth.signOut().catch(function () {});
       });
+      $("btn-bloqueado-sair").addEventListener("click", function () {
+        if (auth) auth.signOut().catch(function () {});
+      });
+      $("btn-painel-liberacao").addEventListener("click", function () {
+        location.href = "admin.html";
+      });
 
       /* ---------- usuário no menu e pedidos de acesso ---------- */
       function atualizarMenuUsuario() {
         if (!usuarioAtual) return;
         $("menu-user-name").textContent = usuarioAtual.nome || "Sua conta";
         $("menu-user-email").textContent = usuarioAtual.email || "";
-        $("menu-user-role").textContent = souDono() ? "Dono do painel" : "Membro do painel";
+        $("menu-user-role").textContent = ehDonoPainel() ? "Dono do painel" : "Membro do painel";
         var ehDono = souDono();
         $("pedidos-section").hidden = !ehDono;
         $("pedidos-sep").hidden = !ehDono;
         $("usuarios-section").hidden = !ehDono;
         $("usuarios-sep").hidden = !ehDono;
+        /* "Painel de liberação" (admin.html): dono principal e donos
+           secundários; as seções de pedidos/usuários acima continuam
+           só do dono principal. */
+        var podeLiberacao = ehDonoPainel();
+        $("btn-painel-liberacao").hidden = !podeLiberacao;
+        $("liberacao-sep").hidden = !podeLiberacao;
         if (ehDono) { renderPedidos(); renderUsuariosPermitidos(); }
       }
       /* lista os pedidos aguardando decisão do dono, com Liberar/Negar */
@@ -3182,14 +3393,21 @@
                 acessoPainel.membros.forEach(function (m) {
                   if (!m) return;
                   var k = m.uid || ((m.email || "").toLowerCase());
-                  if (k) mapaMembros[k] = { email: (m.email || "").toLowerCase(), uid: m.uid || null, nome: m.nome || "" };
+                  if (k) mapaMembros[k] = { email: (m.email || "").toLowerCase(), uid: m.uid || null, nome: m.nome || "", aprovadoEm: (m.aprovadoEm !== undefined ? m.aprovadoEm : null), validadeAte: (m.validadeAte !== undefined && m.validadeAte !== null ? m.validadeAte : null), bloqueado: !!m.bloqueado, donoUid: m.donoUid || acessoPainel.donoUid || null, origem: m.origem || "" };
                 });
               }
               acessoPainel.membros = mapaMembros;
             }
             var chaveMembro = pd.uid || ((pd.email || "").toLowerCase());
             if (chaveMembro) {
-              acessoPainel.membros[chaveMembro] = { email: (pd.email || "").toLowerCase(), uid: pd.uid || null, nome: pd.nome || "" };
+              /* apaga entrada antiga com o mesmo e-mail sob outra chave
+                 (ex.: criada por e-mail antes do primeiro login) */
+              var emailAprovar = (pd.email || "").toLowerCase();
+              Object.keys(acessoPainel.membros).forEach(function (k) {
+                var mAntigo = acessoPainel.membros[k];
+                if (k !== chaveMembro && mAntigo && (mAntigo.email || "").toLowerCase() === emailAprovar) delete acessoPainel.membros[k];
+              });
+              acessoPainel.membros[chaveMembro] = { email: (pd.email || "").toLowerCase(), uid: pd.uid || null, nome: pd.nome || "", aprovadoEm: firebase.firestore.FieldValue.serverTimestamp(), validadeAte: null, bloqueado: false, donoUid: acessoPainel.donoUid || null, origem: "menu" };
             }
             upd.membros = acessoPainel.membros;
           }
