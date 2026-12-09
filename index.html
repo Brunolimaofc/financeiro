@@ -231,6 +231,11 @@
         box-shadow: var(--shadow);
         padding: 8px;
         display: grid;
+        /* Build 92: a coluna do grid precisa caber no painel. Sem isso, o
+           min-content da seção "Fundo do app" (linha do link + botão
+           Aplicar) esticava a coluna implícita para ~320px, o painel
+           ganhava rolagem horizontal e o conteúdo era cortado na esquerda. */
+        grid-template-columns: minmax(0, 1fr);
         gap: 2px;
       }
       .menu-panel[hidden] { display: none; }
@@ -2039,7 +2044,7 @@
 
       /* Número da build exibido no rodapé da tela de contas.
          Para atualizar a versão, mude só este número. */
-      var BUILD_NO = 91;
+      var BUILD_NO = 92;
       (function preencherVersao() {
         var el = document.getElementById("build-no");
         if (el) el.textContent = BUILD_NO;
