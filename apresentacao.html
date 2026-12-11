@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Financeiro — Suas contas sob controle, do seu jeito</title>
+<meta name="description" content="Conheça o Financeiro: contas fixas, parceladas e únicas, receitas, avisos de vencimento, assistente que lança digitando ou por voz e confetes ao pagar.">
+<meta name="theme-color" content="#0a1628">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  --navy:#0a1628; --navy2:#0d2140; --navy3:#12305c;
+  --accent:#2f9bff; --accent2:#38d6f5; --green:#16a34a; --greenbg:#e7f6ec;
+  --red:#dc2626; --redbg:#fdecec; --amber:#b45309; --amberbg:#fdf3e3;
+  --bg:#f5f8fc; --surface:#ffffff; --surface2:#eef3fa;
+  --text:#12233d; --muted:#5b6b82; --border:#dde6f2;
+  --shadow:0 18px 45px rgba(10,32,66,.14); --shadow-sm:0 6px 20px rgba(10,32,66,.10);
+  --radius:20px; --max:1160px;
+}
+[data-theme="dark"]{
+  --bg:#060d1a; --surface:#0c1a30; --surface2:#10233f;
+  --text:#e8f0fb; --muted:#9db2cc; --border:#1d3355;
+  --greenbg:#0d2b1a; --redbg:#33141a; --amberbg:#33240d;
+  --shadow:0 18px 45px rgba(0,0,0,.5); --shadow-sm:0 6px 20px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg); color:var(--text); line-height:1.55;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  transition:background .35s ease,color .35s ease;
+}
+img,svg{display:block}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 22px}
+h1,h2,h3{line-height:1.15;letter-spacing:-.02em}
+.eyebrow{font-size:.78rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.lead{color:var(--muted);font-size:1.08rem;max-width:56ch}
+.btn{
+  display:inline-flex;align-items:center;gap:.55rem;font-weight:700;font-size:1rem;
+  padding:.85rem 1.6rem;border-radius:999px;border:0;cursor:pointer;
+  transition:transform .2s ease,box-shadow .2s ease,background .2s ease;
+}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#1b6fe0);color:#fff;box-shadow:0 10px 26px rgba(47,155,255,.4)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(47,155,255,.5)}
+.btn-ghost{background:transparent;color:#dbeafe;border:1.5px solid rgba(147,197,253,.45)}
+.btn-ghost:hover{background:rgba(59,130,246,.15);transform:translateY(-2px)}
+
+/* ---------- navegação ---------- */
+nav{
+  position:sticky;top:0;z-index:50;
+  background:rgba(8,20,40,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(147,197,253,.16);
+}
+.nav-in{display:flex;align-items:center;gap:1rem;padding:.8rem 22px;max-width:var(--max);margin:0 auto}
+.logo{display:flex;align-items:center;gap:.6rem;color:#fff;font-weight:800;font-size:1.15rem;letter-spacing:-.01em}
+.logo-badge{
+  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;flex:none;
+  background:linear-gradient(135deg,var(--accent),#1b6fe0);box-shadow:0 6px 16px rgba(47,155,255,.45);
+}
+.nav-links{display:flex;gap:1.6rem;margin-left:auto}
+.nav-links a{color:#bcd4f5;font-weight:600;font-size:.95rem;transition:color .2s}
+.nav-links a:hover{color:#fff}
+.nav-cta{margin-left:1.6rem;padding:.55rem 1.15rem;font-size:.92rem}
+.theme-btn{
+  margin-left:1rem;width:38px;height:38px;border-radius:50%;flex:none;cursor:pointer;
+  background:rgba(147,197,253,.14);border:1px solid rgba(147,197,253,.3);color:#dbeafe;
+  display:grid;place-items:center;transition:background .2s,transform .2s;
+}
+.theme-btn:hover{background:rgba(147,197,253,.28);transform:rotate(15deg)}
+
+/* ---------- hero ---------- */
+.hero{
+  position:relative;color:#fff;overflow:hidden;
+  background:
+    radial-gradient(900px 480px at 85% -10%,rgba(56,214,245,.22),transparent 60%),
+    radial-gradient(760px 520px at -10% 110%,rgba(47,155,255,.25),transparent 60%),
+    linear-gradient(160deg,var(--navy) 0%,var(--navy2) 55%,var(--navy3) 100%);
+}
+.hero::after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(rgba(147,197,253,.16) 1px,transparent 1px);
+  background-size:26px 26px;
+  -webkit-mask-image:linear-gradient(to bottom,black,transparent 85%);
+          mask-image:linear-gradient(to bottom,black,transparent 85%);
+}
+.hero-grid{
+  position:relative;z-index:1;display:grid;grid-template-columns:1.05fr .95fr;
+  gap:3rem;align-items:center;padding:4.6rem 22px 5.2rem;
+}
+.hero h1{font-size:clamp(2.3rem,5.4vw,3.7rem);font-weight:850;margin:.7rem 0 1.1rem}
+.hero h1 .grad{background:linear-gradient(90deg,var(--accent2),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lead{color:#b9cfea;font-size:1.16rem}
+.hero-actions{display:flex;flex-wrap:wrap;gap:.9rem;margin-top:2rem}
+.hero-note{margin-top:1.1rem;color:#8fb0d8;font-size:.9rem;display:flex;align-items:center;gap:.45rem}
+.hero-phone{position:relative;justify-self:center}
+.chip-float{
+  position:absolute;z-index:3;display:flex;align-items:center;gap:.5rem;
+  background:rgba(13,33,64,.88);border:1px solid rgba(147,197,253,.35);color:#e6f1ff;
+  font-weight:700;font-size:.85rem;padding:.55rem .95rem;border-radius:999px;
+  box-shadow:0 12px 28px rgba(0,0,0,.35);backdrop-filter:blur(6px);white-space:nowrap;
+  animation:floaty 5s ease-in-out infinite;
+}
+.chip-float .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.chip-a{top:9%;left:-16%}
+.chip-b{bottom:16%;right:-14%;animation-delay:-2.4s}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-11px)}}
+
+/* ---------- mockup de celular ---------- */
+.phone{
+  width:min(330px,84vw);border-radius:42px;padding:11px;position:relative;
+  background:linear-gradient(160deg,#22344f,#0b1526);
+  box-shadow:0 34px 70px rgba(2,10,26,.55),inset 0 0 0 2px rgba(255,255,255,.08);
+}
+.phone::before{
+  content:"";position:absolute;top:11px;left:50%;transform:translateX(-50%);
+  width:104px;height:24px;background:#0b1526;border-radius:0 0 16px 16px;z-index:2;
+}
+.screen{
+  border-radius:33px;overflow:hidden;background:#f4f7fc;color:#12233d;
+  font-size:.82rem;min-height:560px;display:flex;flex-direction:column;
+}
+.screen.dark{background:#000;color:#e8f0fb}
+.app-top{display:flex;align-items:center;gap:.5rem;padding:2.1rem 1rem .7rem;font-weight:800;font-size:1rem}
+.app-top .sp{flex:1}
+.icon-btn{width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:var(--shadow-sm);color:#33507a;flex:none}
+.screen.dark .icon-btn{background:#16233a;color:#cfe2fb}
+.conn{width:10px;height:10px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.2);flex:none}
+.app-body{padding:.4rem .85rem 1rem;display:flex;flex-direction:column;gap:.7rem}
+.card{background:#fff;border-radius:18px;padding:.95rem 1rem;box-shadow:0 4px 16px rgba(16,42,84,.07)}
+.screen.dark .card{background:#101c30}
+.saldo-label{font-size:.66rem;font-weight:800;letter-spacing:.13em;color:#7c8ea9}
+.saldo{font-size:1.85rem;font-weight:850;letter-spacing:-.02em;color:#0d2b57}
+.screen.dark .saldo{color:#fff}
+.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:.55rem .8rem;margin-top:.55rem}
+.mini b{display:block;font-size:.98rem}
+.mini span{font-size:.66rem;font-weight:700;letter-spacing:.08em;color:#7c8ea9;text-transform:uppercase}
+.mini .g{color:var(--green)} .mini .r{color:var(--red)} .mini .a{color:var(--amber)}
+.progress{height:9px;border-radius:99px;background:#e3ebf7;overflow:hidden;margin-top:.7rem}
+.progress i{display:block;height:100%;width:49%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.progress-txt{font-size:.72rem;color:#7c8ea9;margin-top:.35rem}
+.alert-card{border:1.5px solid #fecaca;background:#fff7f7}
+.screen.dark .alert-card{background:#1c1116;border-color:#5b2430}
+.alert-title{font-weight:800;color:#991b1b;display:flex;align-items:center;gap:.45rem}
+.screen.dark .alert-title{color:#fca5a5}
+.bill{display:flex;align-items:center;gap:.65rem;padding:.62rem 0;border-bottom:1px solid #edf2f9}
+.screen.dark .bill{border-color:#1c2c47}
+.bill:last-child{border-bottom:0}
+.bill .ck{width:26px;height:26px;border-radius:50%;border:2px solid #c3d3ea;flex:none;display:grid;place-items:center;color:#fff}
+.bill.paid .ck{background:var(--green);border-color:var(--green)}
+.bill .info{flex:1;min-width:0}
+.bill .name{font-weight:700;line-height:1.3}
+.bill .sub{font-size:.7rem;color:#8496b1}
+.bill .val{font-weight:800;white-space:nowrap}
+.tag{font-size:.62rem;font-weight:800;letter-spacing:.05em;padding:.14rem .5rem;border-radius:99px;text-transform:uppercase;white-space:nowrap}
+.tag-red{background:var(--redbg);color:var(--red)}
+.tag-green{background:var(--greenbg);color:var(--green)}
+.tag-blue{background:#e3efff;color:#1d6fe0}
+.tag-amber{background:var(--amberbg);color:var(--amber)}
+.app-actions{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.app-btn{border-radius:14px;padding:.72rem;font-weight:800;text-align:center;color:#fff;font-size:.85rem}
+.app-btn.green{background:linear-gradient(135deg,#1db954,#128a3e)}
+.app-btn.red{background:linear-gradient(135deg,#ef4444,#c81e1e)}
+.fab{
+  position:absolute;right:22px;bottom:22px;width:52px;height:52px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),#1b6fe0);color:#fff;display:grid;place-items:center;
+  box-shadow:0 12px 26px rgba(27,111,224,.5);z-index:2;
+}
+</style>
+</head>
+<body>
+<style>
+/* ---------- seções ---------- */
+section{padding:5.2rem 0}
+section.alt{background:var(--surface);border-block:1px solid var(--border);transition:background .35s ease}
+.sec-head{max-width:720px;margin-bottom:2.8rem}
+.sec-head.center{margin-inline:auto;text-align:center}
+.sec-head.center .lead{margin-inline:auto}
+.sec-head h2{font-size:clamp(1.8rem,3.6vw,2.5rem);font-weight:850;margin:.6rem 0 .8rem}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:3.4rem;align-items:center}
+.split .phone{justify-self:center}
+.feat-list{display:flex;flex-direction:column;gap:1.15rem;margin-top:1.6rem}
+.feat{display:flex;gap:.95rem;align-items:flex-start}
+.feat-ic{
+  width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(135deg,var(--accent),#1b6fe0);box-shadow:0 8px 18px rgba(47,155,255,.35);
+}
+.feat h3{font-size:1.05rem;margin-bottom:.15rem}
+.feat p{color:var(--muted);font-size:.96rem}
+
+/* cartões de tipos de conta */
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:1.3rem;margin-top:2.6rem}
+.type-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:1.7rem 1.5rem;box-shadow:var(--shadow-sm);
+  transition:transform .25s ease,box-shadow .25s ease;
+}
+section.alt .type-card{background:var(--surface2)}
+.type-card:hover{transform:translateY(-6px);box-shadow:var(--shadow)}
+.type-card .feat-ic{margin-bottom:1rem}
+.type-card h3{font-size:1.18rem;margin-bottom:.4rem}
+.type-card p{color:var(--muted);font-size:.95rem}
+.type-card .ex{margin-top:1rem;font-weight:800;font-size:.9rem;color:var(--accent)}
+
+/* ---------- assistente ---------- */
+.chat{display:flex;flex-direction:column;gap:.65rem;padding:.4rem .15rem}
+.bubble{max-width:86%;padding:.65rem .9rem;border-radius:18px;font-size:.84rem;line-height:1.45;opacity:0;transform:translateY(10px) scale(.97);transition:opacity .35s ease,transform .35s ease}
+.bubble.show{opacity:1;transform:none}
+.bubble.me{align-self:flex-end;background:linear-gradient(135deg,var(--accent),#1b6fe0);color:#fff;border-bottom-right-radius:6px;font-weight:600}
+.bubble.bot{align-self:flex-start;background:#eef3fa;color:#1c3357;border-bottom-left-radius:6px}
+.bubble .confirm{margin-top:.55rem;background:#fff;border:1px solid #d7e4f5;border-radius:12px;padding:.6rem .75rem;font-size:.8rem}
+.bubble .confirm b{color:#0d2b57}
+.confirm-btns{display:flex;gap:.5rem;margin-top:.55rem}
+.confirm-btns span{flex:1;text-align:center;font-weight:800;font-size:.78rem;padding:.45rem;border-radius:10px}
+.confirm-btns .ok{background:var(--green);color:#fff}
+.confirm-btns .no{background:#e8eef7;color:#5b6b82}
+.chat-input{
+  margin-top:auto;display:flex;align-items:center;gap:.55rem;background:#fff;
+  border:1.5px solid #d7e4f5;border-radius:999px;padding:.55rem .55rem .55rem 1rem;
+}
+.chat-input .typed{flex:1;font-size:.84rem;color:#12233d;white-space:nowrap;overflow:hidden;min-height:1.2em}
+.caret{display:inline-block;width:2px;height:1em;background:var(--accent);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.mic-btn{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#ef4444,#c81e1e);color:#fff;display:grid;place-items:center;flex:none}
+.mic-btn.pulse{animation:micpulse 1.4s ease-out infinite}
+@keyframes micpulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.45)}100%{box-shadow:0 0 0 14px rgba(239,68,68,0)}}
+.send-btn{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#1b6fe0);color:#fff;display:grid;place-items:center;flex:none}
+
+/* ---------- confetes ---------- */
+.confetti-stage{
+  position:relative;border-radius:calc(var(--radius) + 6px);overflow:hidden;color:#fff;
+  background:
+    radial-gradient(640px 340px at 80% -20%,rgba(56,214,245,.25),transparent 60%),
+    linear-gradient(155deg,var(--navy2),var(--navy));
+  padding:3rem 2rem;box-shadow:var(--shadow);
+}
+.confetti-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:2.6rem;align-items:center;position:relative;z-index:1}
+.confetti-stage h2{font-size:clamp(1.7rem,3.4vw,2.4rem);font-weight:850;margin:.6rem 0 .8rem}
+.confetti-stage .lead{color:#b9cfea}
+.demo-bill{
+  background:#fff;color:#12233d;border-radius:18px;padding:1.15rem 1.25rem;
+  box-shadow:0 20px 44px rgba(0,0,0,.35);max-width:380px;justify-self:center;width:100%;
+}
+.demo-bill .bill{border:0;padding:.2rem 0 .8rem}
+.pay-btn{
+  width:100%;border:0;cursor:pointer;font-weight:800;font-size:1rem;color:#fff;
+  padding:.85rem;border-radius:14px;background:linear-gradient(135deg,var(--accent),#1b6fe0);
+  transition:transform .15s ease,background .3s ease;
+}
+.pay-btn:active{transform:scale(.97)}
+.pay-btn.done{background:linear-gradient(135deg,#1db954,#128a3e)}
+#confettiCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90}
+
+/* ---------- recursos ---------- */
+.res-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.3rem}
+.res-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:1.6rem 1.45rem;box-shadow:var(--shadow-sm);transition:transform .25s ease,box-shadow .25s ease;
+}
+section.alt .res-card{background:var(--surface2)}
+.res-card:hover{transform:translateY(-6px);box-shadow:var(--shadow)}
+.res-card .feat-ic{margin-bottom:1rem}
+.res-card h3{font-size:1.08rem;margin-bottom:.35rem}
+.res-card p{color:var(--muted);font-size:.94rem}
+
+/* ---------- CTA final / rodapé ---------- */
+.final{
+  position:relative;color:#fff;text-align:center;overflow:hidden;
+  background:
+    radial-gradient(720px 380px at 50% -30%,rgba(56,214,245,.28),transparent 62%),
+    linear-gradient(160deg,var(--navy),var(--navy3));
+}
+.final h2{font-size:clamp(1.9rem,4vw,2.8rem);font-weight:850;margin-bottom:.9rem}
+.final .lead{color:#b9cfea;margin:0 auto 2.1rem}
+footer{background:var(--navy);color:#8fb0d8;padding:2rem 0;font-size:.92rem}
+.foot-in{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between}
+.foot-in a{color:#dbeafe;font-weight:700}
+.foot-in a:hover{color:#fff}
+
+/* ---------- reveal ao rolar ---------- */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.reveal.d1{transition-delay:.08s}.reveal.d2{transition-delay:.16s}.reveal.d3{transition-delay:.24s}
+
+/* ---------- responsividade ---------- */
+@media (max-width:960px){
+  .hero-grid{grid-template-columns:1fr;text-align:center;padding:3.4rem 22px 4.2rem;gap:2.6rem}
+  .hero .lead{margin-inline:auto}
+  .hero-actions,.hero-note{justify-content:center}
+  .split{grid-template-columns:1fr;gap:2.4rem}
+  .split .sec-head{margin-bottom:0}
+  .confetti-grid{grid-template-columns:1fr;text-align:center}
+  .confetti-stage .lead{margin-inline:auto}
+  .trio,.res-grid{grid-template-columns:1fr 1fr}
+  .chip-a{left:-4%}.chip-b{right:-4%}
+}
+@media (max-width:640px){
+  section{padding:3.8rem 0}
+  .nav-links{display:none}
+  .nav-cta{margin-left:auto}
+  .trio,.res-grid{grid-template-columns:1fr}
+  .confetti-stage{padding:2.4rem 1.3rem}
+  .screen{min-height:520px}
+  .chip-float{font-size:.78rem;padding:.45rem .8rem}
+  .chip-a{top:4%}.chip-b{bottom:8%}
+  .foot-in{justify-content:center;text-align:center}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
+  .reveal{opacity:1;transform:none}
+  .bubble{opacity:1;transform:none}
+}
+</style>
+
+<nav>
+  <div class="nav-in">
+    <a class="logo" href="#topo" aria-label="Financeiro">
+      <span class="logo-badge">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>
+      </span>
+      Financeiro
+    </a>
+    <div class="nav-links">
+      <a href="#contas">Contas</a>
+      <a href="#assistente">Assistente</a>
+      <a href="#confetes">Confetes</a>
+      <a href="#recursos">Recursos</a>
+    </div>
+    <button class="theme-btn" id="themeBtn" aria-label="Alternar tema claro e escuro" title="Tema claro/escuro">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+    <a class="btn btn-primary nav-cta" href="https://brunolimaofc.github.io/financeiro/">Abrir o app</a>
+  </div>
+</nav>
+
+<header class="hero" id="topo">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">Aplicativo Financeiro</p>
+      <h1>Suas contas<br>sob controle,<br><span class="grad">do seu jeito.</span></h1>
+      <p class="lead">Contas fixas, parceladas e únicas, receitas, avisos de vencimento e um assistente que lança tudo digitando ou por voz — direto do celular, sincronizado entre aparelhos.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://brunolimaofc.github.io/financeiro/">
+          Abrir o Financeiro
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="#assistente">Ver o assistente</a>
+      </div>
+      <p class="hero-note">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+        Funciona offline e sincroniza quando a internet volta.
+      </p>
+    </div>
+
+    <div class="hero-phone">
+      <div class="chip-float chip-a"><span class="dot" style="background:#22c55e"></span>Já pago R$ 1.239,90</div>
+      <div class="chip-float chip-b"><span class="dot" style="background:#f59e0b"></span>Falta pagar R$ 1.316,10</div>
+      <div class="phone" role="img" aria-label="Tela de resumo do mês do aplicativo Financeiro, com saldo previsto, valores já pagos e avisos de vencimento">
+        <div class="screen">
+          <div class="app-top">
+            <span>Dezembro de 2026</span><span class="sp"></span><span class="conn"></span>
+            <span class="icon-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg></span>
+            <span class="icon-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></span>
+          </div>
+          <div class="app-body">
+            <div class="card">
+              <div class="saldo-label">SALDO PREVISTO</div>
+              <div class="saldo">R$ 1.544,00</div>
+              <div class="mini-grid">
+                <div class="mini"><span>Receitas do mês</span><b class="g">R$ 4.100,00</b></div>
+                <div class="mini"><span>Despesas do mês</span><b class="r">R$ 2.556,00</b></div>
+                <div class="mini"><span>Recebido</span><b>R$ 3.500,00</b></div>
+                <div class="mini"><span>Já pago</span><b>R$ 1.239,90</b></div>
+                <div class="mini"><span>Falta pagar</span><b class="a">R$ 1.316,10</b></div>
+                <div class="mini"><span>Vencidas</span><b>R$ 0,00</b></div>
+              </div>
+              <div class="progress"><i></i></div>
+              <div class="progress-txt">49% pago · 2 de 7 contas pagas neste mês</div>
+            </div>
+            <div class="app-actions">
+              <div class="app-btn green">+ Nova receita</div>
+              <div class="app-btn red">+ Nova conta</div>
+            </div>
+            <div class="card alert-card">
+              <div class="alert-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
+                Avisos de vencimento
+              </div>
+              <div class="bill">
+                <span class="ck"></span>
+                <div class="info"><div class="name">Geladeira <span class="tag tag-amber">Parcela 1/10</span></div><div class="sub">Vence amanhã</div></div>
+                <div class="val">R$ 299,90</div>
+              </div>
+              <div class="bill">
+                <span class="ck"></span>
+                <div class="info"><div class="name">Internet</div><div class="sub">Vence em 2 dias</div></div>
+                <div class="val">R$ 99,90</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="fab" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9L12 2zM19 15l.9 2.6L22.5 18.5l-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9L19 15z"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- ===== Contas e receitas ===== -->
+<section id="contas">
+  <div class="wrap">
+    <div class="split">
+      <div class="reveal">
+        <p class="eyebrow">Resumo do mês</p>
+        <h2 style="font-size:clamp(1.8rem,3.6vw,2.5rem);font-weight:850;margin:.6rem 0 .8rem">Tudo do mês numa tela só</h2>
+        <p class="lead">Saldo previsto, quanto já entrou, quanto já foi pago e quanto ainda falta — com barra de progresso e toque num valor para filtrar só aquelas contas.</p>
+        <div class="feat-list">
+          <div class="feat">
+            <span class="feat-ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.3"/><path d="M21 3v6h-6"/></svg></span>
+            <div><h3>Contas que se repetem sozinhas</h3><p>Fixas todo mês, parceladas com parcela atual e total, e únicas para o gasto avulso.</p></div>
+          </div>
+          <div class="feat">
+            <span class="feat-ic" style="background:linear-gradient(135deg,#1db954,#128a3e);box-shadow:0 8px 18px rgba(29,185,84,.35)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span>
+            <div><h3>Receitas também</h3><p>Salário e extras entram no mesmo resumo, e marcar como recebida comemora igual.</p></div>
+          </div>
+          <div class="feat">
+            <span class="feat-ic" style="background:linear-gradient(135deg,#f59e0b,#d97706);box-shadow:0 8px 18px rgba(245,158,11,.35)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
+            <div><h3>Busca, ordenação e histórico</h3><p>Encontre por nome ou valor, duplique contas, pule um mês de uma fixa e veja quem marcou paga.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="phone reveal d1" role="img" aria-label="Lista de contas do mês no Financeiro, com receitas recebidas e contas a pagar">
+        <div class="screen">
+          <div class="app-top"><span>Minhas contas</span><span class="sp"></span><span class="conn"></span></div>
+          <div class="app-body">
+            <div class="card">
+              <div class="saldo-label" style="color:var(--green)">RECEITAS</div>
+              <div class="bill paid">
+                <span class="ck"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+                <div class="info"><div class="name">Salário <span class="tag tag-green">Recebida</span></div><div class="sub">Receita fixa · dia 5</div></div>
+                <div class="val">R$ 3.500,00</div>
+              </div>
+              <div class="bill">
+                <span class="ck"></span>
+                <div class="info"><div class="name">Trabalho extra</div><div class="sub">A receber · dia 18</div></div>
+                <div class="val">R$ 600,00</div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="saldo-label" style="color:var(--red)">CONTAS A PAGAR</div>
+              <div class="bill">
+                <span class="ck"></span>
+                <div class="info"><div class="name">Geladeira <span class="tag tag-amber">Parcela 1/10</span></div><div class="sub">Vence amanhã</div></div>
+                <div class="val">R$ 299,90</div>
+              </div>
+              <div class="bill">
+                <span class="ck"></span>
+                <div class="info"><div class="name">Internet <span class="tag tag-blue">Compartilhada</span></div><div class="sub">Vence em 2 dias · fixa</div></div>
+                <div class="val">R$ 99,90</div>
+              </div>
+              <div class="bill paid">
+                <span class="ck"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+                <div class="info"><div class="name">Aluguel <span class="tag tag-green">Paga</span></div><div class="sub">Fixa · dia 10</div></div>
+                <div class="val">R$ 1.200,00</div>
+              </div>
+              <div class="bill">
+                <span class="ck"></span>
+                <div class="info"><div class="name">Academia</div><div class="sub">Vence em 6 dias · fixa</div></div>
+                <div class="val">R$ 89,90</div>
+              </div>
+            </div>
+            <div class="app-actions">
+              <div class="app-btn green">+ Nova receita</div>
+              <div class="app-btn red">+ Nova conta</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="trio">
+      <article class="type-card reveal">
+        <span class="feat-ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.3"/><path d="M21 3v6h-6"/></svg></span>
+        <h3>Conta fixa</h3>
+        <p>Aluguel, internet, academia: cadastra uma vez e ela aparece todo mês, no dia certo.</p>
+        <p class="ex">Ex.: Internet · R$ 99,90 · dia 13</p>
+      </article>
+      <article class="type-card reveal d1">
+        <span class="feat-ic" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9);box-shadow:0 8px 18px rgba(139,92,246,.35)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg></span>
+        <h3>Parcelada</h3>
+        <p>Compras em parcelas com acompanhamento de quantas faltam e o plano completo num toque.</p>
+        <p class="ex">Ex.: Geladeira · parcela 1/10 · R$ 299,90</p>
+      </article>
+      <article class="type-card reveal d2">
+        <span class="feat-ic" style="background:linear-gradient(135deg,#f59e0b,#d97706);box-shadow:0 8px 18px rgba(245,158,11,.35)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg></span>
+        <h3>Única</h3>
+        <p>Aquele gasto avulso do mês entra rápido, sem bagunçar os próximos meses.</p>
+        <p class="ex">Ex.: Conserto · R$ 180,00 · este mês</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Assistente ===== -->
+<section class="alt" id="assistente">
+  <div class="wrap split">
+    <div class="phone reveal" role="img" aria-label="Demonstração do assistente do Financeiro lançando uma conta a partir de um comando digitado">
+      <div class="screen">
+        <div class="app-top"><span>Assistente</span><span class="sp"></span><span class="tag tag-blue">Digite ou fale</span></div>
+        <div class="app-body" style="flex:1">
+          <div class="chat" id="chatDemo">
+            <div class="bubble bot" data-step="0">Oi! Sou o assistente do painel. Escreva ou toque no microfone e fale o que quer adicionar — por exemplo: <b>“Conta de luz R$ 180 dia 10 fixa”</b>.</div>
+            <div class="bubble me" data-step="1">Conta de luz R$ 180 dia 10 fixa</div>
+            <div class="bubble bot" data-step="2">Entendi! Vou adicionar esta conta:
+              <div class="confirm"><b>Luz — R$ 180,00</b><br>Fixa, todo mês · vence dia 10<br>Categoria: Contas da casa
+                <div class="confirm-btns"><span class="ok">Confirmar</span><span class="no">Cancelar</span></div>
+              </div>
+            </div>
+            <div class="bubble bot" data-step="3">Pronto! <b>Luz</b> adicionada. Ela já aparece na lista do mês. 🎉</div>
+          </div>
+          <div class="chat-input">
+            <span class="typed"><span id="typedText"></span><span class="caret" aria-hidden="true"></span></span>
+            <span class="mic-btn" id="micBtn" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>
+            </span>
+            <span class="send-btn" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal d1">
+      <p class="eyebrow">Assistente</p>
+      <h2 style="font-size:clamp(1.8rem,3.6vw,2.5rem);font-weight:850;margin:.6rem 0 .8rem">Digite ou fale.<br>Ele lança pra você.</h2>
+      <p class="lead">Nada de preencher formulário: peça em português, do seu jeito, e o assistente entende valor, dia, tipo e categoria — mostrando tudo para você confirmar antes de salvar.</p>
+      <div class="feat-list">
+        <div class="feat">
+          <span class="feat-ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></span>
+          <div><h3>Digitando</h3><p>“Aluguel R$ 1.200 dia 10 fixa”, “TV R$ 2.400 em 12x”, “Salário R$ 3.500 dia 5”.</p></div>
+        </div>
+        <div class="feat">
+          <span class="feat-ic" style="background:linear-gradient(135deg,#ef4444,#c81e1e);box-shadow:0 8px 18px rgba(239,68,68,.35)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg></span>
+          <div><h3>Por voz</h3><p>Toque no microfone e fale o comando — ideal com a mão ocupada ou na correria.</p></div>
+        </div>
+        <div class="feat">
+          <span class="feat-ic" style="background:linear-gradient(135deg,#1db954,#128a3e);box-shadow:0 8px 18px rgba(29,185,84,.35)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span>
+          <div><h3>Você confirma antes</h3><p>O assistente mostra o que entendeu e só lança depois do seu “confirmar”.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Confetes ===== -->
+<section id="confetes">
+  <div class="wrap">
+    <div class="confetti-stage reveal">
+      <div class="confetti-grid">
+        <div>
+          <p class="eyebrow" style="color:var(--accent2)">Comemoração</p>
+          <h2>Pagou? Recebeu?<br>Confete pra comemorar!</h2>
+          <p class="lead">Toda conta paga e toda receita recebida estoura confetes coloridos de baixo pra cima na tela. Testa aí do lado — é igualzinho ao app.</p>
+        </div>
+        <div class="demo-bill">
+          <div class="bill" id="demoBill">
+            <span class="ck" id="demoCk">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            </span>
+            <div class="info">
+              <div class="name">Internet <span class="tag tag-amber" id="demoTag">Vence em 2 dias</span></div>
+              <div class="sub">Conta fixa · dia 13</div>
+            </div>
+            <div class="val">R$ 99,90</div>
+          </div>
+          <button class="pay-btn" id="payBtn" type="button">Marcar paga</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Avisos e compartilhadas ===== -->
+<section class="alt" id="avisos">
+  <div class="wrap split">
+    <div class="reveal">
+      <p class="eyebrow">Nunca mais esqueça</p>
+      <h2 style="font-size:clamp(1.8rem,3.6vw,2.5rem);font-weight:850;margin:.6rem 0 .8rem">Está vencendo?<br>Você é avisado.</h2>
+      <p class="lead">O painel destaca o que vence nos próximos dias e o que já venceu — e com o botão “Avisar”, você chama a atenção de todo mundo que abre o painel na hora.</p>
+      <div class="feat-list">
+        <div class="feat">
+          <span class="feat-ic" style="background:linear-gradient(135deg,#ef4444,#c81e1e);box-shadow:0 8px 18px rgba(239,68,68,.35)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg></span>
+          <div><h3>Avisos de vencimento</h3><p>Contas vencidas e vencendo aparecem no topo, com botão de marcar paga sem sair da tela.</p></div>
+        </div>
+        <div class="feat">
+          <span class="feat-ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>
+          <div><h3>Contas compartilhadas</h3><p>Divida as contas da casa com quem você escolher: cada pessoa entra com sua conta Google e vê só o que foi compartilhado com ela.</p></div>
+        </div>
+        <div class="feat">
+          <span class="feat-ic" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9);box-shadow:0 8px 18px rgba(139,92,246,.35)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4V4z"/></svg></span>
+          <div><h3>Botão “Avisar”</h3><p>Sinalize uma conta com recado opcional e quem estiver com o painel aberto é avisado em tempo real.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phone reveal d1" role="img" aria-label="Avisos de vencimento e conta compartilhada no Financeiro">
+      <div class="screen">
+        <div class="app-top"><span>Compartilhadas</span><span class="sp"></span><span class="conn"></span></div>
+        <div class="app-body">
+          <div class="card alert-card">
+            <div class="alert-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
+              Avisos de vencimento
+            </div>
+            <div class="bill">
+              <span class="ck"></span>
+              <div class="info"><div class="name">Internet</div><div class="sub">Vence em 2 dias</div></div>
+              <div class="val">R$ 99,90</div>
+            </div>
+            <div class="bill">
+              <span class="ck"></span>
+              <div class="info"><div class="name">Energia</div><div class="sub">Vence em 4 dias</div></div>
+              <div class="val">R$ 212,40</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="saldo-label">CONTAS DA CASA</div>
+            <div class="bill">
+              <span class="ck"></span>
+              <div class="info"><div class="name">Internet <span class="tag tag-blue">Compartilhada</span></div><div class="sub">Visível para a família</div></div>
+              <div class="val">R$ 99,90</div>
+            </div>
+            <div class="bill paid">
+              <span class="ck"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+              <div class="info"><div class="name">Mercado <span class="tag tag-green">Paga</span></div><div class="sub">Marcada paga hoje</div></div>
+              <div class="val">R$ 486,20</div>
+            </div>
+            <div class="bill">
+              <span class="ck"></span>
+              <div class="info"><div class="name">Energia <span class="tag tag-blue">Compartilhada</span></div><div class="sub">Visível para a família</div></div>
+              <div class="val">R$ 212,40</div>
+            </div>
+          </div>
+          <div class="card" style="background:#eef3fa">
+            <div style="font-weight:800;color:#0d2b57">🔔 Aviso ativo</div>
+            <div style="font-size:.8rem;color:#5b6b82;margin-top:.25rem">“Internet vence em 2 dias, não esquece!” — visível para todos ao abrir o painel.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Recursos ===== -->
+<section id="recursos">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <p class="eyebrow">Recursos</p>
+      <h2>Pequeno no tamanho,<br>grande no cuidado</h2>
+      <p class="lead">Tudo pensado para o dia a dia: rápido de abrir, fácil de usar e com as suas contas protegidas.</p>
+    </div>
+    <div class="res-grid">
+      <article class="res-card reveal">
+        <span class="feat-ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+        <h3>Bloqueio do app</h3>
+        <p>PIN de 4 dígitos, padrão 3×3 ou digital — suas contas protegidas em cada aparelho.</p>
+      </article>
+      <article class="res-card reveal d1">
+        <span class="feat-ic" style="background:linear-gradient(135deg,#f59e0b,#d97706);box-shadow:0 8px 18px rgba(245,158,11,.35)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"/></svg></span>
+        <h3>Calculadora integrada</h3>
+        <p>Some e confira valores sem sair do painel — o resultado fica guardado para você.</p>
+      </article>
+      <article class="res-card reveal d2">
+        <span class="feat-ic" style="background:linear-gradient(135deg,#ec4899,#be185d);box-shadow:0 8px 18px rgba(236,72,153,.35)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.8"/><path d="M21 15l-5-5L5 21"/></svg></span>
+        <h3>Fundo personalizado</h3>
+        <p>Deixe o painel com a sua cara: foto da galeria ou imagem de um link, por aparelho.</p>
+      </article>
+      <article class="res-card reveal">
+        <span class="feat-ic" style="background:linear-gradient(135deg,#334155,#0f172a);box-shadow:0 8px 18px rgba(51,65,85,.4)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
+        <h3>Modo escuro de verdade</h3>
+        <p>Preto AMOLED que economiza bateria e descansa os olhos à noite.</p>
+      </article>
+      <article class="res-card reveal d1">
+        <span class="feat-ic" style="background:linear-gradient(135deg,#1db954,#128a3e);box-shadow:0 8px 18px rgba(29,185,84,.35)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1.3" fill="currentColor" stroke="none"/><path d="M2 2l20 20"/></svg></span>
+        <h3>Funciona offline</h3>
+        <p>Sem internet? Continue usando: as alterações ficam na fila e sincronizam sozinhas depois.</p>
+      </article>
+      <article class="res-card reveal d2">
+        <span class="feat-ic" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9);box-shadow:0 8px 18px rgba(139,92,246,.35)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18.5h2"/><path d="M2.5 8a4 4 0 0 1 3-3.9M21.5 16a4 4 0 0 1-3 3.9"/></svg></span>
+        <h3>Sincroniza entre aparelhos</h3>
+        <p>Celular e computador sempre com os mesmos dados, com login Google e acesso controlado pelo dono.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA final ===== -->
+<section class="final">
+  <div class="wrap reveal">
+    <p class="eyebrow" style="color:var(--accent2)">Financeiro</p>
+    <h2>Suas contas sob controle,<br>do seu jeito.</h2>
+    <p class="lead">Abra o aplicativo, entre com sua conta Google e comece a organizar o mês em minutos.</p>
+    <a class="btn btn-primary" href="https://brunolimaofc.github.io/financeiro/" style="font-size:1.08rem;padding:1rem 2.1rem">
+      Abrir o Financeiro
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <span><strong style="color:#fff">Financeiro</strong> · Feito por Bruno Lima</span>
+    <a href="https://brunolimaofc.github.io/financeiro/">brunolimaofc.github.io/financeiro</a>
+  </div>
+</footer>
+
+<canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* tema claro/escuro do site */
+  var themeBtn = document.getElementById("themeBtn");
+  try{
+    var saved = localStorage.getItem("financeiro-site-tema");
+    if(saved === "dark" || saved === "light") document.documentElement.setAttribute("data-theme", saved);
+  }catch(e){}
+  themeBtn.addEventListener("click", function(){
+    var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try{ localStorage.setItem("financeiro-site-tema", next); }catch(e){}
+  });
+
+  /* reveal ao rolar */
+  var revealEls = document.querySelectorAll(".reveal");
+  if(reduced || !("IntersectionObserver" in window)){
+    revealEls.forEach(function(el){ el.classList.add("in"); });
+  }else{
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+      });
+    }, {threshold:.08, rootMargin:"0px 0px -24px 0px"});
+    revealEls.forEach(function(el){ io.observe(el); });
+  }
+
+  /* demonstração do assistente: digita, confirma e lança, em loop */
+  var bubbles = Array.prototype.slice.call(document.querySelectorAll("#chatDemo .bubble"));
+  var typed = document.getElementById("typedText");
+  var mic = document.getElementById("micBtn");
+  var comando = "Conta de luz R$ 180 dia 10 fixa";
+  var timers = [];
+  function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
+  function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
+  function showStep(n){
+    bubbles.forEach(function(b){
+      b.classList.toggle("show", parseInt(b.getAttribute("data-step"), 10) <= n);
+    });
+  }
+  function runDemo(){
+    clearTimers();
+    typed.textContent = "";
+    mic.classList.remove("pulse");
+    showStep(0);
+    var i = 0;
+    later(function type(){
+      if(i <= comando.length){
+        typed.textContent = comando.slice(0, i);
+        i++;
+        later(type, 52);
+      }else{
+        later(function(){
+          typed.textContent = "";
+          showStep(1);
+          later(function(){
+            showStep(2);
+            later(function(){
+              showStep(3);
+              mic.classList.add("pulse");
+              later(runDemo, 4200);
+            }, 1900);
+          }, 1100);
+        }, 550);
+      }
+    }, 900);
+  }
+  if(reduced){
+    showStep(3);
+    typed.textContent = comando;
+  }else if("IntersectionObserver" in window){
+    var started = false;
+    var ioDemo = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting && !started){ started = true; runDemo(); }
+        if(!en.isIntersecting && started){ started = false; clearTimers(); }
+      });
+    }, {threshold:.3});
+    ioDemo.observe(document.getElementById("chatDemo"));
+  }else{
+    runDemo();
+  }
+
+  /* confetes de baixo pra cima (como no app) */
+  var canvas = document.getElementById("confettiCanvas");
+  var ctx = canvas.getContext("2d");
+  var particles = [], rafId = null;
+  var COLORS = ["#2f9bff","#38d6f5","#22c55e","#f59e0b","#ef4444","#ec4899","#8b5cf6","#facc15"];
+  function resize(){
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener("resize", resize);
+  resize();
+  function burst(){
+    if(reduced) return;
+    var W = canvas.width, H = canvas.height;
+    for(var i = 0; i < 140 && particles.length < 700; i++){
+      particles.push({
+        x: Math.random() * W,
+        y: H + 12 + Math.random() * 60,
+        vx: (Math.random() - .5) * 3.4,
+        vy: -(10.5 + Math.random() * 7.5),
+        w: 6 + Math.random() * 7,
+        h: 8 + Math.random() * 9,
+        rot: Math.random() * Math.PI,
+        vr: (Math.random() - .5) * .32,
+        sway: Math.random() * Math.PI * 2,
+        color: COLORS[(Math.random() * COLORS.length) | 0],
+        circle: Math.random() < .3,
+        life: 1
+      });
+    }
+    if(!rafId) rafId = requestAnimationFrame(tick);
+  }
+  function tick(){
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles = particles.filter(function(p){ return p.life > 0 && p.y < canvas.height + 40; });
+    particles.forEach(function(p){
+      p.vy += .24;                       /* gravidade: sobe, para e cai */
+      p.sway += .07;
+      p.x += p.vx + Math.sin(p.sway) * 1.15;
+      p.y += p.vy;
+      p.rot += p.vr;
+      if(p.vy > 1.5) p.life -= .011;     /* fade na queda */
+      ctx.save();
+      ctx.globalAlpha = Math.max(p.life, 0);
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      if(p.circle){
+        ctx.beginPath();
+        ctx.arc(0, 0, p.w / 2, 0, Math.PI * 2);
+        ctx.fill();
+      }else{
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      }
+      ctx.restore();
+    });
+    if(particles.length){
+      rafId = requestAnimationFrame(tick);
+    }else{
+      rafId = null;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+
+  /* botão demonstrativo Marcar paga */
+  var payBtn = document.getElementById("payBtn");
+  var demoBill = document.getElementById("demoBill");
+  var demoTag = document.getElementById("demoTag");
+  var paid = false;
+  payBtn.addEventListener("click", function(){
+    paid = !paid;
+    demoBill.classList.toggle("paid", paid);
+    payBtn.classList.toggle("done", paid);
+    if(paid){
+      demoTag.textContent = "Paga";
+      demoTag.className = "tag tag-green";
+      payBtn.textContent = "Paga! 🎉 Toque para desfazer";
+      burst();
+    }else{
+      demoTag.textContent = "Vence em 2 dias";
+      demoTag.className = "tag tag-amber";
+      payBtn.textContent = "Marcar paga";
+    }
+  });
+})();
+</script>
+</body>
+</html>
