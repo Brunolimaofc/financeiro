@@ -1573,26 +1573,6 @@
         box-shadow: 0 8px 18px color-mix(in srgb, var(--brand) 35%, transparent);
       }
       .msg .btn-row { margin-top: 10px; }
-      .assistant-chips {
-        display: flex; flex-wrap: nowrap; gap: 7px;
-        padding: 2px 14px 12px;
-        overflow-x: auto; scrollbar-width: none;
-      }
-      .assistant-chips::-webkit-scrollbar { display: none; width: 0; height: 0; }
-      .sug-chip {
-        flex: none; white-space: nowrap;
-        border: 1px solid color-mix(in srgb, var(--brand) 16%, var(--line));
-        background: var(--surface);
-        color: var(--ink-2);
-        border-radius: 999px;
-        padding: 7px 12px;
-        font-size: 13px; font-weight: 600;
-        min-height: 34px;
-        box-shadow: 0 3px 10px rgba(16, 42, 84, 0.06);
-        transition: transform 0.12s ease, color 0.12s ease, border-color 0.12s ease;
-      }
-      .sug-chip:hover { color: var(--brand); border-color: var(--brand); }
-      .sug-chip:active { transform: scale(0.97); }
       .assistant-form {
         display: flex; align-items: center; gap: 8px;
         margin: 0 12px 12px;
@@ -1648,13 +1628,13 @@
         100% { box-shadow: 0 0 0 14px rgba(239, 68, 68, 0); }
       }
       #assistant-fab:focus-visible, .assistant-send:focus-visible, .assistant-mic:focus-visible,
-      .sug-chip:focus-visible, .assistant-head .iconbtn:focus-visible,
+      .assistant-head .iconbtn:focus-visible,
       .pending-actions .btn:focus-visible {
         outline: 2px solid var(--focus); outline-offset: 2px;
       }
       @media (prefers-reduced-motion: reduce) {
         .assistant-panel.open, .msg-row, .assistant-mic.listening { animation: none; }
-        #assistant-fab, .sug-chip, .assistant-send, .assistant-mic { transition: none; }
+        #assistant-fab, .assistant-send, .assistant-mic { transition: none; }
       }
       /* cartão de confirmação dentro da bolha, igual ao do site */
       .pending-card {
@@ -2169,13 +2149,6 @@
           </button>
         </div>
         <div class="assistant-msgs" id="assistant-msgs" aria-live="polite"></div>
-        <div class="assistant-chips" id="assistant-chips">
-          <button type="button" class="sug-chip" data-sug="Aluguel R$ 1.200,00 dia 10 fixa">Aluguel R$ 1.200 dia 10 fixa</button>
-          <button type="button" class="sug-chip" data-sug="Salário R$ 5.000,00 dia 5">Salário R$ 5.000 dia 5</button>
-          <button type="button" class="sug-chip" data-sug="TV R$ 2.400,00 em 12x dia 15">TV R$ 2.400 em 12x</button>
-          <button type="button" class="sug-chip" data-sug="Internet R$ 99,90 dia 20 fixa">Internet R$ 99,90 dia 20 fixa</button>
-          <button type="button" class="sug-chip" data-sug="Internet da Poliane R$ 99,00 dia 20 fixa">Internet da Poliane R$ 99 dia 20</button>
-        </div>
         <form class="assistant-form" id="assistant-form">
           <input id="assistant-input" type="text" placeholder="Ex.: Luz R$ 180 dia 10" autocomplete="off" aria-label="Seu pedido para o assistente" />
           <button class="assistant-mic" id="assistant-mic" type="button" aria-label="Falar o pedido (comando de voz)" aria-pressed="false" title="Comando de voz">
@@ -2205,7 +2178,7 @@
 
       /* Número da build exibido no rodapé da tela de contas.
          Para atualizar a versão, mude só este número. */
-      var BUILD_NO = 99;
+      var BUILD_NO = 100;
       (function preencherVersao() {
         var el = document.getElementById("build-no");
         if (el) el.textContent = BUILD_NO;
@@ -2225,7 +2198,7 @@
          versão em uso baixa o index.html publicado, lê o BUILD_NO e extrai
          este mapa do texto com JSON.parse (sem eval) para mostrar as
          novidades da versão nova antes de atualizar. */
-      var NOVIDADES_BUILD = /*NOVIDADES_INICIO*/{"99":["Assistente mais bonito e moderno, com o visual do site de apresentação.","Nova tela de atualização: o painel avisa quando sai uma versão nova e atualiza com um toque."]}/*NOVIDADES_FIM*/;
+      var NOVIDADES_BUILD = /*NOVIDADES_INICIO*/{"99":["Assistente mais bonito e moderno, com o visual do site de apresentação.","Nova tela de atualização: o painel avisa quando sai uma versão nova e atualiza com um toque."],"100":["Assistente mais limpo: removidas as opções rápidas perto do campo de pedido."]}/*NOVIDADES_FIM*/;
       var UPD_KEY = "dmf.upd.v1";
       var updVerificando = false;
       var updAberto = false;
@@ -7097,10 +7070,6 @@
       $("assistant-close").addEventListener("click", fecharAssistente);
       document.addEventListener("keydown", function (ev) {
         if (ev.key === "Escape" && $("assistant-panel").classList.contains("open")) fecharAssistente();
-      });
-      $("assistant-chips").addEventListener("click", function (ev) {
-        var chip = ev.target.closest("[data-sug]");
-        if (chip) processarPedidoAssistente(chip.getAttribute("data-sug"));
       });
       $("assistant-form").addEventListener("submit", function (ev) {
         ev.preventDefault();
