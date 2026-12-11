@@ -5,7 +5,7 @@
    rápido e funcionar offline. As chamadas ao Firebase/Firestore são de
    outra origem e passam direto, sem cache — os dados são sempre ao vivo. */
 
-var CACHE = "dmf-pwa-v11";
+var CACHE = "dmf-pwa-v12";
 var CORE = [
   "./index.html",
   "./admin.html",
@@ -43,6 +43,11 @@ self.addEventListener("fetch", function (event) {
   if (req.method !== "GET") return;
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // Firebase, fontes etc.: direto da rede
+
+  // Verificação de atualização do painel (index.html?check=...): sempre
+  // direto da rede, sem ler nem gravar cache — é assim que ele descobre
+  // se saiu versão nova. Offline, a verificação só falha em silêncio.
+  if (url.searchParams.has("check")) return;
 
   // Navegação: rede primeiro (pega a versão nova) e cache como reserva offline.
   // Cada página é guardada sob a própria URL (antes tudo caía em

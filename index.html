@@ -1386,6 +1386,51 @@
         .modal-card { border-radius: 16px; }
       }
       .modal-card h2 { font-size: 19px; font-weight: 700; margin-bottom: 16px; }
+
+      /* ---------- tela de atualização (Build 99) ---------- */
+      .upd-overlay {
+        position: fixed; inset: 0; z-index: 92;
+        background: rgba(0, 0, 0, 0.62);
+        display: none; align-items: flex-end; justify-content: center;
+      }
+      .upd-overlay.open { display: flex; }
+      .upd-card {
+        background: var(--surface); color: var(--ink);
+        width: 100%; max-width: 520px;
+        max-height: 92dvh; overflow-y: auto;
+        border-radius: 18px 18px 0 0;
+        padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+        text-align: center;
+        box-shadow: var(--shadow);
+      }
+      @media (min-width: 640px) {
+        .upd-overlay { align-items: center; padding: 20px; }
+        .upd-card { border-radius: 16px; }
+      }
+      .upd-icone {
+        width: 56px; height: 56px; margin: 0 auto 14px;
+        border-radius: 999px;
+        display: flex; align-items: center; justify-content: center;
+        background: var(--brand-soft); color: var(--brand);
+      }
+      .upd-icone svg { width: 28px; height: 28px; }
+      .upd-card h2 { font-size: 20px; font-weight: 700; margin: 0 0 6px; }
+      .upd-sub { color: var(--ink-2); font-size: 14.5px; margin: 0 0 16px; }
+      .upd-novidades {
+        text-align: left; margin: 0 0 20px; padding: 14px 16px;
+        background: var(--surface-2); border: 1px solid var(--line);
+        border-radius: 14px;
+      }
+      [data-theme="dark"] .upd-novidades { background: var(--brand-soft); }
+      .upd-novidades h3 {
+        font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+        text-transform: uppercase; color: var(--brand); margin: 0 0 8px;
+      }
+      .upd-novidades ul { margin: 0; padding-left: 18px; }
+      .upd-novidades li { font-size: 14.5px; line-height: 1.45; margin: 4px 0; }
+      .upd-btn { width: 100%; min-height: 52px; font-size: 16px; border-radius: 13px; }
+      .upd-btn[disabled] { opacity: 0.65; }
+      .upd-dica { color: var(--ink-2); font-size: 12.5px; margin: 12px 0 0; }
       .tipo-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
       .tipo-group.cols-2 { grid-template-columns: repeat(2, 1fr); }
       .tipo-group label {
@@ -2165,6 +2210,196 @@
         var el = document.getElementById("build-no");
         if (el) el.textContent = BUILD_NO;
       })();
+
+      /* ================= tela de atualização (Build 99) =================
+         Igual à do Meu Estúdio: com o painel aberto, verifica de tempos em
+         tempos se há versão nova publicada; havendo, mostra UM modal único
+         "Nova versão disponível" com as novidades e UM botão "Atualizar"
+         que já recarrega direto na nova versão (sem segundo modal depois).
+         Tocar fora (ou voltar/Escape) dispensa e só avisa de novo numa
+         versão ainda mais nova (snooze por versão em localStorage).
+
+         Novidades de cada build: preencha o mapa abaixo a cada build nova
+         (chave = número da build, valor = lista de textos curtos). O mapa
+         fica entre os marcadores NOVIDADES_INICIO/FIM e é JSON puro: a
+         versão em uso baixa o index.html publicado, lê o BUILD_NO e extrai
+         este mapa do texto com JSON.parse (sem eval) para mostrar as
+         novidades da versão nova antes de atualizar. */
+      var NOVIDADES_BUILD = /*NOVIDADES_INICIO*/{"99":["Assistente mais bonito e moderno, com o visual do site de apresentação.","Nova tela de atualização: o painel avisa quando sai uma versão nova e atualiza com um toque."]}/*NOVIDADES_FIM*/;
+      var UPD_KEY = "dmf.upd.v1";
+      var updVerificando = false;
+      var updAberto = false;
+      var updVersaoNova = 0;
+      var updUltimaVerificacao = 0;
+      var updIgnorarPop = false;
+
+      function updEsc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function updSnooze() {
+        try {
+          var v = parseInt(localStorage.getItem(UPD_KEY), 10);
+          return isNaN(v) ? 0 : v;
+        } catch (e) { return 0; }
+      }
+      /* extrai BUILD_NO e o mapa de novidades do texto do index publicado */
+      function updLerPublicado(texto) {
+        var m = /var BUILD_NO\s*=\s*(\d+)/.exec(texto);
+        if (!m) return null;
+        var novidades = null;
+        try {
+          var ini = texto.indexOf("var NOVIDADES_BUILD");
+          var a = texto.indexOf("/*NOVIDADES_INICIO*/", ini);
+          var b = texto.indexOf("/*NOVIDADES_FIM*/", a);
+          if (ini >= 0 && a >= 0 && b > a) {
+            novidades = JSON.parse(texto.slice(a + "/*NOVIDADES_INICIO*/".length, b));
+          }
+        } catch (e) { novidades = null; }
+        return { build: parseInt(m[1], 10), novidades: novidades };
+      }
+      function updListaNovidades(publicado) {
+        var itens = [];
+        var mapa = publicado.novidades;
+        if (mapa && typeof mapa === "object") {
+          for (var v = BUILD_NO + 1; v <= publicado.build; v++) {
+            var lista = mapa[String(v)];
+            if (Array.isArray(lista)) {
+              lista.forEach(function (item) {
+                if (typeof item === "string" && item.trim()) itens.push(item.trim());
+              });
+            }
+          }
+        }
+        if (!itens.length) itens = ["Melhorias e correções nesta versão."];
+        return itens;
+      }
+      function updMostrar(publicado) {
+        if (updAberto) return;
+        updAberto = true;
+        updVersaoNova = publicado.build;
+        var overlay = document.getElementById("upd-overlay");
+        if (!overlay) {
+          overlay = document.createElement("div");
+          overlay.className = "upd-overlay";
+          overlay.id = "upd-overlay";
+          document.body.appendChild(overlay);
+          overlay.addEventListener("click", function (ev) {
+            if (ev.target === overlay) updDispensar(false);
+          });
+        }
+        var itens = updListaNovidades(publicado).map(function (item) {
+          return "<li>" + updEsc(item) + "</li>";
+        }).join("");
+        overlay.innerHTML =
+          '<div class="upd-card" role="dialog" aria-modal="true" aria-label="Nova versão disponível">' +
+            '<div class="upd-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></div>' +
+            "<h2>Nova versão disponível</h2>" +
+            '<p class="upd-sub">A Versão ' + publicado.build + " do Financeiro já está no ar. " +
+              "Você está usando a Versão " + BUILD_NO + ".</p>" +
+            '<div class="upd-novidades"><h3>Novidades</h3><ul>' + itens + "</ul></div>" +
+            '<button type="button" class="btn btn-primary upd-btn" id="upd-atualizar">Atualizar</button>' +
+            '<p class="upd-dica">Toque fora para deixar para depois.</p>' +
+          "</div>";
+        overlay.classList.add("open");
+        document.getElementById("upd-atualizar").addEventListener("click", updAtualizar);
+        try { history.pushState({ dmfUpd: publicado.build }, ""); } catch (e) {}
+      }
+      function updFechar() {
+        var overlay = document.getElementById("upd-overlay");
+        if (overlay) { overlay.classList.remove("open"); overlay.innerHTML = ""; }
+        updAberto = false;
+      }
+      /* dispensar: grava o snooze desta versão; só avisa de novo numa maior.
+         viaVoltar=true quando quem chamou foi o botão voltar (popstate),
+         para não chamar history.back() de novo. */
+      function updDispensar(viaVoltar) {
+        if (!updAberto) return;
+        try { localStorage.setItem(UPD_KEY, String(updVersaoNova)); } catch (e) {}
+        updFechar();
+        if (!viaVoltar && history.state && history.state.dmfUpd) {
+          updIgnorarPop = true;
+          try { history.back(); } catch (e) { updIgnorarPop = false; }
+        }
+      }
+      window.addEventListener("popstate", function () {
+        if (updIgnorarPop) { updIgnorarPop = false; return; }
+        if (updAberto) updDispensar(true);
+      });
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape" && updAberto) updDispensar(false);
+      });
+      /* Atualizar: pede ao service worker para buscar a versão nova e espera
+         ele ativar (com teto de espera); depois recarrega com ?v=<build>,
+         URL nova que não está em cache nenhum — a navegação (rede primeiro
+         no sw.js) pega o index novo direto do servidor. Sem service worker
+         (ou se algo falhar), o recarregamento com ?v= acontece do mesmo
+         jeito. O cache antigo não é apagado na mão: quem limpa é o SW novo
+         ao ativar, então o offline nunca fica sem casca. */
+      function updAtualizar() {
+        var btn = document.getElementById("upd-atualizar");
+        if (btn) { btn.disabled = true; btn.textContent = "Atualizando…"; }
+        var recarregou = false;
+        function recarregar() {
+          if (recarregou) return;
+          recarregou = true;
+          try {
+            location.replace(location.pathname + "?v=" + updVersaoNova);
+          } catch (e) { location.reload(); }
+        }
+        setTimeout(recarregar, 5000);
+        try {
+          if (!("serviceWorker" in navigator)) { recarregar(); return; }
+          navigator.serviceWorker.getRegistration().then(function (reg) {
+            if (!reg) { recarregar(); return; }
+            var novo = null;
+            function acompanhar(worker) {
+              if (!worker || novo) return;
+              novo = worker;
+              worker.addEventListener("statechange", function () {
+                if (worker.state === "activated") recarregar();
+              });
+            }
+            reg.addEventListener("updatefound", function () { acompanhar(reg.installing); });
+            acompanhar(reg.installing || reg.waiting);
+            return reg.update().then(function () {
+              acompanhar(reg.installing || reg.waiting);
+              if (!novo) recarregar();
+            });
+          }).catch(recarregar);
+        } catch (e) { recarregar(); }
+      }
+      /* verificação: baixa o index publicado fora de cache (?check=... +
+         no-store; o sw.js deixa essa URL passar direto para a rede) e
+         compara o BUILD_NO. Offline/erro: silêncio total, sem modal. */
+      function verificarAtualizacao(forcar) {
+        if (updVerificando || updAberto) return;
+        var agora = Date.now();
+        if (!forcar && agora - updUltimaVerificacao < 2 * 60 * 1000) return;
+        updUltimaVerificacao = agora;
+        updVerificando = true;
+        fetch("index.html?check=" + agora, { cache: "no-store" })
+          .then(function (res) {
+            if (!res.ok) throw new Error("http " + res.status);
+            return res.text();
+          })
+          .then(function (texto) {
+            var publicado = updLerPublicado(texto);
+            if (publicado && publicado.build > BUILD_NO && publicado.build > updSnooze()) {
+              updMostrar(publicado);
+            }
+          })
+          .catch(function () { /* offline ou erro: nada acontece */ })
+          .then(function () { updVerificando = false; });
+      }
+      window.dmfVerificarAtualizacao = function () { verificarAtualizacao(true); };
+      setTimeout(function () { verificarAtualizacao(true); }, 30 * 1000);
+      setInterval(function () { verificarAtualizacao(false); }, 10 * 60 * 1000);
+      window.addEventListener("focus", function () { verificarAtualizacao(false); });
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) verificarAtualizacao(false);
+      });
 
       /* ================= theme ================= */
       var THEME_KEY = "dmf.theme";
