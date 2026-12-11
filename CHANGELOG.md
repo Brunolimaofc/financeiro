@@ -8,6 +8,13 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 98 — 11/12/2026 — confetes também ao marcar uma receita (conta a receber) como recebida — commit `9303d4e6` (painel)
+- Solicitação: "Na contas a receber tbm" — os confetes da Build 97 também devem estourar ao marcar uma receita como recebida.
+- Mudança: em `alternarPago()`, o disparo saiu da condição `if (conta.natureza !== "receita")` e agora `soltarConfetes()` roda ao marcar qualquer conta — despesa paga ou receita recebida, mesmos confetes e mesmo comportamento. Desmarcar (despesa ou receita) continua sem disparar; restaurar backup continua sem disparar (não passa por `alternarPago`).
+- `sw.js`: cache subiu para `dmf-pwa-v10`. Nenhuma outra função mudou (regras, login, compartilhamento, "Avisar", bloqueio, fundo, calculadora e admin intactos).
+- Medido: `node --check` OK nos scripts do `index.html`, do `admin.html` e do `sw.js`; marcadores do artefato desatualizado (emailjs/recaptcha/btn-compartilhar/compartilharQrAtivo) em 0; Chrome headless com Firebase mockado e dados sintéticos, 390px claro e 360px escuro, 21/21 checks — receita recebida dispara (screenshot no meio da animação), despesa paga continua disparando, desmarcar os dois não dispara, 3 disparos seguidos usam 1 canvas só, limpeza completa ao terminar, zero erros de JS.
+- O rodapé agora mostra "Versão 98" (BUILD_NO atualizado nos dois arquivos).
+
 ## Build 97 — 11/12/2026 — confetes coloridos ao marcar uma conta como paga — commit `1ab95b08` (painel)
 - Solicitação: "Quando eu pagar uma conta no financeiro app, soltar confetes coloridos de baixo pra cima aleatórios tipo estouro na tela com comemoração."
 - Implementação: nova função `soltarConfetes()`/`desenharConfetes()` em canvas próprio, sem dependência externa (funciona offline): estouro de ~130 partículas coloridas (8 cores, retângulos e círculos) saindo de baixo da tela para cima, com posição, ângulo, velocidade, tamanho e rotação aleatórios, gravidade (sobe, para e cai), balanço e fade no fim. O canvas é `position: fixed`, `pointer-events: none` (não bloqueia o toque), some sozinho ao terminar a animação e disparos seguidos reaproveitam o mesmo canvas (teto de 700 partículas). Qualquer erro na animação é engolido para nunca quebrar o painel.
