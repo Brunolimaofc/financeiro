@@ -2056,7 +2056,7 @@
 
       /* Número da build exibido no rodapé da tela de contas.
          Para atualizar a versão, mude só este número. */
-      var BUILD_NO = 97;
+      var BUILD_NO = 98;
       (function preencherVersao() {
         var el = document.getElementById("build-no");
         if (el) el.textContent = BUILD_NO;
@@ -4974,9 +4974,9 @@
             },
             tsFields: ["pagoEm"]
           });
-          /* comemoração ao pagar uma conta (despesa); receita recebida
-             não dispara — o pedido foi para pagamento de conta */
-          if (conta.natureza !== "receita") soltarConfetes();
+          /* comemoração ao pagar uma conta (despesa) e ao receber uma
+             receita (conta a receber) — pedido do Bruno nas Builds 97 e 98 */
+          soltarConfetes();
         }
       }
 
