@@ -17,10 +17,16 @@
     <title>Financeiro</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Fonte sem bloquear a abertura (Build 101): carrega em segundo
+         plano e troca quando chega; sem internet, o painel abre na hora
+         com a fonte do aparelho (ou a cópia em cache do service worker). -->
     <link
       href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" /></noscript>
     <!-- OneSignal Web Push: inscrição e permissão de notificação do navegador -->
     <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
     <script>
@@ -752,6 +758,18 @@
         font-size: 11.5px; font-weight: 700; line-height: 20px; text-align: center;
       }
       #conn-pending-badge.show { display: block; }
+      /* aviso claro de sem internet (Build 101): aparece no topo do
+         painel quando ele está funcionando com os dados do aparelho */
+      #offline-banner {
+        display: flex; align-items: flex-start; gap: 10px;
+        margin: 0 0 14px; padding: 12px 14px;
+        border: 1px solid var(--warn); border-radius: 14px;
+        background: var(--warn-soft); color: var(--ink);
+        font-size: 13.5px; line-height: 1.45;
+      }
+      #offline-banner[hidden] { display: none; }
+      #offline-banner svg { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--warn); }
+      #offline-banner strong { display: block; font-size: 14px; }
       @keyframes conn-pulse {
         0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--dot) 50%, transparent); }
         70% { box-shadow: 0 0 0 9px transparent; }
@@ -1959,6 +1977,10 @@
           </div>
         </div>
         <div class="appbar-spacer" id="appbar-spacer" aria-hidden="true"></div>
+        <div id="offline-banner" role="status" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 20 20"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>
+          <span id="offline-banner-text"><strong>Sem internet</strong>Você está vendo os dados guardados neste aparelho. O que você fizer fica salvo aqui e é enviado sozinho quando a internet voltar.</span>
+        </div>
 
         <div class="dash">
         <div class="summary">
@@ -2178,7 +2200,7 @@
 
       /* Número da build exibido no rodapé da tela de contas.
          Para atualizar a versão, mude só este número. */
-      var BUILD_NO = 100;
+      var BUILD_NO = 101;
       (function preencherVersao() {
         var el = document.getElementById("build-no");
         if (el) el.textContent = BUILD_NO;
@@ -2198,7 +2220,7 @@
          versão em uso baixa o index.html publicado, lê o BUILD_NO e extrai
          este mapa do texto com JSON.parse (sem eval) para mostrar as
          novidades da versão nova antes de atualizar. */
-      var NOVIDADES_BUILD = /*NOVIDADES_INICIO*/{"99":["Assistente mais bonito e moderno, com o visual do site de apresentação.","Nova tela de atualização: o painel avisa quando sai uma versão nova e atualiza com um toque."],"100":["Assistente mais limpo: removidas as opções rápidas perto do campo de pedido."]}/*NOVIDADES_FIM*/;
+      var NOVIDADES_BUILD = /*NOVIDADES_INICIO*/{"99":["Assistente mais bonito e moderno, com o visual do site de apresentação.","Nova tela de atualização: o painel avisa quando sai uma versão nova e atualiza com um toque."],"100":["Assistente mais limpo: removidas as opções rápidas perto do campo de pedido."],"101":["O Financeiro agora abre e funciona sem internet: suas contas ficam guardadas no aparelho e o que você fizer offline é enviado sozinho quando a internet voltar."]}/*NOVIDADES_FIM*/;
       var UPD_KEY = "dmf.upd.v1";
       var updVerificando = false;
       var updAberto = false;
@@ -2348,11 +2370,20 @@
          compara o BUILD_NO. Offline/erro: silêncio total, sem modal. */
       function verificarAtualizacao(forcar) {
         if (updVerificando || updAberto) return;
+        /* Build 101: sem internet nem tenta baixar — e com rede
+           pendurada a tentativa tem teto de 8 s, para a verificação
+           nunca ficar travada esperando uma resposta que não vem
+           (antes um fetch pendurado bloqueava todas as próximas). */
+        if (!navigator.onLine) return;
         var agora = Date.now();
         if (!forcar && agora - updUltimaVerificacao < 2 * 60 * 1000) return;
         updUltimaVerificacao = agora;
         updVerificando = true;
-        fetch("index.html?check=" + agora, { cache: "no-store" })
+        var updCtrl = ("AbortController" in window) ? new AbortController() : null;
+        var updTimer = updCtrl ? setTimeout(function () { updCtrl.abort(); }, 8000) : null;
+        var updOpts = { cache: "no-store" };
+        if (updCtrl) updOpts.signal = updCtrl.signal;
+        fetch("index.html?check=" + agora, updOpts)
           .then(function (res) {
             if (!res.ok) throw new Error("http " + res.status);
             return res.text();
@@ -2364,7 +2395,10 @@
             }
           })
           .catch(function () { /* offline ou erro: nada acontece */ })
-          .then(function () { updVerificando = false; });
+          .then(function () {
+            if (updTimer) clearTimeout(updTimer);
+            updVerificando = false;
+          });
       }
       window.dmfVerificarAtualizacao = function () { verificarAtualizacao(true); };
       setTimeout(function () { verificarAtualizacao(true); }, 30 * 1000);
@@ -3086,6 +3120,14 @@
       var acessoOuvinteAtivo = false; // escuta do meta/acesso (pedidos novos / liberação)
       var editandoId = null;
       var filtroDono = "geral";      // aba ativa: "geral" (só as minhas) | "compartilhadas"
+      /* Build 101 (offline): entradaOfflineFeita = entrou com a cópia
+         local e o acesso ainda não foi validado no servidor;
+         dadosDesatualizados = a tela mostra a cópia do aparelho (aviso
+         de sem internet visível) até chegarem dados frescos. */
+      var entradaOfflineFeita = false;
+      var dadosDesatualizados = false;
+      var dadosDoServidorRecebidos = false;
+      var acessoValidando = false;
 
       /* ================= login com Google (Firebase Auth) =================
          Sem liberação automática: a primeira conta que
@@ -3463,6 +3505,134 @@
           return "pendente";
         });
       }
+      /* ============ cópia local dos dados (Build 101, offline) ============
+         Sem internet o Firestore não responde (não há persistência dele
+         ativada): antes, reabrir o painel offline parava na tela de
+         erro e nem as contas nem a fila de alterações apareciam. Agora
+         cada leitura do servidor guarda uma cópia no aparelho
+         (localStorage, só de quem está logado): ao abrir sem internet —
+         ou com a rede pendurada por mais de 4 s — o painel entra com
+         essa cópia, aplica a fila de alterações por cima e mostra o
+         aviso de sem internet. Quando a internet volta, o acesso é
+         validado no servidor (se tiver sido bloqueado/expirado nesse
+         meio-tempo, o painel volta para a tela de acesso), os dados
+         frescos substituem a cópia e a fila é enviada, sem duplicar.
+         Sair da conta apaga a cópia. */
+      var DADOS_KEY = "dmf.dados.v1";
+      function serializarDadosLocais() {
+        return JSON.stringify({
+          uid: usuarioAtual ? usuarioAtual.uid : "",
+          acesso: acessoPainel,
+          contas: contas,
+          pagamentos: pagamentos,
+          avisos: avisos,
+          salvoEm: Date.now()
+        }, function (chave, valor) {
+          if (valor && typeof valor.toMillis === "function") return { __ts: valor.toMillis() };
+          return valor;
+        });
+      }
+      function reviverTimestamps(valor) {
+        if (Array.isArray(valor)) { valor.forEach(reviverTimestamps); return valor; }
+        if (valor && typeof valor === "object") {
+          if (typeof valor.__ts === "number") return tsFalso(valor.__ts);
+          if (typeof valor.seconds === "number" && typeof valor.nanoseconds === "number") {
+            return tsFalso(valor.seconds * 1000 + Math.floor(valor.nanoseconds / 1e6));
+          }
+          Object.keys(valor).forEach(function (k) { valor[k] = reviverTimestamps(valor[k]); });
+        }
+        return valor;
+      }
+      function lerSnapshotDados() {
+        try {
+          var raw = localStorage.getItem(DADOS_KEY);
+          if (!raw) return null;
+          var snap = JSON.parse(raw);
+          return (snap && snap.uid && snap.acesso) ? snap : null;
+        } catch (e) { return null; }
+      }
+      var salvarDadosTimer = null;
+      function salvarSnapshotDados() {
+        if (!usuarioAtual || !acessoPainel) return;
+        if (salvarDadosTimer) return;
+        salvarDadosTimer = setTimeout(gravarSnapshotDados, 300);
+      }
+      /* grava já, sem esperar o debounce: fechar o painel logo depois de
+         abrir não pode perder a cópia offline */
+      function gravarSnapshotDados() {
+        if (salvarDadosTimer) { clearTimeout(salvarDadosTimer); salvarDadosTimer = null; }
+        if (!usuarioAtual || !acessoPainel) return;
+        try {
+          if (!dadosDoServidorRecebidos) {
+            /* ainda não chegaram dados frescos nesta abertura: guarda
+               só o acesso novo e preserva as contas da cópia anterior,
+               para nunca trocar dados bons por uma lista vazia */
+            var anterior = lerSnapshotDados();
+            if (anterior && anterior.uid === usuarioAtual.uid) {
+              var contasAntes = contas, pagamentosAntes = pagamentos, avisosAntes = avisos;
+              contas = anterior.contas || []; pagamentos = anterior.pagamentos || {}; avisos = anterior.avisos || {};
+              localStorage.setItem(DADOS_KEY, serializarDadosLocais());
+              contas = contasAntes; pagamentos = pagamentosAntes; avisos = avisosAntes;
+              return;
+            }
+          }
+          localStorage.setItem(DADOS_KEY, serializarDadosLocais());
+        } catch (e) { /* aparelho sem espaço: o painel segue sem cópia local */ }
+      }
+      window.addEventListener("pagehide", gravarSnapshotDados);
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) gravarSnapshotDados();
+      });
+      function limparSnapshotDados() {
+        try { localStorage.removeItem(DADOS_KEY); } catch (e) {}
+      }
+      /* entra com a cópia do aparelho; false se não há cópia desta conta */
+      function restaurarSnapshotDados(uid) {
+        var snap = lerSnapshotDados();
+        if (!snap || snap.uid !== uid) return false;
+        acessoPainel = lerAcesso(reviverTimestamps(snap.acesso));
+        contas = reviverTimestamps(snap.contas || []);
+        pagamentos = reviverTimestamps(snap.pagamentos || {});
+        avisos = reviverTimestamps(snap.avisos || {});
+        return true;
+      }
+      /* acesso não vale mais (bloqueado/expirado/pendente descoberto ao
+         reconectar): sai do painel para a tela de acesso */
+      function sairParaTelaDeAcesso(resultado) {
+        entradaOfflineFeita = false;
+        dadosDesatualizados = false;
+        desbloqueado = false;
+        applockVisivel = false;
+        if (resultado === "pendente") {
+          $("lock-pending-text").textContent = "O pedido da conta " + (usuarioAtual ? usuarioAtual.email : "") + " foi registrado. O dono do painel precisa liberar o seu acesso dentro do painel dele — assim que ele liberar, esta tela entra sozinha, ou é só entrar de novo com esta mesma conta Google.";
+        }
+        mostrarView("lock");
+        mostrarLockEstado(resultado === "bloqueado" ? "bloqueado" : "pending");
+        atualizarConnDot();
+      }
+      /* internet voltou depois de entrar offline: valida o acesso no
+         servidor; validado, some o aviso e a fila é enviada */
+      function validarAcessoAoReconectar() {
+        if (!entradaOfflineFeita || acessoValidando || !auth || !auth.currentUser) return;
+        acessoValidando = true;
+        garantirAcesso(auth.currentUser).then(function (resultado) {
+          acessoValidando = false;
+          if (resultado === "bloqueado" || resultado === "pendente") {
+            sairParaTelaDeAcesso(resultado);
+            ouvirAcesso();
+            return;
+          }
+          entradaOfflineFeita = false;
+          salvarSnapshotDados();
+          atualizarMenuUsuario();
+          atualizarConnDot();
+          enviarFilaPendente();
+        }).catch(function () {
+          acessoValidando = false;
+          /* continua offline com a cópia local; tenta de novo ao reconectar */
+        });
+      }
+
       /* escuta o meta/acesso em tempo real: o dono vê pedidos novos
          sem reabrir o painel, e quem está na tela de espera entra
          sozinho assim que o dono libera o pedido */
@@ -3472,16 +3642,34 @@
         db.doc("meta/acesso").onSnapshot(function (snap) {
           if (!snap.exists || !usuarioAtual) return;
           acessoPainel = lerAcesso(snap.data());
+          salvarSnapshotDados();
+          var liberado = (usuarioAtual.email && usuarioAtual.email === acessoPainel.donoEmail) || ehDonoSecundario() || ehMembroLiberado(usuarioAtual.uid);
+          if (entradaOfflineFeita) {
+            /* entrou com a cópia local e o servidor respondeu: se o
+               acesso não vale mais, sai do painel; se vale, está validado */
+            if (!liberado) {
+              sairParaTelaDeAcesso(membroBloqueado(usuarioAtual.uid) ? "bloqueado" : "pendente");
+              return;
+            }
+            entradaOfflineFeita = false;
+            atualizarMenuUsuario();
+            atualizarConnDot();
+            enviarFilaPendente();
+          }
           if (desbloqueado) {
             if (souDono()) { renderPedidos(); renderUsuariosPermitidos(); }
             return;
           }
-          var liberado = (usuarioAtual.email && usuarioAtual.email === acessoPainel.donoEmail) || ehDonoSecundario() || ehMembroLiberado(usuarioAtual.uid);
-          if (liberado) {
+          if (liberado && !applockVisivel) {
             atualizarMenuUsuario();
             entrarNoPainel();
           }
-        }, function () {});
+        }, function () {
+          /* Build 101: erro (ex.: abrir offline) encerra este ouvinte no
+             Firestore — libera a flag para ele ser refeito ao reconectar,
+             em vez de nunca mais escutar nesta abertura */
+          acessoOuvinteAtivo = false;
+        });
       }
       function iniciarAuth() {
         auth.getRedirectResult().catch(function (e) {
@@ -3493,6 +3681,10 @@
             acessoPainel = null;
             desbloqueado = false;
             acessoOuvinteAtivo = false;
+            entradaOfflineFeita = false;
+            dadosDesatualizados = false;
+            dadosDoServidorRecebidos = false;
+            limparSnapshotDados();
             mostrarView("lock");
             mostrarLockEstado("login");
             return;
@@ -3500,25 +3692,65 @@
           usuarioAtual = { uid: user.uid, nome: user.displayName || "", email: (user.email || "").toLowerCase() };
           mostrarView("lock");
           mostrarLockEstado("loading");
-          garantirAcesso(user).then(function (resultado) {
-            if (resultado === "bloqueado") {
-              /* acesso bloqueado pelo dono: não entra no painel */
-              mostrarLockEstado("bloqueado");
-              ouvirAcesso();
-              return;
-            }
-            if (resultado === "pendente") {
-              /* pedido registrado: não entra até o dono liberar */
-              $("lock-pending-text").textContent = "O pedido da conta " + (usuarioAtual.email || "") + " foi registrado. O dono do painel precisa liberar o seu acesso dentro do painel dele — assim que ele liberar, esta tela entra sozinha, ou é só entrar de novo com esta mesma conta Google.";
-              mostrarLockEstado("pending");
-              ouvirAcesso();
-              return;
-            }
+          /* Build 101: sem internet (ou rede pendurada por mais de 4 s),
+             entra com a cópia guardada no aparelho em vez de ficar na
+             tela de carregamento/erro; a validação no servidor continua
+             em segundo plano e, se o acesso não valer mais, o painel
+             volta para a tela de acesso (sairParaTelaDeAcesso). */
+          var entradaResolvida = false;
+          function entrarComCopiaLocal() {
+            if (entradaResolvida || entradaOfflineFeita) return false;
+            if (!restaurarSnapshotDados(user.uid)) return false;
+            entradaOfflineFeita = true;
+            dadosDesatualizados = true;
             atualizarMenuUsuario();
             entrarNoPainel();
             ouvirAcesso();
+            atualizarConnDot();
+            return true;
+          }
+          var timerCopiaLocal = null;
+          if (!navigator.onLine) entrarComCopiaLocal();
+          else timerCopiaLocal = setTimeout(entrarComCopiaLocal, 4000);
+          acessoValidando = true;
+          garantirAcesso(user).then(function (resultado) {
+            acessoValidando = false;
+            entradaResolvida = true;
+            if (timerCopiaLocal) clearTimeout(timerCopiaLocal);
+            if (resultado === "bloqueado" || resultado === "pendente") {
+              if (entradaOfflineFeita) {
+                sairParaTelaDeAcesso(resultado);
+              } else if (resultado === "bloqueado") {
+                /* acesso bloqueado pelo dono: não entra no painel */
+                mostrarLockEstado("bloqueado");
+              } else {
+                /* pedido registrado: não entra até o dono liberar */
+                $("lock-pending-text").textContent = "O pedido da conta " + (usuarioAtual.email || "") + " foi registrado. O dono do painel precisa liberar o seu acesso dentro do painel dele — assim que ele liberar, esta tela entra sozinha, ou é só entrar de novo com esta mesma conta Google.";
+                mostrarLockEstado("pending");
+              }
+              ouvirAcesso();
+              return;
+            }
+            entradaOfflineFeita = false;
+            salvarSnapshotDados();
+            atualizarMenuUsuario();
+            if (!desbloqueado && !applockVisivel) entrarNoPainel();
+            ouvirAcesso();
+            atualizarConnDot();
           }).catch(function (e) {
-            $("lock-error-text").textContent = "Não foi possível verificar o seu acesso (" + (e.code || e.message) + "). Confira sua conexão e tente de novo.";
+            acessoValidando = false;
+            if (timerCopiaLocal) clearTimeout(timerCopiaLocal);
+            /* sem resposta do servidor: se há cópia local, o painel
+               funciona offline com ela; a validação acontece ao
+               reconectar (evento online + ouvinte de acesso) */
+            if (entradaOfflineFeita || entrarComCopiaLocal()) {
+              ouvirAcesso();
+              return;
+            }
+            entradaResolvida = true;
+            $("lock-error-text").textContent = !navigator.onLine
+              ? "Você está sem internet e ainda não há dados guardados neste aparelho. Conecte-se à internet e abra o painel uma vez — depois disso ele abre e funciona também sem internet."
+              : "Não foi possível verificar o seu acesso (" + (e.code || e.message) + "). Confira sua conexão e tente de novo.";
             mostrarLockEstado("error");
           });
         });
@@ -3782,8 +4014,12 @@
       function desbloquear() {
         desbloqueado = true;
         mostrarView("app");
+        /* Build 101: entrando com a cópia local, as alterações da fila
+           offline aparecem por cima dela na hora */
+        if (dadosDesatualizados) aplicarFilaSobreEstado();
         iniciarOuvintes();
         render();
+        atualizarConnDot();
         /* se havia alterações guardadas de uma sessão offline, envia agora */
         enviarFilaPendente();
       }
@@ -4009,6 +4245,16 @@
           enviarFilaPendente();
           return Promise.resolve({ queued: true });
         }
+        /* Build 101: aparelho sem internet — a alteração entra na fila
+           e aparece na tela na hora, sem esperar o tempo limite da
+           escrita; o envio é tentado em segundo plano mesmo assim (no
+           app instalado o aparelho às vezes diz "offline" tendo
+           internet, e aí a fila esvazia sozinha). */
+        if (!navigator.onLine) {
+          enfileirarOp(op);
+          enviarFilaPendente();
+          return Promise.resolve({ queued: true });
+        }
         return comTempoLimite(executarOpNoFirestore(op)).then(function () {
           return { queued: false };
         }).catch(function (err) {
@@ -4093,9 +4339,22 @@
          pendente (há alterações guardadas aguardando envio); o pulso vem
          do CSS. Quando a fila esvazia, volta a mostrar conectado. */
       function atualizarConnDot() {
+        var pend = pendingOps.length;
+        /* Build 101: aviso claro no topo enquanto o painel estiver sem
+           internet ou mostrando a cópia do aparelho */
+        var banner = $("offline-banner");
+        if (banner) {
+          var semNet = !navigator.onLine || dadosDesatualizados;
+          banner.hidden = !semNet;
+          if (semNet) {
+            $("offline-banner-text").innerHTML = "<strong>Sem internet</strong>" +
+              (pend > 0
+                ? "Você está vendo os dados guardados neste aparelho. " + pend + (pend === 1 ? " alteração está guardada" : " alterações estão guardadas") + " aqui e " + (pend === 1 ? "será enviada" : "serão enviadas") + " sozinha" + (pend === 1 ? "" : "s") + " quando a internet voltar."
+                : "Você está vendo os dados guardados neste aparelho. O que você fizer fica salvo aqui e é enviado sozinho quando a internet voltar.");
+          }
+        }
         var dot = $("conn-dot");
         if (!dot) return;
-        var pend = pendingOps.length;
         var badge = $("conn-pending-badge");
         if (badge) {
           badge.textContent = pend > 99 ? "99+" : String(pend);
@@ -4119,6 +4378,11 @@
       }
       window.addEventListener("online", function () {
         atualizarConnDot();
+        /* Build 101: internet voltou — valida o acesso de quem entrou
+           offline, refaz os ouvintes que morreram sem rede e envia a fila */
+        validarAcessoAoReconectar();
+        ouvirAcesso();
+        if (desbloqueado) iniciarOuvintes();
         enviarFilaPendente();
       });
       window.addEventListener("offline", atualizarConnDot);
@@ -4144,43 +4408,72 @@
       atualizarConnDot();
 
       /* ================= firestore ================= */
+      /* Build 101: um ouvinte por coleção, refeito se morrer. Antes, um
+         erro ao abrir offline encerrava os ouvintes no Firestore e a
+         flag impedia refazê-los — mesmo com a internet de volta, os
+         dados nunca mais atualizavam nesta abertura. Cada leitura boa
+         também guarda a cópia local (offline) e some com o aviso. */
+      var ouvintesPorColecao = { contas: false, pagamentos: false, avisos: false };
+      var ouvintesRetryTimer = null;
+      function erroOuvinte(colecao, err) {
+        ouvintesPorColecao[colecao] = false;
+        ouvintesAtivos = ouvintesPorColecao.contas && ouvintesPorColecao.pagamentos && ouvintesPorColecao.avisos;
+        if (navigator.onLine && !dadosDesatualizados) {
+          toast("Erro ao sincronizar " + (colecao === "contas" ? "as contas" : colecao === "pagamentos" ? "os pagamentos" : "os avisos") + ": " + (err && err.message ? err.message : err));
+        }
+        if (!ouvintesRetryTimer) {
+          ouvintesRetryTimer = setTimeout(function () {
+            ouvintesRetryTimer = null;
+            if (desbloqueado) iniciarOuvintes();
+          }, 15000);
+        }
+      }
       function iniciarOuvintes() {
-        if (ouvintesAtivos || !db) return;
-        ouvintesAtivos = true;
-        db.collection("contas").onSnapshot(function (snap) {
-          contas = [];
-          snap.forEach(function (doc) {
-            var d = doc.data();
-            d.id = doc.id;
-            contas.push(d);
-          });
-          aplicarFilaSobreEstado();
-          if (desbloqueado) render();
-        }, function (err) {
-          toast("Erro ao sincronizar as contas: " + (err && err.message ? err.message : err));
-        });
-        db.collection("pagamentos").onSnapshot(function (snap) {
-          pagamentos = {};
-          snap.forEach(function (doc) {
-            var d = doc.data();
-            if (d.contaId && d.mes) pagamentos[d.contaId + "|" + d.mes] = d;
-          });
-          aplicarFilaSobreEstado();
-          if (desbloqueado) render();
-        }, function (err) {
-          toast("Erro ao sincronizar os pagamentos: " + (err && err.message ? err.message : err));
-        });
-        db.collection("avisos").onSnapshot(function (snap) {
-          avisos = {};
-          snap.forEach(function (doc) {
-            var d = doc.data();
-            if (d.contaId && d.mes) avisos[d.contaId + "|" + d.mes] = d;
-          });
-          aplicarFilaSobreEstado();
-          if (desbloqueado) render();
-        }, function (err) {
-          toast("Erro ao sincronizar os avisos: " + (err && err.message ? err.message : err));
-        });
+        if (!db) return;
+        if (!ouvintesPorColecao.contas) {
+          ouvintesPorColecao.contas = true;
+          db.collection("contas").onSnapshot(function (snap) {
+            contas = [];
+            snap.forEach(function (doc) {
+              var d = doc.data();
+              d.id = doc.id;
+              contas.push(d);
+            });
+            dadosDoServidorRecebidos = true;
+            dadosDesatualizados = false;
+            aplicarFilaSobreEstado();
+            salvarSnapshotDados();
+            atualizarConnDot();
+            if (desbloqueado) render();
+          }, function (err) { erroOuvinte("contas", err); });
+        }
+        if (!ouvintesPorColecao.pagamentos) {
+          ouvintesPorColecao.pagamentos = true;
+          db.collection("pagamentos").onSnapshot(function (snap) {
+            pagamentos = {};
+            snap.forEach(function (doc) {
+              var d = doc.data();
+              if (d.contaId && d.mes) pagamentos[d.contaId + "|" + d.mes] = d;
+            });
+            aplicarFilaSobreEstado();
+            salvarSnapshotDados();
+            if (desbloqueado) render();
+          }, function (err) { erroOuvinte("pagamentos", err); });
+        }
+        if (!ouvintesPorColecao.avisos) {
+          ouvintesPorColecao.avisos = true;
+          db.collection("avisos").onSnapshot(function (snap) {
+            avisos = {};
+            snap.forEach(function (doc) {
+              var d = doc.data();
+              if (d.contaId && d.mes) avisos[d.contaId + "|" + d.mes] = d;
+            });
+            aplicarFilaSobreEstado();
+            salvarSnapshotDados();
+            if (desbloqueado) render();
+          }, function (err) { erroOuvinte("avisos", err); });
+        }
+        ouvintesAtivos = ouvintesPorColecao.contas && ouvintesPorColecao.pagamentos && ouvintesPorColecao.avisos;
       }
 
       /* ================= dono e compartilhamento =================

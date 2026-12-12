@@ -896,5 +896,15 @@ footer{background:var(--navy);color:#8fb0d8;padding:2rem 0;font-size:.92rem}
   });
 })();
 </script>
+<script>
+/* Build 101: registra o service worker do Financeiro para esta página
+   também abrir sem internet depois de visitada uma vez (cópia em cache,
+   com fallback próprio — nunca mostra o painel no lugar dela). */
+if ("serviceWorker" in navigator && window.isSecureContext) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  });
+}
+</script>
 </body>
 </html>

@@ -18,10 +18,15 @@
     <title>Painel de liberação — Financeiro</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Fonte sem bloquear a abertura (Build 101): sem internet, o
+         admin abre na hora com a fonte do aparelho (ou a do cache). -->
     <link
       href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Public+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
     <style>
       /* Visual igual ao painel principal (index.html, Build 93):
          mesmas variáveis, mesmo AMOLED escuro e mesmos acentos. */
@@ -543,7 +548,7 @@
       /* Build 95 — Painel de liberação (admin.html).
          Gerencia meta/acesso do mesmo projeto do painel principal.
          Não registra pedidos nem cria dono: quem não é dono vê "Sem acesso". */
-      var BUILD_NO = 100;
+      var BUILD_NO = 101;
       var elBuildNo = document.getElementById("build-no");
       if (elBuildNo) elBuildNo.textContent = BUILD_NO;
 
@@ -824,6 +829,16 @@
           mostrarView("login");
           mostrarLoginEstado("loading");
           ouvirAcesso();
+          /* Build 101: sem internet, avisa em vez de ficar verificando
+             para sempre; quando a internet voltar, a escuta é refeita
+             e o painel abre sozinho */
+          setTimeout(function () {
+            if (!acessoDoc && !navigator.onLine) {
+              $("login-erro-texto").textContent = "Você está sem internet. O painel de liberação precisa de conexão para carregar — assim que a internet voltar, ele abre sozinho.";
+              mostrarView("login");
+              mostrarLoginEstado("erro");
+            }
+          }, 3500);
         });
       }
       $("btn-google").addEventListener("click", function () {
@@ -841,6 +856,10 @@
         });
       });
       $("btn-retry").addEventListener("click", function () { location.reload(); });
+      /* Build 101: internet voltou — refaz a escuta do acesso */
+      window.addEventListener("online", function () {
+        if (usuarioAtual && !acessoUnsub) ouvirAcesso();
+      });
       function sair() { if (auth) auth.signOut().catch(function () {}); }
       $("btn-sair").addEventListener("click", sair);
       $("btn-noaccess-sair").addEventListener("click", sair);
@@ -868,11 +887,17 @@
           renderTudo();
           mostrarView("admin");
         }, function (e) {
-          toast("Não foi possível carregar os dados (" + (e.code || "erro") + "). Confira a conexão e tente de novo.");
+          /* Build 101: o erro encerra o ouvinte — libera para refazer a
+             escuta quando a internet voltar (evento online abaixo) */
+          acessoUnsub = null;
           if (!acessoDoc) {
-            $("login-erro-texto").textContent = "Não foi possível carregar os dados do painel. Confira sua conexão e tente de novo.";
+            $("login-erro-texto").textContent = !navigator.onLine
+              ? "Você está sem internet. O painel de liberação precisa de conexão para carregar — assim que a internet voltar, ele abre sozinho."
+              : "Não foi possível carregar os dados do painel. Confira sua conexão e tente de novo.";
             mostrarView("login");
             mostrarLoginEstado("erro");
+          } else if (navigator.onLine) {
+            toast("Não foi possível carregar os dados (" + (e.code || "erro") + "). Confira a conexão e tente de novo.");
           }
         });
       }
@@ -1507,6 +1532,16 @@
         }
         iniciarAuth();
       })();
+    </script>
+    <script>
+      /* PWA (Build 101): registra o mesmo service worker do painel, para
+         o admin abrir offline (cópia em cache) mesmo se for aberto direto,
+         sem passar pelo painel antes. */
+      if ("serviceWorker" in navigator && window.isSecureContext) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("sw.js").catch(function () {});
+        });
+      }
     </script>
   </body>
 </html>
