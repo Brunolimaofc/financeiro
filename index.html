@@ -647,12 +647,13 @@
         position: fixed; top: 0; left: 0; right: 0; z-index: 60;
         display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
         max-width: 880px; margin: 0 auto;
-        padding: calc(20px + env(safe-area-inset-top, 0px)) 16px 10px;
+        padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 8px;
         background: var(--bg);
       }
       .appbar-spacer { height: calc(68px + env(safe-area-inset-top, 0px)); margin-bottom: 8px; }
-      .monthnav { display: flex; align-items: center; gap: 6px; }
-      .monthnav h1 { font-size: 25px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+      .monthnav { display: flex; align-items: center; gap: 2px; }
+      /* Build 102: "Dezembro 2026" em uma linha só, sem quebrar */
+      .monthnav h1 { font-size: 25px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; white-space: nowrap; }
       .monthnav .iconbtn { border: none; background: transparent; box-shadow: none; width: 38px; height: 38px; }
       .monthnav .iconbtn:hover { background: var(--surface-2); }
       #btn-today { display: none; font-size: 13px; padding: 2px 4px; min-height: 28px; }
@@ -663,10 +664,17 @@
            botões um pouco menores, para o "..." caber em 360px mesmo com
            a fonte Sora (mais larga que a fallback do sandbox) */
         .appbar { gap: 8px; padding-inline: 12px; }
-        .monthnav { gap: 4px; }
-        .monthnav h1 { font-size: 20px; }
+        .monthnav { gap: 2px; }
+        .monthnav h1 { font-size: 19px; }
         .monthnav .iconbtn { width: 34px; height: 34px; }
         .appbar-actions { gap: 6px; }
+        .appbar-actions .iconbtn { width: 38px; height: 38px; }
+      }
+      @media (max-width: 400px) {
+        /* 360px: barra um pouco mais enxuta para o "..." não sair da tela */
+        .monthnav h1 { font-size: 18px; }
+        .monthnav .iconbtn { width: 30px; height: 34px; }
+        .appbar-actions { gap: 5px; }
         .appbar-actions .iconbtn { width: 36px; height: 36px; }
       }
 
@@ -784,12 +792,12 @@
         background: var(--surface);
         border: 1px solid var(--line);
         border-radius: 16px;
-        margin-bottom: 16px;
+        margin-bottom: 12px;
         overflow: hidden;
         box-shadow: 0 2px 12px rgba(13, 28, 48, 0.06);
       }
       .summary-hero {
-        padding: 18px 20px 16px;
+        padding: 12px 16px 10px;
         background: linear-gradient(120deg, var(--brand-soft), color-mix(in srgb, var(--brand-soft) 30%, transparent) 65%, transparent);
         border-bottom: 1px solid var(--line);
       }
@@ -837,9 +845,9 @@
       }
       #sum-saldo.ok { color: var(--brand); }
       #sum-saldo.neg { color: var(--danger); }
-      .summary-body { padding: 16px 20px 18px; }
-      .summary-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px 12px; }
-      .stat { display: grid; gap: 3px; align-content: start; min-width: 0; }
+      .summary-body { padding: 12px 16px 12px; }
+      .summary-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 10px 8px; }
+      .stat { display: grid; gap: 1px; align-content: start; min-width: 0; }
       .stat.span-3 { grid-column: span 6; }
       .stat.span-2 { grid-column: span 3; }
       .stat-label { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-2); }
@@ -851,7 +859,7 @@
       .stat strong { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 19px; font-weight: 600; white-space: nowrap; }
       .stat strong.ok { color: var(--brand); }
       .stat strong.neg { color: var(--danger); }
-      .stat-falta { background: var(--surface-2); border-radius: 10px; padding: 8px 10px; }
+      .stat-falta { background: var(--surface-2); border-radius: 10px; padding: 6px 9px; }
       .stat-falta.has-falta { background: var(--warn-soft); }
       .stat-falta.has-falta strong { color: var(--warn); }
       /* resumos clicáveis: cada valor do resumo filtra a lista de contas */
@@ -859,7 +867,7 @@
         appearance: none;
         border: none;
         border-radius: 10px;
-        padding: 8px 10px;
+        padding: 6px 9px;
         background: transparent;
         color: inherit;
         text-align: left;
@@ -877,21 +885,20 @@
         background: var(--brand-soft);
         box-shadow: inset 0 0 0 2px var(--brand);
       }
-      .summary-hint { margin: 12px 0 0; font-size: 12.5px; color: var(--ink-2); }
-      .progress-row { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+      .progress-row { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
       .progress { flex: 1; height: 9px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
       #progress-bar { height: 100%; width: 0%; background: var(--brand); border-radius: 999px; transition: width 0.35s ease; }
       #progress-pct { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 13px; font-weight: 600; color: var(--brand); white-space: nowrap; }
-      #progress-text { margin: 9px 0 0; font-size: 13.5px; color: var(--ink-2); }
+      #progress-text { margin: 6px 0 0; font-size: 12.5px; color: var(--ink-2); }
       @media (max-width: 560px) {
-        .summary-hero { padding: 16px 16px 14px; }
-        #sum-saldo { font-size: 28px; }
-        .summary-body { padding: 14px 16px 16px; }
-        .summary-grid { gap: 12px 8px; }
+        .summary-hero { padding: 12px 16px 10px; }
+        #sum-saldo { font-size: 31px; }
+        .summary-body { padding: 12px 16px 12px; }
+        .summary-grid { gap: 10px 8px; }
         .summary-grid .stat:nth-child(3), .summary-grid .stat:nth-child(4) { grid-column: span 6; }
         .summary-grid .stat-falta, .summary-grid .stat-vencidas { grid-column: span 6; }
-        .stat strong { font-size: 15.5px; }
-        .stat-label { font-size: 11px; letter-spacing: 0.03em; }
+        .stat strong { font-size: 16.5px; }
+        .stat-label { font-size: 11px; letter-spacing: 0.04em; }
       }
 
       .overdue-banner {
@@ -925,12 +932,12 @@
         background: var(--surface);
         border: 1px solid var(--line);
         border-radius: 14px;
-        padding: 16px 18px 8px;
-        margin-bottom: 16px;
+        padding: 12px 14px 6px;
+        margin-bottom: 12px;
         scroll-margin-top: calc(88px + env(safe-area-inset-top, 0px));
       }
       .alerts-panel.has-overdue { border-color: var(--danger); }
-      .alerts-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+      .alerts-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 2px; }
       .alerts-head .alerts-ico {
         width: 34px; height: 34px; flex: none;
         border-radius: 999px;
@@ -939,13 +946,13 @@
       }
       .alerts-panel.has-overdue .alerts-ico { background: var(--danger-soft); color: var(--danger); }
       .alerts-head .alerts-ico svg { width: 18px; height: 18px; }
-      .alerts-head h2 { font-size: 16.5px; font-weight: 700; flex: 1; min-width: 140px; }
-      .alerts-head h2 span { display: block; font-family: "Public Sans", sans-serif; font-size: 13px; font-weight: 500; color: var(--ink-2); margin-top: 1px; }
-      .alerts-group { margin-top: 10px; }
+      .alerts-head h2 { font-size: 17px; font-weight: 700; flex: 1; min-width: 140px; }
+      .alerts-head h2 span { display: block; font-family: "Public Sans", sans-serif; font-size: 12.5px; font-weight: 500; color: var(--ink-2); margin-top: 1px; }
+      .alerts-group { margin-top: 0; }
       .alerts-group > h3 {
-        font-size: 12.5px; font-weight: 700;
+        font-size: 11.5px; font-weight: 700;
         letter-spacing: 0.05em; text-transform: uppercase;
-        margin: 0 0 8px;
+        margin: 10px 0 6px;
       }
       .alerts-group.g-overdue > h3 { color: var(--danger); }
       .alerts-group.g-soon > h3 { color: var(--warn); }
@@ -958,75 +965,61 @@
         background: var(--avisada-bg);
         border: 1px solid var(--avisada-border);
         box-shadow: 0 0 0 1px var(--avisada-border), 0 6px 20px var(--avisada-glow);
-        flex-wrap: wrap;
         animation: avisada-pulse 1.3s ease-in-out infinite;
       }
       .alert-row.is-aviso .alert-when { color: var(--avisada-border); font-weight: 600; }
+      /* Build 102: "Cancelar aviso" é um link pequeno embaixo do texto,
+         não um segundo botão grande (mesma ação de sempre) */
       .alert-unflag {
-        flex: none;
-        min-height: 32px;
-        padding: 5px 10px;
-        border: 1px solid var(--avisada-btn); border-radius: 8px;
-        background: transparent;
-        color: var(--avisada-btn);
-        font-weight: 600; font-size: 12.5px;
+        display: inline-block;
+        background: none; border: none;
+        padding: 2px 0 0; margin: 0;
+        font: inherit; font-size: 12.5px; font-weight: 600;
+        color: var(--avisada-border);
+        cursor: pointer; text-decoration: underline;
+        -webkit-tap-highlight-color: transparent;
       }
-      .alert-unflag:hover { background: var(--avisada-btn-hover); border-color: var(--avisada-btn-hover); color: var(--avisada-btn-ink); }
-      .alert-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+      .alert-unflag:hover { color: var(--avisada-btn-hover); }
+      .alert-list { list-style: none; margin: 0 0 6px; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
       .alert-row {
-        display: flex; align-items: center; gap: 8px 10px;
-        flex-wrap: wrap;
+        display: flex; align-items: center; gap: 8px;
+        flex-wrap: nowrap;
         background: var(--surface-2);
         border-radius: 10px;
-        padding: 9px 12px;
+        padding: 8px 10px;
       }
-      /* layout compacto: nome e vencimento à esquerda, valor e botões
-         empilhados à direita (alert-side), para cada aviso ocupar só
-         2 linhas e o botão "Marcar paga" ficar ao lado, fácil de alcançar */
+      /* Build 102 (linha enxuta): nome, vencimento e valor juntos à
+         esquerda; só o "Marcar paga" à direita. O pulso vermelho da
+         conta avisada (.alert-row.is-aviso) continua igual. */
       .alert-main { flex: 1 1 0; min-width: 0; }
-      .alert-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-      .alert-name { font-weight: 700; font-size: 14.5px; overflow-wrap: anywhere; }
-      .alert-when { font-size: 13px; color: var(--ink-2); }
+      .alert-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+      .alert-name { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .alert-when { font-size: 12px; line-height: 1.35; color: var(--ink-2); }
       .alert-recado { font-size: 13px; color: var(--ink-2); font-style: italic; overflow-wrap: anywhere; }
       .alert-row.is-overdue .alert-when { color: var(--danger); font-weight: 600; }
       .alert-row.is-today .alert-when { color: var(--warn); font-weight: 700; }
-      .alert-amount { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 600; font-size: 14.5px; white-space: nowrap; }
+      .alert-amount { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 700; font-size: 13.5px; color: var(--ink); white-space: nowrap; }
       .alert-pay {
         flex: none;
         min-height: 36px;
-        padding: 6px 12px;
-        border: none; border-radius: 8px;
+        padding: 7px 10px;
+        border: none; border-radius: 9px;
         background: var(--brand); color: var(--on-brand);
-        font-weight: 600; font-size: 13.5px;
+        font-weight: 600; font-size: 12.5px; white-space: nowrap;
       }
       .alert-pay:hover { background: var(--brand-strong); }
       @media (max-width: 560px) {
         /* "Marcar paga" um pouco mais baixo no celular; vale em todas as
            larguras de celular e não muda o arranjo das linhas */
-        .alert-pay { min-height: 32px; padding: 5px 10px; font-size: 13px; }
+        .alert-pay { min-height: 32px; padding: 7px 10px; font-size: 12.5px; }
         .alert-row { padding-top: 8px; padding-bottom: 8px; }
-      }
-      @media (max-width: 400px) {
-        /* só nas telas mais estreitas (360/390) as linhas ficam altas
-           demais (até 182px) porque o nome fica espremido ao lado do
-           valor + botão: o lado direito desce para uma segunda linha em
-           largura total e o nome usa a largura toda (o flex-wrap é
-           necessário porque valor + "Marcar paga" + "Cancelar aviso"
-           não cabem numa só linha em 360px). Em 428px o arranjo original
-           já é tão compacto quanto no desktop (máx. 121px) e empilhar
-           deixaria as linhas mais altas, por isso o corte é 400px e não
-           560px. A linha avisada tem 3 controles no lado direito, então
-           ali o lado continua em coluna ao lado do nome. */
-        .alert-side { flex: 1 1 100%; flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; }
-        .alert-side .alert-unflag { margin-left: auto; }
-        .alert-row.is-aviso .alert-side { flex: none; flex-direction: column; align-items: flex-end; }
       }
       .chip-soon { background: var(--warn-soft); color: var(--warn); }
       /* total somado das contas próximas a vencer, em linha própria no final do grupo */
       .alerts-total-row {
         display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
         border-top: 1px solid var(--line);
-        padding: 9px 2px 0; margin: 2px 0 10px;
+        padding: 8px 2px 6px; margin: 2px 0 4px;
         font-size: 13.5px; font-weight: 600; color: var(--ink);
       }
       .alerts-total-row .alerts-total-value { white-space: nowrap; }
@@ -1138,11 +1131,37 @@
         background: var(--surface);
         border: 1px solid var(--line);
         border-radius: 14px;
-        padding: 12px;
+        padding: 10px;
         margin-bottom: 14px;
         display: grid; gap: 10px;
         scroll-margin-top: calc(88px + env(safe-area-inset-top, 0px));
       }
+      /* Build 102: busca + botão "Filtros" numa linha; categoria,
+         situação e ordenação só aparecem ao tocar em Filtros */
+      .filterbar-top { display: flex; gap: 8px; align-items: stretch; }
+      .filterbar-top .search-wrap { flex: 1; min-width: 0; }
+      .btn-filtros {
+        position: relative;
+        display: inline-flex; align-items: center; gap: 7px;
+        border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
+        border-radius: 12px; padding: 0 14px; min-height: 44px;
+        font: inherit; font-size: 14.5px; font-weight: 600;
+        cursor: pointer; white-space: nowrap;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .btn-filtros svg { width: 18px; height: 18px; flex: none; }
+      .btn-filtros.aberto { border-color: var(--brand); color: var(--brand); }
+      /* indicador de filtro ativo (categoria/situação/ordenação):
+         botão destacado + selo com a quantidade, para não esquecer ligado */
+      .btn-filtros.tem-filtro { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
+      .filtros-badge {
+        display: none;
+        min-width: 20px; height: 20px; padding: 0 6px;
+        border-radius: 999px;
+        background: var(--brand); color: var(--on-brand);
+        font-size: 11.5px; font-weight: 700; line-height: 20px; text-align: center;
+      }
+      .btn-filtros.tem-filtro .filtros-badge { display: inline-block; }
       .search-wrap { position: relative; }
       .search-wrap svg {
         position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
@@ -1156,6 +1175,7 @@
       }
       .search-wrap input:focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px var(--brand-soft); }
       .filter-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+      .filter-row[hidden] { display: none; }
       .filter-row select {
         flex: 1 1 160px; min-width: 0; min-height: 42px;
         padding: 8px 10px;
@@ -2018,7 +2038,6 @@
                 <strong id="sum-vencidas">R$ 0,00</strong>
               </button>
             </div>
-            <p class="summary-hint">Toque em um valor para ver só aquelas contas. Toque no Saldo previsto para ver tudo de novo.</p>
             <div class="progress-row">
               <div class="progress"><div id="progress-bar"></div></div>
               <span id="progress-pct"></span>
@@ -2073,11 +2092,17 @@
         </div>
 
         <div class="filterbar" id="filterbar">
-          <div class="search-wrap">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input id="busca-input" type="search" placeholder="Buscar por nome, valor ou observação…" aria-label="Buscar por nome, valor ou observação" autocomplete="off" />
+          <div class="filterbar-top">
+            <div class="search-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="busca-input" type="search" placeholder="Buscar conta…" aria-label="Buscar por nome, valor ou observação" autocomplete="off" />
+            </div>
+            <button type="button" class="btn-filtros" id="btn-filtros" aria-expanded="false" aria-controls="filtros-opcoes" aria-label="Mostrar ou esconder os filtros">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>
+              Filtros<span class="filtros-badge" id="filtros-badge" aria-hidden="true"></span>
+            </button>
           </div>
-          <div class="filter-row">
+          <div class="filter-row" id="filtros-opcoes" hidden>
             <select id="filtro-categoria" aria-label="Filtrar por categoria">
               <option value="">Todas as categorias</option>
             </select>
@@ -2200,7 +2225,7 @@
 
       /* Número da build exibido no rodapé da tela de contas.
          Para atualizar a versão, mude só este número. */
-      var BUILD_NO = 101;
+      var BUILD_NO = 102;
       (function preencherVersao() {
         var el = document.getElementById("build-no");
         if (el) el.textContent = BUILD_NO;
@@ -2220,7 +2245,7 @@
          versão em uso baixa o index.html publicado, lê o BUILD_NO e extrai
          este mapa do texto com JSON.parse (sem eval) para mostrar as
          novidades da versão nova antes de atualizar. */
-      var NOVIDADES_BUILD = /*NOVIDADES_INICIO*/{"99":["Assistente mais bonito e moderno, com o visual do site de apresentação.","Nova tela de atualização: o painel avisa quando sai uma versão nova e atualiza com um toque."],"100":["Assistente mais limpo: removidas as opções rápidas perto do campo de pedido."],"101":["O Financeiro agora abre e funciona sem internet: suas contas ficam guardadas no aparelho e o que você fizer offline é enviado sozinho quando a internet voltar."]}/*NOVIDADES_FIM*/;
+      var NOVIDADES_BUILD = /*NOVIDADES_INICIO*/{"99":["Assistente mais bonito e moderno, com o visual do site de apresentação.","Nova tela de atualização: o painel avisa quando sai uma versão nova e atualiza com um toque."],"100":["Assistente mais limpo: removidas as opções rápidas perto do campo de pedido."],"101":["O Financeiro agora abre e funciona sem internet: suas contas ficam guardadas no aparelho e o que você fizer offline é enviado sozinho quando a internet voltar."],"102":["Painel mais enxuto: o resumo do mês e os avisos de vencimento ficaram mais compactos, sem tirar nenhum número.","Os filtros agora ficam recolhidos atrás do botão Filtros, ao lado da busca — a lista de contas chega mais cedo na tela."]}/*NOVIDADES_FIM*/;
       var UPD_KEY = "dmf.upd.v1";
       var updVerificando = false;
       var updAberto = false;
@@ -4883,6 +4908,7 @@
          É exclusivo com o filtro de situação da barra: ligar um desliga o outro. */
       var filtroResumo = "";
       var ordemLista = "dia";        // "dia" | "valor" | "nome" — só na sessão
+      var filtrosAbertos = false;    // Build 102: opções de filtro recolhidas atrás do botão "Filtros"
       var categoriasFiltroAssinatura = "";
 
       /* ================= modo de seleção (marcar várias de uma vez) =================
@@ -4968,6 +4994,25 @@
           heroSaldo.classList.toggle("filtros-ativos", algumFiltro);
         }
       }
+      /* Build 102: o botão "Filtros" avisa quando algum filtro recolhido
+         (categoria, situação ou ordenação) está ativo, com a quantidade */
+      function atualizarIndicadorFiltros() {
+        var btn = $("btn-filtros");
+        if (!btn) return;
+        var qtd = (filtroCategoria !== "" ? 1 : 0)
+          + (filtroSituacao !== "todas" ? 1 : 0)
+          + (ordemLista !== "dia" ? 1 : 0);
+        btn.classList.toggle("tem-filtro", qtd > 0);
+        btn.classList.toggle("aberto", filtrosAbertos);
+        btn.setAttribute("aria-expanded", filtrosAbertos ? "true" : "false");
+        btn.setAttribute("aria-label", qtd > 0
+          ? "Filtros: " + qtd + (qtd === 1 ? " filtro ativo" : " filtros ativos") + ". Toque para " + (filtrosAbertos ? "esconder" : "mostrar")
+          : "Mostrar ou esconder os filtros");
+        var badge = $("filtros-badge");
+        if (badge) badge.textContent = qtd > 0 ? String(qtd) : "";
+        var opcoes = $("filtros-opcoes");
+        if (opcoes) opcoes.hidden = !filtrosAbertos;
+      }
       function limparFiltros() {
         filtroBusca = "";
         filtroCategoria = "";
@@ -4992,7 +5037,9 @@
       window.addEventListener("resize", ajustarEspacoAppbar);
 
       function render() {
-        $("month-title").textContent = rotuloMes(mesVisivel);
+        /* Build 102: título do mês em uma linha ("Dezembro 2026");
+           os outros textos continuam com "de" via rotuloMes */
+        $("month-title").textContent = rotuloMes(mesVisivel).replace(" de ", " ");
         $("btn-today").classList.toggle("show", mesVisivel !== mesAtualStr());
         /* a aba "Compartilhadas" só aparece quando há conta
            compartilhada visível; sem nenhuma, volta para a Geral */
@@ -5066,6 +5113,7 @@
           ? (contagem.length ? contagem.join(" • ") + " • " : "") + "mostrando " + visiveis.length + " de " + lista.length
           : contagem.join(" • ");
         $("btn-limpar-filtros").hidden = !filtrosAtivos;
+        atualizarIndicadorFiltros();
         var heroSaldoEl = $("btn-saldo-tudo");
         if (heroSaldoEl) heroSaldoEl.classList.toggle("filtros-ativos", filtrosAtivos);
         $("empty-state").hidden = lista.length !== 0;
@@ -5205,9 +5253,8 @@
         var nome = esc(c.nome) + (oc.parcela ? " (parcela " + oc.parcela + "/" + Number(c.parcelasTotal) + ")" : "");
         return '<li class="alert-row' + (oc.atrasada ? " is-overdue" : "") + (oc.diasAte === 0 && !oc.atrasada ? " is-today" : "") + '">'
           + '<div class="alert-main"><div class="alert-name">' + nome + '</div>'
-          + '<div class="alert-when">' + esc(textoQuandoAlerta(oc)) + "</div></div>"
-          + '<div class="alert-side"><span class="alert-amount">' + fmtBRL.format(Number(c.valor) || 0) + "</span>"
-          + '<button type="button" class="alert-pay" data-alert-pay="' + esc(c.id) + '" data-mes="' + esc(oc.mes) + '">Marcar paga</button></div>'
+          + '<div class="alert-when">' + esc(textoQuandoAlerta(oc)) + ' — <span class="alert-amount">' + fmtBRL.format(Number(c.valor) || 0) + "</span></div></div>"
+          + '<div class="alert-side"><button type="button" class="alert-pay" data-alert-pay="' + esc(c.id) + '" data-mes="' + esc(oc.mes) + '">Marcar paga</button></div>'
           + "</li>";
       }
 
@@ -5215,19 +5262,16 @@
         var c = oc.conta;
         var nome = esc(c.nome) + (oc.parcela ? " (parcela " + oc.parcela + "/" + Number(c.parcelasTotal) + ")" : "");
         var quem = DONO_LABEL[oc.aviso.avisadoPor] || oc.aviso.avisadoPor || "";
-        /* conta avisada que também está vencida ou próxima do vencimento
-           aparece só aqui, com os dois botões na mesma linha */
-        var btnPaga = (oc.atrasada || oc.proxima)
-          ? '<button type="button" class="alert-pay" data-alert-pay="' + esc(c.id) + '" data-mes="' + esc(oc.mes) + '">Marcar paga</button>'
-          : "";
+        /* Build 102: "Marcar paga" em todas as linhas do aviso (também na
+           avisada) e "Cancelar aviso" como link pequeno embaixo do texto */
+        var btnPaga = '<button type="button" class="alert-pay" data-alert-pay="' + esc(c.id) + '" data-mes="' + esc(oc.mes) + '">Marcar paga</button>';
         return '<li class="alert-row is-aviso">'
           + '<div class="alert-main"><div class="alert-name">' + nome + '</div>'
-          + '<div class="alert-when">' + esc(textoQuandoAlerta(oc)) + (quem ? " • Avisada por " + esc(quem) : "") + "</div>"
+          + '<div class="alert-when">' + esc(textoQuandoAlerta(oc)) + (quem ? " • Avisada por " + esc(quem) : "") + ' — <span class="alert-amount">' + fmtBRL.format(Number(c.valor) || 0) + "</span></div>"
           + (oc.aviso.recado ? '<div class="alert-recado">' + esc(oc.aviso.recado) + "</div>" : "")
+          + '<button type="button" class="alert-unflag" data-alert-unflag="' + esc(c.id) + '" data-mes="' + esc(oc.mes) + '">Cancelar aviso</button>'
           + "</div>"
-          + '<div class="alert-side"><span class="alert-amount">' + fmtBRL.format(Number(c.valor) || 0) + "</span>"
-          + btnPaga
-          + '<button type="button" class="alert-unflag" data-alert-unflag="' + esc(c.id) + '" data-mes="' + esc(oc.mes) + '">Cancelar aviso</button></div>'
+          + '<div class="alert-side">' + btnPaga + "</div>"
           + "</li>";
       }
 
@@ -5409,6 +5453,12 @@
       $("filtro-ordem").addEventListener("change", function () {
         ordemLista = this.value;
         render();
+      });
+      /* Build 102: tocar em "Filtros" abre/fecha categoria, situação e
+         ordenação; a busca fica sempre visível */
+      $("btn-filtros").addEventListener("click", function () {
+        filtrosAbertos = !filtrosAbertos;
+        atualizarIndicadorFiltros();
       });
       Array.prototype.forEach.call(document.querySelectorAll("[data-situacao]"), function (btn) {
         btn.addEventListener("click", function () {

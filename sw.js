@@ -21,7 +21,7 @@
    cache próprio para abrir igual offline. */
 
 var BUILD_NO_SW = 101;
-var CACHE = "dmf-pwa-v14";
+var CACHE = "dmf-pwa-v15";
 var FONT_CACHE = "dmf-fontes-v1"; /* sobrevive às trocas de versão */
 var CORE = [
   "./",
