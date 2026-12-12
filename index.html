@@ -2197,7 +2197,7 @@
         </div>
         <div class="assistant-msgs" id="assistant-msgs" aria-live="polite"></div>
         <form class="assistant-form" id="assistant-form">
-          <input id="assistant-input" type="text" placeholder="Ex.: Luz R$ 180 dia 10" autocomplete="off" aria-label="Seu pedido para o assistente" />
+          <input id="assistant-input" type="text" placeholder="Ex.: Luz R$ 180 dia 10 ou Qual meu saldo?" autocomplete="off" aria-label="Seu pedido para o assistente" />
           <button class="assistant-mic" id="assistant-mic" type="button" aria-label="Falar o pedido (comando de voz)" aria-pressed="false" title="Comando de voz">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>
           </button>
@@ -2225,7 +2225,7 @@
 
       /* Número da build exibido no rodapé da tela de contas.
          Para atualizar a versão, mude só este número. */
-      var BUILD_NO = 102;
+      var BUILD_NO = 103;
       (function preencherVersao() {
         var el = document.getElementById("build-no");
         if (el) el.textContent = BUILD_NO;
@@ -2245,7 +2245,7 @@
          versão em uso baixa o index.html publicado, lê o BUILD_NO e extrai
          este mapa do texto com JSON.parse (sem eval) para mostrar as
          novidades da versão nova antes de atualizar. */
-      var NOVIDADES_BUILD = /*NOVIDADES_INICIO*/{"99":["Assistente mais bonito e moderno, com o visual do site de apresentação.","Nova tela de atualização: o painel avisa quando sai uma versão nova e atualiza com um toque."],"100":["Assistente mais limpo: removidas as opções rápidas perto do campo de pedido."],"101":["O Financeiro agora abre e funciona sem internet: suas contas ficam guardadas no aparelho e o que você fizer offline é enviado sozinho quando a internet voltar."],"102":["Painel mais enxuto: o resumo do mês e os avisos de vencimento ficaram mais compactos, sem tirar nenhum número.","Os filtros agora ficam recolhidos atrás do botão Filtros, ao lado da busca — a lista de contas chega mais cedo na tela."]}/*NOVIDADES_FIM*/;
+      var NOVIDADES_BUILD = /*NOVIDADES_INICIO*/{"99":["Assistente mais bonito e moderno, com o visual do site de apresentação.","Nova tela de atualização: o painel avisa quando sai uma versão nova e atualiza com um toque."],"100":["Assistente mais limpo: removidas as opções rápidas perto do campo de pedido."],"101":["O Financeiro agora abre e funciona sem internet: suas contas ficam guardadas no aparelho e o que você fizer offline é enviado sozinho quando a internet voltar."],"102":["Painel mais enxuto: o resumo do mês e os avisos de vencimento ficaram mais compactos, sem tirar nenhum número.","Os filtros agora ficam recolhidos atrás do botão Filtros, ao lado da busca — a lista de contas chega mais cedo na tela."],"103":["O assistente agora responde perguntas sobre suas contas: pergunte “qual meu saldo?”, “o que vence essa semana?”, “quando vence a internet?” ou “já paguei a moto?” e ele responde com os números do painel. Lançar contas continua do mesmo jeito."]}/*NOVIDADES_FIM*/;
       var UPD_KEY = "dmf.upd.v1";
       var updVerificando = false;
       var updAberto = false;
@@ -7400,7 +7400,7 @@
         $("assistant-fab").classList.add("hidden");
         if (!assistenteSaudou) {
           assistenteSaudou = true;
-          msgAssistente("bot", "Oi! Sou o Muse, seu assistente aqui no painel. Escreva ou toque no microfone e fale o que quer adicionar — por exemplo: “Internet R$ 99,90 dia 20 fixa”, “Salário R$ 5.000 dia 5” ou “TV R$ 2.400 em 12x dia 15”. Eu mostro o que entendi antes de lançar, para você confirmar.");
+          msgAssistente("bot", "Oi! Sou o Muse, seu assistente aqui no painel. Pode me perguntar sobre suas contas — “qual meu saldo?”, “o que vence essa semana?”, “já paguei a moto?” — ou pedir um lançamento: “Internet R$ 99,90 dia 20 fixa”, “Salário R$ 5.000 dia 5”. Escreva ou toque no microfone e fale. Antes de lançar, eu mostro o que entendi para você confirmar.");
         }
         setTimeout(function () { $("assistant-input").focus(); }, 40);
       }
@@ -7615,27 +7615,683 @@
         });
       }
 
-      function responderResumoAssistente(t) {
-        var lista = ocorrenciasDoMes(mesVisivel).filter(function (oc) { return visivelParaMim(oc.conta); });
-        var totRec = 0, totDesp = 0, pago = 0, recebido = 0;
+      /* ================= assistente: perguntas sobre o painel (Build 103) ====
+         Além de lançar contas/receitas e marcar como paga, o assistente
+         responde perguntas com os dados já carregados no aparelho — sem
+         servidor e sem chave de IA externa. Os totais seguem o mesmo
+         escopo do resumo da tela (aba ativa: Minhas contas ou
+         Compartilhadas, no mês visível ou no mês citado na pergunta);
+         vencimentos e conta pelo nome usam tudo o que a pessoa pode ver,
+         como o painel de avisos. Pergunta nunca cria nem altera nada:
+         quem decide pergunta × comando é ehPerguntaAssistente, antes do
+         parser de lançamentos (que continua igual). */
+      function normPergunta(texto) {
+        return normalizarBusca(texto).replace(/[?!.,;:()"]/g, " ").replace(/\s+/g, " ").trim();
+      }
+      var MESES_PERGUNTA = { janeiro: 1, fevereiro: 2, marco: 3, abril: 4, maio: 5, junho: 6, julho: 7, agosto: 8, setembro: 9, outubro: 10, novembro: 11, dezembro: 12 };
+      function mesDaPergunta(n) {
+        if (/\bmes (passado|anterior)\b/.test(n)) return somarMeses(mesVisivel, -1);
+        if (/\bmes (que vem|seguinte)\b|\bproximo mes\b/.test(n)) return somarMeses(mesVisivel, 1);
+        var m = n.match(/\b(janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\b(?:\s+de)?\s*(\d{4})?/);
+        if (m) {
+          var ano = m[2] ? Number(m[2]) : Number(mesVisivel.split("-")[0]);
+          return ano + "-" + String(MESES_PERGUNTA[m[1]]).padStart(2, "0");
+        }
+        return mesVisivel;
+      }
+      function mesCitadoNaPergunta(n) {
+        return /\bmes (passado|anterior|que vem|seguinte)\b|\bproximo mes\b|\b(janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\b/.test(n);
+      }
+      function rotuloMesPergunta(mes) { return rotuloMes(mes).toLowerCase(); }
+      function escopoAssistente() {
+        return filtroDono === "compartilhadas" ? " nas contas compartilhadas" : "";
+      }
+      function dataCurtaAssistente(d) {
+        return ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2);
+      }
+      /* "hoje (12/12)", "amanhã (13/12)", "em 5 dias (17/12)",
+         "ontem (11/12)", "há 3 dias (09/12)" */
+      function quandoAssistente(oc) {
+        var data = dataCurtaAssistente(oc.vencimento);
+        if (oc.diasAte === 0) return "hoje (" + data + ")";
+        if (oc.diasAte === 1) return "amanhã (" + data + ")";
+        if (oc.diasAte > 1) return "em " + oc.diasAte + " dias (" + data + ")";
+        if (oc.diasAte === -1) return "ontem (" + data + ")";
+        return "há " + (-oc.diasAte) + " dias (" + data + ")";
+      }
+      function itemListaAssistente(oc) {
+        return "“" + oc.conta.nome + "” (" + fmtBRL.format(Number(oc.conta.valor) || 0) + ", " + dataCurtaAssistente(oc.vencimento) + ")";
+      }
+      function listarAssistente(ocs, max) {
+        var partes = ocs.slice(0, max).map(itemListaAssistente);
+        if (ocs.length > max) partes.push("e mais " + (ocs.length - max) + (ocs.length - max === 1 ? " conta" : " contas"));
+        return partes.join("; ");
+      }
+      /* totais do mês no escopo da tela (aba ativa), iguais aos do resumo */
+      function totaisAssistente(mes) {
+        var t = { mes: mes, lista: [], despesas: [], receitas: [], totDesp: 0, totRec: 0, pago: 0, recebido: 0, pagas: 0, recebidas: 0, vencidas: 0, vencidasTotal: 0 };
+        ocorrenciasDoMes(mes).forEach(function (oc) {
+          if (!pertenceAba(oc.conta)) return;
+          var v = Number(oc.conta.valor) || 0;
+          t.lista.push(oc);
+          if (oc.receita) {
+            t.receitas.push(oc); t.totRec += v;
+            if (oc.pago) { t.recebido += v; t.recebidas++; }
+          } else {
+            t.despesas.push(oc); t.totDesp += v;
+            if (oc.pago) { t.pago += v; t.pagas++; }
+            if (oc.atrasada) { t.vencidas++; t.vencidasTotal += v; }
+          }
+        });
+        t.faltaPagar = t.totDesp - t.pago;
+        t.faltaReceber = t.totRec - t.recebido;
+        t.saldo = t.totRec - t.totDesp;
+        t.realizado = t.recebido - t.pago;
+        return t;
+      }
+      /* ---------- busca de conta pelo nome dentro da pergunta ---------- */
+      var PARADAS_NOME = { conta: 1, receita: 1, despesa: 1, de: 1, da: 1, do: 1, das: 1, dos: 1, e: 1, mes: 1, minha: 1, meu: 1 };
+      var SINONIMOS_NOME = [
+        ["luz", "energia", "eletrica", "eletricidade"],
+        ["agua", "saneamento"],
+        ["internet", "wifi"],
+        ["celular", "telefone"],
+        ["gas", "botijao"],
+        ["mercado", "supermercado"],
+        ["cartao", "credito"]
+      ];
+      function tokensNomeAssistente(nome) {
+        return normalizarBusca(nome).split(/[^a-z0-9]+/).filter(function (w) {
+          return w.length >= 3 && !PARADAS_NOME[w];
+        });
+      }
+      /* pontua cada conta visível do mês contra as palavras da pergunta:
+         nome inteiro na frase vale mais; palavra do nome presente vale
+         proporcional; sinônimo (luz = energia) vale menos que a palavra
+         literal. Devolve só as que passam do corte, melhor primeiro. */
+      function buscarContasPergunta(n, mes) {
+        var palavras = {};
+        n.split(" ").forEach(function (w) { if (w) palavras[w] = 1; });
+        var achadas = [];
+        ocorrenciasDoMes(mes).forEach(function (oc) {
+          if (!visivelParaMim(oc.conta)) return;
+          var nomeN = normalizarBusca(oc.conta.nome || "").trim();
+          var toks = tokensNomeAssistente(oc.conta.nome);
+          var score = 0;
+          if (nomeN && (" " + n + " ").indexOf(" " + nomeN + " ") >= 0) {
+            score = 100;
+          } else if (toks.length) {
+            var casa = 0;
+            toks.forEach(function (tk) {
+              if (palavras[tk]) { casa += 1; return; }
+              for (var i = 0; i < SINONIMOS_NOME.length; i++) {
+                var grupo = SINONIMOS_NOME[i];
+                if (grupo.indexOf(tk) < 0) continue;
+                for (var j = 0; j < grupo.length; j++) {
+                  if (palavras[grupo[j]]) { casa += 0.6; return; }
+                }
+              }
+            });
+            if (casa > 0) score = Math.round(80 * casa / toks.length);
+          }
+          if (score >= 40) achadas.push({ oc: oc, score: score });
+        });
+        achadas.sort(function (a, b) {
+          if (b.score !== a.score) return b.score - a.score;
+          return String(a.oc.conta.nome || "").localeCompare(String(b.oc.conta.nome || ""));
+        });
+        return achadas;
+      }
+      /* sobra da pergunta depois de tirar as palavras da intenção —
+         é o nome que a pessoa procurou, para a resposta de "não achei" */
+      function restoPergunta(n) {
+        var s = " " + n + " ";
+        var frases = ["quando vai vencer", "quanto", "qual", "quais", "quando", "quem", "como", "quando vence", "quando recebo", "que dia vence", "qual o valor", "quanto custa", "quanto vale", "quanto sai", "quanto e", "ja paguei", "ja recebi", "quem pagou", "quem recebeu", "quem marcou", "esta paga", "esta pago", "ta paga", "ta pago", "foi paga", "foi pago", "me fala", "me diz", "me mostra", "por favor", "mes passado", "mes anterior", "mes que vem", "proximo mes", "esse mes", "este mes", "cade", "onde esta", "valor", "vencimento", "vence", "paga", "pago", "conta", "receita", "despesa", "minha", "meu", "dia", "mes", "atual", "de", "da", "do", "das", "dos", "a", "o", "as", "os", "em", "no", "na"];
+        frases.forEach(function (f) {
+          s = s.split(" " + f + " ").join(" ");
+        });
+        s = s.replace(/\b(janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\b/g, " ");
+        s = s.replace(/\b\d+\b/g, " ");
+        return s.replace(/\s+/g, " ").trim();
+      }
+      function quemPagouAssistente(oc) {
+        var pg = pagamentos[oc.conta.id + "|" + oc.mes];
+        if (!pg || typeof pg !== "object") return { quem: "", quando: "" };
+        var dataPg = pg.pagoEm && typeof pg.pagoEm.toDate === "function" ? pg.pagoEm.toDate() : null;
+        return {
+          quem: pg.pagoPorNome || "",
+          quando: dataPg ? dataCurtaAssistente(dataPg) : ""
+        };
+      }
+      function statusContaAssistente(oc) {
+        if (oc.pago) {
+          var q = quemPagouAssistente(oc);
+          return (oc.receita ? "já foi recebida" : "já está paga")
+            + (q.quem ? " por " + q.quem : "")
+            + (q.quando ? " em " + q.quando : "");
+        }
+        if (oc.atrasada) return "está vencida " + quandoAssistente(oc);
+        return "ainda está pendente";
+      }
+      function tipoContaAssistente(oc) {
+        var c = oc.conta;
+        var partes = [];
+        if (c.tipo === "fixa") partes.push("é fixa, todo mês");
+        else if (c.tipo === "parcelada" && oc.parcela) partes.push("parcela " + oc.parcela + " de " + Number(c.parcelasTotal || 0));
+        else if (c.tipo === "unica") partes.push("é única, só neste mês");
+        if (compartilhadaDe(c)) partes.push("compartilhada");
+        return partes.length ? " (" + partes.join(", ") + ")" : "";
+      }
+      /* responde sobre uma conta nomeada; tipo: valor|quando|status|quem|geral */
+      function responderContaNomeada(oc, tipo) {
+        var c = oc.conta;
+        var valor = fmtBRL.format(Number(c.valor) || 0);
+        var nome = "“" + c.nome + "”";
+        if (tipo === "quem") {
+          if (!oc.pago) {
+            msgAssistente("bot", "Ninguém ainda: " + nome + " (" + valor + ") ainda não foi " + (oc.receita ? "recebida" : "paga") + " em " + rotuloMesPergunta(oc.mes) + " — " + (oc.receita ? "recebe " : "vence ") + quandoAssistente(oc) + ".");
+          } else {
+            var q = quemPagouAssistente(oc);
+            if (q.quem) msgAssistente("bot", "Quem " + (oc.receita ? "recebeu" : "pagou") + " " + nome + " foi " + q.quem + (q.quando ? ", em " + q.quando : "") + " (" + valor + ", " + rotuloMesPergunta(oc.mes) + ").");
+            else msgAssistente("bot", nome + " (" + valor + ") está marcada como " + (oc.receita ? "recebida" : "paga") + " em " + rotuloMesPergunta(oc.mes) + ", mas não tem registro de quem marcou.");
+          }
+          return;
+        }
+        if (tipo === "status") {
+          msgAssistente("bot", (oc.pago ? "Sim — " : "Ainda não — ") + nome + " (" + valor + ", " + rotuloMesPergunta(oc.mes) + ") " + statusContaAssistente(oc)
+            + (oc.pago || oc.atrasada ? "." : "; " + (oc.receita ? "recebe " : "vence ") + quandoAssistente(oc) + "."));
+          return;
+        }
+        if (tipo === "quando") {
+          var verbo = oc.receita
+            ? (oc.diasAte < 0 && !oc.pago ? "era para receber " : "recebe ")
+            : (oc.diasAte < 0 && !oc.pago ? "venceu " : "vence ");
+          msgAssistente("bot", nome + " " + verbo + quandoAssistente(oc) + " — " + valor + ", " + statusContaAssistente(oc) + tipoContaAssistente(oc) + ".");
+          return;
+        }
+        msgAssistente("bot", nome + " é " + valor + " em " + rotuloMesPergunta(oc.mes) + ": " + (oc.receita ? "recebe " : "vence ") + quandoAssistente(oc) + " e " + statusContaAssistente(oc) + tipoContaAssistente(oc) + ".");
+      }
+      function naoAchouContaAssistente(resto, mes) {
+        /* a conta pode existir fora do mês perguntado (única de outro mês,
+           fixa que ainda não começou): avisa onde ela está em vez de só
+           dizer que não achou */
+        var alvo = resto ? tokensNomeAssistente(resto) : [];
+        var fora = null;
+        if (alvo.length) {
+          contas.forEach(function (c) {
+            if (fora || !visivelParaMim(c)) return;
+            var toks = tokensNomeAssistente(c.nome);
+            var casa = alvo.every(function (tk) { return toks.indexOf(tk) >= 0; });
+            if (casa) fora = c;
+          });
+        }
+        if (fora) {
+          var onde = "";
+          if (fora.tipo === "unica" && fora.mes) onde = " Ela está em " + rotuloMesPergunta(fora.mes) + " (" + fmtBRL.format(Number(fora.valor) || 0) + ", dia " + (Number(fora.dia) || 1) + ").";
+          else if (fora.mesInicio && fora.mesInicio > mes) onde = " Ela começa em " + rotuloMesPergunta(fora.mesInicio) + " (" + fmtBRL.format(Number(fora.valor) || 0) + ", dia " + (Number(fora.dia) || 1) + ").";
+          else if (fora.tipo === "parcelada" && fora.mesInicio) onde = " As parcelas vão de " + rotuloMesPergunta(fora.mesInicio) + " por " + Number(fora.parcelasTotal || 0) + " meses (" + fmtBRL.format(Number(fora.valor) || 0) + " por mês).";
+          msgAssistente("bot", "Não achei “" + fora.nome + "” em " + rotuloMesPergunta(mes) + "." + onde);
+          return;
+        }
+        msgAssistente("bot", "Não encontrei nenhuma conta com “" + (resto || "?") + "” em " + rotuloMesPergunta(mes) + ". Confira o nome na lista do painel — ou pergunte “o que vence essa semana?” que eu listo as próximas.");
+      }
+      /* resolve a conta nomeada da pergunta: responde e devolve true;
+         ambígua lista as parecidas; não achada avisa sem inventar */
+      function responderNomeadaAssistente(n, mes, tipo) {
+        var achadas = buscarContasPergunta(n, mes);
+        if (!achadas.length) {
+          naoAchouContaAssistente(restoPergunta(n), mes);
+          return true;
+        }
+        var top = achadas[0];
+        var empatadas = achadas.filter(function (a) { return top.score - a.score <= 10; });
+        if (empatadas.length > 1) {
+          msgAssistente("bot", "Encontrei mais de uma conta parecida em " + rotuloMesPergunta(mes) + ": "
+            + listarAssistente(empatadas.map(function (a) { return a.oc; }), 6)
+            + ". Qual delas você quer saber? Fale o nome mais completo.");
+          return true;
+        }
+        responderContaNomeada(top.oc, tipo);
+        return true;
+      }
+      function temContaNomeada(n, mes) {
+        return buscarContasPergunta(n, mes).length > 0;
+      }
+      /* ---------- categorias e tipos ---------- */
+      var SINONIMOS_CATEGORIA = [
+        { cats: ["Alimentação"], palavras: ["alimentacao", "mercado", "supermercado", "feira", "comida", "acougue"] },
+        { cats: ["Transporte"], palavras: ["transporte", "gasolina", "combustivel", "uber", "onibus", "estacionamento"] },
+        { cats: ["Saúde"], palavras: ["saude", "farmacia", "remedio", "medico", "dentista"] },
+        { cats: ["Moradia"], palavras: ["moradia"] },
+        { cats: ["Contas da casa"], palavras: ["contas da casa"] },
+        { cats: ["Assinaturas"], palavras: ["assinatura", "assinaturas", "streaming"] },
+        { cats: ["Educação"], palavras: ["educacao", "escola", "curso", "faculdade"] },
+        { cats: ["Lazer"], palavras: ["lazer", "cinema", "viagem"] },
+        { cats: ["Pix"], palavras: ["pix"] }
+      ];
+      function categoriasDaPergunta(n, mes) {
+        /* "gastei com casa" = moradia + contas da casa */
+        if (/\bgastei\b|\bgasto\b/.test(n) && /\bcasa\b/.test(n) && !/contas da casa/.test(n)) {
+          return ["Moradia", "Contas da casa"];
+        }
+        for (var i = 0; i < SINONIMOS_CATEGORIA.length; i++) {
+          var s = SINONIMOS_CATEGORIA[i];
+          for (var j = 0; j < s.palavras.length; j++) {
+            if (new RegExp("\\b" + s.palavras[j] + "\\b").test(n)) return s.cats;
+          }
+        }
+        /* categoria personalizada presente no mês, citada pelo nome */
+        var presentes = {};
+        totaisAssistente(mes).despesas.forEach(function (oc) { presentes[categoriaDe(oc.conta)] = 1; });
+        var nomes = Object.keys(presentes);
+        for (var k = 0; k < nomes.length; k++) {
+          var nomeN = normalizarBusca(nomes[k]).trim();
+          if (nomeN.length >= 3 && (" " + n + " ").indexOf(" " + nomeN + " ") >= 0) return [nomes[k]];
+        }
+        return null;
+      }
+      function responderCategoriaAssistente(cats, mes) {
+        var t = totaisAssistente(mes);
+        var lista = t.despesas.filter(function (oc) { return cats.indexOf(categoriaDe(oc.conta)) >= 0; });
+        var rotulo = cats.join(" + ");
+        if (!lista.length) {
+          msgAssistente("bot", "Não tem nenhuma conta de " + rotulo + " em " + rotuloMesPergunta(mes) + escopoAssistente() + ".");
+          return;
+        }
+        var total = 0, pago = 0;
         lista.forEach(function (oc) {
           var v = Number(oc.conta.valor) || 0;
-          if (oc.receita) { totRec += v; if (oc.pago) recebido += v; }
-          else { totDesp += v; if (oc.pago) pago += v; }
+          total += v;
+          if (oc.pago) pago += v;
         });
-        if (/saldo/.test(t)) {
-          msgAssistente("bot", "Em " + rotuloMes(mesVisivel).toLowerCase() + ", o saldo previsto é " + fmtBRL.format(totRec - totDesp) + " (receitas de " + fmtBRL.format(totRec) + " menos despesas de " + fmtBRL.format(totDesp) + ").");
-          return true;
+        lista.sort(function (a, b) { return a.dia - b.dia; });
+        msgAssistente("bot", "Em " + rotuloMesPergunta(mes) + escopoAssistente() + ", " + rotulo + " soma " + fmtBRL.format(total)
+          + " em " + lista.length + (lista.length === 1 ? " conta" : " contas")
+          + " (" + fmtBRL.format(pago) + " já pago, falta " + fmtBRL.format(total - pago) + "): "
+          + listarAssistente(lista, 6) + ".");
+      }
+      function responderTipoAssistente(n, mes) {
+        var tipo = /parcel/.test(n) ? "parcelada" : (/unica|avulsa/.test(n) ? "unica" : "fixa");
+        var rotulo = tipo === "parcelada" ? "parceladas" : (tipo === "unica" ? "únicas" : "fixas");
+        var t = totaisAssistente(mes);
+        var lista = t.despesas.filter(function (oc) { return oc.conta.tipo === tipo; });
+        if (!lista.length) {
+          msgAssistente("bot", "Você não tem contas " + rotulo + " em " + rotuloMesPergunta(mes) + escopoAssistente() + ".");
+          return;
         }
-        if (/falta|restante|a pagar/.test(t)) {
-          msgAssistente("bot", "Em " + rotuloMes(mesVisivel).toLowerCase() + ", ainda falta pagar " + fmtBRL.format(totDesp - pago) + " de " + fmtBRL.format(totDesp) + " em contas. Você já pagou " + fmtBRL.format(pago) + ".");
-          return true;
+        var total = 0, pago = 0;
+        lista.forEach(function (oc) {
+          var v = Number(oc.conta.valor) || 0;
+          total += v;
+          if (oc.pago) pago += v;
+        });
+        var extra = "";
+        if (tipo === "parcelada" && /falta|restante|total/.test(n)) {
+          var faltaParcelas = 0;
+          lista.forEach(function (oc) {
+            var v = Number(oc.conta.valor) || 0;
+            var faltam = Number(oc.conta.parcelasTotal || 0) - (oc.parcela || 1) + (oc.pago ? 0 : 1);
+            if (faltam > 0) faltaParcelas += v * faltam;
+          });
+          extra = " Somando as parcelas que ainda faltam de todas, são " + fmtBRL.format(faltaParcelas) + ".";
         }
-        if (/receb/.test(t)) {
-          msgAssistente("bot", "Em " + rotuloMes(mesVisivel).toLowerCase() + ", você já recebeu " + fmtBRL.format(recebido) + " de " + fmtBRL.format(totRec) + " em receitas.");
+        msgAssistente("bot", "Suas contas " + rotulo + " de " + rotuloMesPergunta(mes) + escopoAssistente() + " somam " + fmtBRL.format(total)
+          + " por mês, em " + lista.length + (lista.length === 1 ? " conta" : " contas")
+          + " (" + fmtBRL.format(pago) + " já pago, falta " + fmtBRL.format(total - pago) + ")." + extra);
+      }
+      /* ---------- vencimentos por período (escopo dos avisos) ---------- */
+      function ocorrenciasPeriodoAssistente(diasMin, diasMax, receita) {
+        var vistos = {}, lista = [];
+        [mesAtualStr(), somarMeses(mesAtualStr(), 1)].forEach(function (m) {
+          ocorrenciasDoMes(m).forEach(function (oc) {
+            if (!visivelParaMim(oc.conta) || oc.pago) return;
+            if (!!oc.receita !== !!receita) return;
+            if (oc.diasAte < diasMin || oc.diasAte > diasMax) return;
+            var chave = oc.conta.id + "|" + oc.mes;
+            if (vistos[chave]) return;
+            vistos[chave] = 1;
+            lista.push(oc);
+          });
+        });
+        lista.sort(function (a, b) { return a.diasAte - b.diasAte || a.dia - b.dia; });
+        return lista;
+      }
+      function proximaContaAssistente() {
+        var lista = [];
+        [mesAtualStr(), somarMeses(mesAtualStr(), 1), somarMeses(mesAtualStr(), 2)].forEach(function (m) {
+          ocorrenciasDoMes(m).forEach(function (oc) {
+            if (visivelParaMim(oc.conta) && !oc.receita && !oc.pago && oc.diasAte >= 0) lista.push(oc);
+          });
+        });
+        lista.sort(function (a, b) { return a.diasAte - b.diasAte || a.dia - b.dia; });
+        return lista.length ? lista[0] : null;
+      }
+      function vencidasAssistente(n, mes) {
+        var lista;
+        if (mesCitadoNaPergunta(n)) {
+          lista = ocorrenciasDoMes(mes).filter(function (oc) {
+            return visivelParaMim(oc.conta) && oc.atrasada;
+          });
+        } else {
+          var alertas = coletarAlertas();
+          var vistos = {};
+          lista = [];
+          alertas.vencidas.concat(alertas.avisadas.filter(function (oc) { return oc.atrasada; })).forEach(function (oc) {
+            var chave = oc.conta.id + "|" + oc.mes;
+            if (vistos[chave]) return;
+            vistos[chave] = 1;
+            lista.push(oc);
+          });
+        }
+        lista.sort(function (a, b) { return a.diasAte - b.diasAte; });
+        return lista;
+      }
+      /* ---------- pergunta × comando ---------- */
+      function ehPerguntaAssistente(texto, n) {
+        if (/^(ajuda|oi|ola|bom dia|boa tarde|boa noite|obrigado|obrigada|valeu)\b/.test(n)) return true;
+        if (/^(qual|quais|quanto|quanta|quantos|quantas|quando|quem|como|onde|cade|o que|que dia|tenho|tem alguma|tem algum|ja paguei|ja recebi|ja foi|foi paga|foi pago|esta paga|esta pago|ta paga|ta pago|to no|tou no|estou no|falta|vou receber|devo|gastei|vencidas|contas vencidas|proxima conta|proximo vencimento|maior conta|menor conta|meu saldo|saldo|resumo|contas fixas|minhas contas)\b/.test(n)) return true;
+        if (/\b(no vermelho|como ta|como esta|como anda|me fala|me diz|me mostra|quero saber|sabe me dizer|o que voce sabe|o que voce faz|ja foi paga|ja foi pago|esta paga|esta pago|ta paga|ta pago|foi paga|foi pago|vence quando|quanto gastei|quanto paguei|quanto recebi)\b/.test(n)) return true;
+        if (/^(paguei|recebi)\b/.test(n) && /\bquanto\b/.test(n)) return true;
+        if (/\?\s*$/.test(texto)) {
+          /* imperativo continua comando mesmo com "?": "marcar a luz
+             como paga?" e lançamento com valor: "internet 99 dia 20?" */
+          if (/^(marcar|baixar|quitar|dar baixa|adiciona|adicionar|cria|criar|lanca|lancar|coloca|colocar)\b/.test(n)) return false;
+          if (/\d/.test(n) && !/^(paguei|recebi)\b/.test(n)) return false;
           return true;
         }
         return false;
+      }
+      function ajudaAssistente() {
+        msgAssistente("bot", "Posso responder perguntas com os dados do painel e também lançar contas. Pergunte, por exemplo: “Qual meu saldo?”, “Como tá o mês?”, “Quanto falta pagar?”, “O que vence hoje / amanhã / essa semana?”, “Tenho conta vencida?”, “Qual a próxima conta?”, “Quando vence a internet?”, “Quanto é a conta de luz?”, “Quanto gastei com mercado?”, “Qual minha maior conta?”, “Quanto são minhas contas fixas?”, “Já paguei a moto?”, “Quem pagou o aluguel?”, “Quanto recebi esse mês?”, “Esse mês tá mais caro que o mês passado?”. Também pode citar o mês: “Qual o saldo do mês passado?”. Para lançar, diga nome, valor e dia — “Internet R$ 99,90 dia 20 fixa”, “Salário R$ 5.000 dia 5” — e para marcar como paga: “Paguei a conta de luz”. Antes de lançar eu mostro o que entendi, para você confirmar.");
+      }
+      /* responde a pergunta (n já normalizado, sem acento); sempre
+         responde alguma coisa — quando não entende, diz isso e sugere
+         exemplos, sem inventar número */
+      function responderPerguntaAssistente(n) {
+        if (/^(ajuda|como (uso|funciona)|o que (voce|vc) (faz|sabe))/.test(n) || /\bo que voce sabe fazer\b/.test(n)) {
+          ajudaAssistente();
+          return;
+        }
+        if (/^(oi|ola|bom dia|boa tarde|boa noite)\b/.test(n) && n.split(" ").length <= 4) {
+          msgAssistente("bot", "Oi! Pode perguntar sobre suas contas — por exemplo “qual meu saldo?” ou “o que vence essa semana?” — ou pedir um lançamento, como “Internet R$ 99,90 dia 20 fixa”.");
+          return;
+        }
+        if (/^(obrigado|obrigada|valeu)\b/.test(n)) {
+          msgAssistente("bot", "De nada! Se precisar, é só perguntar ou pedir um lançamento.");
+          return;
+        }
+        var mes = mesDaPergunta(n);
+        var t = totaisAssistente(mes);
+        var rotuloMesTxt = rotuloMesPergunta(mes);
+
+        /* comparação com o mês passado */
+        if (/\bmes (passado|anterior)\b/.test(n) && /mais caro|mais barato|compar|diferenca|gastei mais|gastei menos|aumentou|diminuiu|mais que|menos que/.test(n)) {
+          var anterior = totaisAssistente(somarMeses(mesVisivel, -1));
+          var atual = totaisAssistente(mesVisivel);
+          if (!anterior.despesas.length && !atual.despesas.length) {
+            msgAssistente("bot", "Não tem despesas registradas em " + rotuloMesPergunta(mesVisivel) + " nem em " + rotuloMesPergunta(somarMeses(mesVisivel, -1)) + escopoAssistente() + " para comparar.");
+            return;
+          }
+          var diff = atual.totDesp - anterior.totDesp;
+          var pct = anterior.totDesp > 0 ? Math.round(Math.abs(diff) / anterior.totDesp * 100) : null;
+          var frase = diff > 0
+            ? "tá mais caro: " + fmtBRL.format(diff) + " a mais" + (pct !== null ? " (" + pct + "%)" : "")
+            : diff < 0
+              ? "tá mais barato: " + fmtBRL.format(-diff) + " a menos" + (pct !== null ? " (" + pct + "%)" : "")
+              : "tá igualzinho";
+          msgAssistente("bot", "Em despesas" + escopoAssistente() + ", " + rotuloMesPergunta(mesVisivel) + " " + frase
+            + " que " + rotuloMesPergunta(somarMeses(mesVisivel, -1))
+            + " (" + fmtBRL.format(atual.totDesp) + " contra " + fmtBRL.format(anterior.totDesp) + ")."
+            + " O saldo previsto é " + fmtBRL.format(atual.saldo) + " neste mês e foi " + fmtBRL.format(anterior.saldo) + " no passado.");
+          return;
+        }
+
+        /* quem pagou/recebeu uma conta */
+        if (/^quem (pagou|recebeu|marcou)\b/.test(n)) {
+          responderNomeadaAssistente(n, mes, "quem");
+          return;
+        }
+
+        /* conta nomeada: quando vence / quanto é / já paguei — só quando
+           a pergunta não é um total genérico ("quanto falta pagar?") */
+        var genericoTotal = /\b(saldo|vermelho|resumo|maior|menor)\b/.test(n)
+          || /como (ta|esta|anda)/.test(n)
+          || /^(o que|quais)\b/.test(n)
+          || /quantas contas|quantos lancamentos/.test(n);
+        var perguntaNomeada = null;
+        if (/quando (vence|vai vencer|recebo|recebe)|que dia vence|vencimento d|vence quando/.test(n)) perguntaNomeada = "quando";
+        else if (/\bja (paguei|recebi)\b|\b(foi|esta|ta) (paga|pago|recebida|recebido)\b/.test(n)) perguntaNomeada = "status";
+        else if (/quanto (custa|vale|sai)|qual (o )?valor|valor d|quanto e (a|o|essa|esse)\b/.test(n)) perguntaNomeada = "valor";
+        else if (/^(cade|onde esta)\b/.test(n)) perguntaNomeada = "geral";
+        if (perguntaNomeada && !genericoTotal && !(/\bquanto\b/.test(n) && !temContaNomeada(n, mes))) {
+          if (/\b(tudo|todas|todos)\b/.test(n) && perguntaNomeada === "status") {
+            msgAssistente("bot", t.faltaPagar > 0
+              ? "Ainda não tudo: em " + rotuloMesTxt + escopoAssistente() + " falta pagar " + fmtBRL.format(t.faltaPagar) + " (" + (t.despesas.length - t.pagas) + " de " + t.despesas.length + " contas pendentes). Você já pagou " + fmtBRL.format(t.pago) + "."
+              : "Sim, tudo pago em " + rotuloMesTxt + escopoAssistente() + ": " + fmtBRL.format(t.pago) + " em " + t.pagas + (t.pagas === 1 ? " conta" : " contas") + ".");
+            return;
+          }
+          responderNomeadaAssistente(n, mes, perguntaNomeada);
+          return;
+        }
+
+        /* vencimentos de hoje/amanhã/essa semana */
+        var periodo = null;
+        if (/\bhoje\b/.test(n)) periodo = { min: 0, max: 0, rotulo: "hoje" };
+        else if (/\bamanha\b/.test(n)) periodo = { min: 1, max: 1, rotulo: "amanhã" };
+        else if (/\b(essa|esta) semana\b|proximos (7 )?dias/.test(n)) periodo = { min: 0, max: 6, rotulo: "nos próximos 7 dias" };
+        if (periodo && /vence|vencendo|vencimento|conta|pagar|receb|tem/.test(n) && !temContaNomeada(n, mesAtualStr())) {
+          var ehReceita = /\breceb/.test(n) && !/pagar|vence/.test(n);
+          var listaPeriodo = ocorrenciasPeriodoAssistente(periodo.min, periodo.max, ehReceita);
+          var totalPeriodo = listaPeriodo.reduce(function (s, oc) { return s + (Number(oc.conta.valor) || 0); }, 0);
+          if (!listaPeriodo.length) {
+            var prox = ehReceita ? null : proximaContaAssistente();
+            msgAssistente("bot", "Nenhuma " + (ehReceita ? "receita para receber" : "conta vence") + " " + periodo.rotulo + "."
+              + (prox ? " A próxima é " + itemListaAssistente(prox) + ", " + quandoAssistente(prox) + "." : ""));
+          } else {
+            msgAssistente("bot", (ehReceita ? "Para receber " : "Vence ") + periodo.rotulo + ": " + listarAssistente(listaPeriodo, 8)
+              + ". Total: " + fmtBRL.format(totalPeriodo) + ".");
+          }
+          return;
+        }
+        /* "a internet vence hoje?" — conta nomeada com período */
+        if (periodo && /vence|vencendo/.test(n) && temContaNomeada(n, mesAtualStr())) {
+          responderNomeadaAssistente(n, mesAtualStr(), "quando");
+          return;
+        }
+
+        /* vencidas / atrasadas */
+        if (/\bvencid|\batrasad|em atraso/.test(n) && !/^(a|o) /.test(n)) {
+          var vencidas = vencidasAssistente(n, mes);
+          if (!vencidas.length) {
+            msgAssistente("bot", "Nenhuma conta vencida" + (mesCitadoNaPergunta(n) ? " em " + rotuloMesTxt : "") + ". Tudo em dia por aqui.");
+          } else {
+            var totalVencidas = vencidas.reduce(function (s, oc) { return s + (Number(oc.conta.valor) || 0); }, 0);
+            msgAssistente("bot", "Você tem " + vencidas.length + (vencidas.length === 1 ? " conta vencida" : " contas vencidas")
+              + (mesCitadoNaPergunta(n) ? " em " + rotuloMesTxt : "")
+              + ", somando " + fmtBRL.format(totalVencidas) + ": " + listarAssistente(vencidas, 8) + ".");
+          }
+          return;
+        }
+
+        /* próxima conta */
+        if (/proxima conta|proximo vencimento|vence primeiro|conta mais proxima/.test(n)) {
+          var proxima = proximaContaAssistente();
+          var qtdVencidas = vencidasAssistente(n, mes).length;
+          if (!proxima) {
+            msgAssistente("bot", "Não tem nenhuma conta pendente chegando nos próximos meses." + (qtdVencidas ? " Mas atenção: há " + qtdVencidas + (qtdVencidas === 1 ? " conta vencida" : " contas vencidas") + " para trás." : ""));
+          } else {
+            msgAssistente("bot", "A próxima conta é " + itemListaAssistente(proxima) + ", que vence " + quandoAssistente(proxima) + "."
+              + (qtdVencidas ? " E atenção: há " + qtdVencidas + (qtdVencidas === 1 ? " conta vencida" : " contas vencidas") + " para trás." : ""));
+          }
+          return;
+        }
+
+        /* avisos marcados */
+        if (/\baviso|avisada|avisado/.test(n)) {
+          var avisadas = coletarAlertas().avisadas;
+          if (!avisadas.length) msgAssistente("bot", "Nenhuma conta está avisada no momento.");
+          else msgAssistente("bot", "Contas avisadas: " + listarAssistente(avisadas, 8) + ".");
+          return;
+        }
+
+        /* maior / menor conta */
+        if (/\b(maior|menor)\b/.test(n)) {
+          var querReceita = /receita|salario|ganho/.test(n);
+          var base = querReceita ? t.receitas : t.despesas;
+          if (!base.length) {
+            msgAssistente("bot", "Não tem " + (querReceita ? "receitas" : "contas") + " em " + rotuloMesTxt + escopoAssistente() + ".");
+            return;
+          }
+          var ordenadas = base.slice().sort(function (a, b) {
+            var va = Number(a.conta.valor) || 0, vb = Number(b.conta.valor) || 0;
+            return /\bmenor\b/.test(n) ? va - vb : vb - va;
+          });
+          var destaque = ordenadas[0];
+          var totalBase = querReceita ? t.totRec : t.totDesp;
+          var pctBase = totalBase > 0 ? Math.round((Number(destaque.conta.valor) || 0) / totalBase * 100) : 0;
+          msgAssistente("bot", "Sua " + (/\bmenor\b/.test(n) ? "menor" : "maior") + " " + (querReceita ? "receita" : "conta") + " de " + rotuloMesTxt + escopoAssistente()
+            + " é " + itemListaAssistente(destaque) + " — " + pctBase + "% " + (querReceita ? "das receitas" : "das despesas") + " do mês, e " + statusContaAssistente(destaque) + ".");
+          return;
+        }
+
+        /* contas fixas / parceladas / únicas (total) */
+        if (/\bfixas?\b|\bparcelad|\bparcelas\b|\bunicas?\b/.test(n) && /quanto|total|soma|minhas|tenho|quais|sao/.test(n)) {
+          responderTipoAssistente(n, mes);
+          return;
+        }
+
+        /* categoria: "quanto gastei com mercado/casa/transporte?" */
+        var cats = categoriasDaPergunta(n, mes);
+        if (cats && (/gastei|gasto|quanto|total|soma|categoria/.test(n))) {
+          responderCategoriaAssistente(cats, mes);
+          return;
+        }
+        if (/gastei|gasto/.test(n) && /\bcom\b/.test(n)) {
+          /* sem categoria conhecida: soma as contas com esse nome */
+          var termo = n.split(/\bcom\b/).pop().replace(/\b(esse|este|no|na|em|mes|atual)\b/g, " ").replace(/\s+/g, " ").trim();
+          termo = termo.replace(/\b(janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\b/g, "").trim();
+          if (termo) {
+            var porNome = t.despesas.filter(function (oc) {
+              return normalizarBusca(oc.conta.nome).indexOf(termo) >= 0;
+            });
+            if (porNome.length) {
+              var totalNome = porNome.reduce(function (s, oc) { return s + (Number(oc.conta.valor) || 0); }, 0);
+              msgAssistente("bot", "Em " + rotuloMesTxt + escopoAssistente() + ", “" + termo + "” soma " + fmtBRL.format(totalNome)
+                + " em " + porNome.length + (porNome.length === 1 ? " conta" : " contas") + ": " + listarAssistente(porNome, 6) + ".");
+              return;
+            }
+            msgAssistente("bot", "Não achei conta de “" + termo + "” em " + rotuloMesTxt + escopoAssistente() + ".");
+            return;
+          }
+        }
+
+        /* quantas contas */
+        if (/quantas contas|quantos lancamentos|numero de contas/.test(n)) {
+          msgAssistente("bot", "Em " + rotuloMesTxt + escopoAssistente() + " você tem " + t.despesas.length
+            + (t.despesas.length === 1 ? " conta" : " contas") + " (" + t.pagas + (t.pagas === 1 ? " paga" : " pagas")
+            + ", " + (t.despesas.length - t.pagas) + " pendentes"
+            + (t.vencidas ? ", " + t.vencidas + (t.vencidas === 1 ? " vencida" : " vencidas") : "")
+            + ") e " + t.receitas.length + (t.receitas.length === 1 ? " receita" : " receitas") + ".");
+          return;
+        }
+
+        /* listas: o que já paguei / o que falta pagar */
+        if (/^(o que|quais|lista)/.test(n) && /(ja paguei|pagas|paguei)/.test(n)) {
+          var pagasLista = t.despesas.filter(function (oc) { return oc.pago; }).sort(function (a, b) { return a.dia - b.dia; });
+          if (!pagasLista.length) msgAssistente("bot", "Você ainda não pagou nenhuma conta em " + rotuloMesTxt + escopoAssistente() + ".");
+          else msgAssistente("bot", "Já pago em " + rotuloMesTxt + escopoAssistente() + " (" + fmtBRL.format(t.pago) + "): " + listarAssistente(pagasLista, 8) + ".");
+          return;
+        }
+        if (/^(o que|quais|lista)/.test(n) && /(falta|pendente|a pagar)/.test(n)) {
+          var pendentesLista = t.despesas.filter(function (oc) { return !oc.pago; }).sort(function (a, b) { return a.dia - b.dia; });
+          if (!pendentesLista.length) msgAssistente("bot", "Nada pendente em " + rotuloMesTxt + escopoAssistente() + " — tudo pago (" + fmtBRL.format(t.pago) + ").");
+          else msgAssistente("bot", "Falta pagar em " + rotuloMesTxt + escopoAssistente() + " (" + fmtBRL.format(t.faltaPagar) + "): " + listarAssistente(pendentesLista, 8) + ".");
+          return;
+        }
+
+        /* no vermelho? */
+        if (/vermelho|negativo|no azul/.test(n)) {
+          if (t.saldo < 0) {
+            msgAssistente("bot", "Tá no vermelho sim: o saldo previsto de " + rotuloMesTxt + escopoAssistente() + " é " + fmtBRL.format(t.saldo)
+              + " — as despesas (" + fmtBRL.format(t.totDesp) + ") passam as receitas (" + fmtBRL.format(t.totRec) + ") em " + fmtBRL.format(-t.saldo) + ".");
+          } else {
+            msgAssistente("bot", "Não tá no vermelho: o saldo previsto de " + rotuloMesTxt + escopoAssistente() + " é " + fmtBRL.format(t.saldo)
+              + " (receitas de " + fmtBRL.format(t.totRec) + " menos despesas de " + fmtBRL.format(t.totDesp) + ")."
+              + (t.realizado < 0 ? " Só cuidado: até agora você pagou " + fmtBRL.format(t.pago) + " e recebeu " + fmtBRL.format(t.recebido) + ", então o realizado está em " + fmtBRL.format(t.realizado) + " até entrarem as receitas que faltam (" + fmtBRL.format(t.faltaReceber) + ")." : ""));
+          }
+          return;
+        }
+
+        /* saldo / resumo / como tá o mês / fechar o mês */
+        if (/\bsaldo\b|como (ta|esta|anda)|resumo|situacao|balanco|fechar o mes|fecha o mes|sobra|sobrar/.test(n)) {
+          if (!t.lista.length) {
+            msgAssistente("bot", "Em " + rotuloMesTxt + escopoAssistente() + " ainda não tem nenhuma conta nem receita lançada, então o saldo é " + fmtBRL.format(0) + ".");
+            return;
+          }
+          msgAssistente("bot", "Saldo previsto de " + rotuloMesTxt + escopoAssistente() + ": " + fmtBRL.format(t.saldo)
+            + " (receitas de " + fmtBRL.format(t.totRec) + " menos despesas de " + fmtBRL.format(t.totDesp) + ")."
+            + " Até agora: recebeu " + fmtBRL.format(t.recebido) + ", pagou " + fmtBRL.format(t.pago)
+            + "; falta receber " + fmtBRL.format(t.faltaReceber) + " e falta pagar " + fmtBRL.format(t.faltaPagar) + "."
+            + (t.vencidas ? " Atenção: " + t.vencidas + (t.vencidas === 1 ? " conta vencida" : " contas vencidas") + " somando " + fmtBRL.format(t.vencidasTotal) + "." : ""));
+          return;
+        }
+
+        /* falta pagar (total) */
+        if (/falta.*pagar|a pagar|quanto.*(devo|devendo)|^devo\b/.test(n)) {
+          if (temContaNomeada(n, mes) && !/^quanto (falta|devo)/.test(n)) {
+            responderNomeadaAssistente(n, mes, "status");
+            return;
+          }
+          msgAssistente("bot", t.faltaPagar > 0
+            ? "Em " + rotuloMesTxt + escopoAssistente() + ", ainda falta pagar " + fmtBRL.format(t.faltaPagar) + " de " + fmtBRL.format(t.totDesp) + " em contas (" + (t.despesas.length - t.pagas) + " pendentes). Você já pagou " + fmtBRL.format(t.pago) + "."
+            : "Nada: em " + rotuloMesTxt + escopoAssistente() + " está tudo pago (" + fmtBRL.format(t.pago) + " em " + t.pagas + (t.pagas === 1 ? " conta" : " contas") + ").");
+          return;
+        }
+
+        /* já paguei (total) */
+        if (/quanto.*(ja )?paguei|paguei quanto|total pago/.test(n)) {
+          msgAssistente("bot", "Em " + rotuloMesTxt + escopoAssistente() + ", você já pagou " + fmtBRL.format(t.pago)
+            + " de " + fmtBRL.format(t.totDesp) + " em contas (" + t.pagas + " de " + t.despesas.length + " pagas). Falta " + fmtBRL.format(t.faltaPagar) + ".");
+          return;
+        }
+
+        /* receitas: já recebi / falta receber / vou receber */
+        if (/receb/.test(n)) {
+          if (/falta|vou receber|a receber|ainda/.test(n)) {
+            var pendentesRec = t.receitas.filter(function (oc) { return !oc.pago; }).sort(function (a, b) { return a.dia - b.dia; });
+            msgAssistente("bot", t.faltaReceber > 0
+              ? "Falta receber " + fmtBRL.format(t.faltaReceber) + " em " + rotuloMesTxt + escopoAssistente()
+                + (pendentesRec.length ? " (" + listarAssistente(pendentesRec, 6) + ")" : "")
+                + ". Você já recebeu " + fmtBRL.format(t.recebido) + " de " + fmtBRL.format(t.totRec) + "."
+              : "Nada: em " + rotuloMesTxt + escopoAssistente() + " você já recebeu tudo (" + fmtBRL.format(t.recebido) + ").");
+          } else {
+            msgAssistente("bot", "Em " + rotuloMesTxt + escopoAssistente() + ", você já recebeu " + fmtBRL.format(t.recebido)
+              + " de " + fmtBRL.format(t.totRec) + " em receitas (" + t.recebidas + " de " + t.receitas.length + "). Falta receber " + fmtBRL.format(t.faltaReceber) + ".");
+          }
+          return;
+        }
+
+        /* despesas / receitas do mês (total) */
+        if (/quanto.*(despesas|gastei|gasto)/.test(n)) {
+          msgAssistente("bot", "As despesas de " + rotuloMesTxt + escopoAssistente() + " somam " + fmtBRL.format(t.totDesp)
+            + " em " + t.despesas.length + (t.despesas.length === 1 ? " conta" : " contas")
+            + " (" + fmtBRL.format(t.pago) + " já pago, falta " + fmtBRL.format(t.faltaPagar) + ").");
+          return;
+        }
+        if (/quanto.*receitas|total de receitas/.test(n)) {
+          msgAssistente("bot", "As receitas de " + rotuloMesTxt + escopoAssistente() + " somam " + fmtBRL.format(t.totRec)
+            + " em " + t.receitas.length + (t.receitas.length === 1 ? " receita" : " receitas")
+            + " (" + fmtBRL.format(t.recebido) + " já recebido, falta " + fmtBRL.format(t.faltaReceber) + ").");
+          return;
+        }
+
+        /* conta citada de outro jeito ("me fala da academia") */
+        if (temContaNomeada(n, mes) && /conta|me fala|me diz|me mostra|qual/.test(n)) {
+          responderNomeadaAssistente(n, mes, "geral");
+          return;
+        }
+
+        msgAssistente("bot", "Essa eu não entendi — e prefiro não inventar número. Posso responder coisas como “qual meu saldo?”, “o que vence essa semana?”, “tenho conta vencida?”, “quando vence a internet?”, “quanto gastei com mercado?” e “já paguei a moto?”. Para lançar uma conta, diga nome, valor e dia: “Internet R$ 99,90 dia 20 fixa”.");
       }
 
       /* ================= assistente: marcar como paga/recebida ========
@@ -7751,11 +8407,13 @@
         if (!texto) return;
         msgAssistente("user", texto);
         var t = texto.toLowerCase();
-        if (/^(ajuda|como (uso|funciona)|o que (você|voce) (faz|sabe))/.test(t)) {
-          msgAssistente("bot", "Eu adiciono contas e receitas direto no painel. É só dizer o nome, o valor e o dia — por exemplo: “Conta de luz R$ 180 dia 10”, “Salário R$ 5.000 dia 5” ou “Geladeira R$ 3.000 em 10x dia 20”. Diga “fixa” para repetir todo mês ou “única” para só este mês. Para compartilhar a conta com a outra pessoa, fale o nome dela: “Internet da Poliane R$ 99 dia 20” — ela entra como compartilhada e aparece nos dois aparelhos; sem nome, fica só na sua aba Minhas contas. Também marco conta como paga: é só dizer “Paguei a conta de luz” ou “Marcar a internet como paga” (para receita, “Recebi o salário”). Também respondo “quanto falta pagar?” e “qual o saldo?”.");
+        /* pergunta responde com os dados do painel e nunca lança nada;
+           comando (lançar/marcar paga) segue o caminho de sempre.
+           "já paguei a moto?" é pergunta; "paguei a moto" é lançamento */
+        if (ehPerguntaAssistente(texto, normPergunta(texto))) {
+          responderPerguntaAssistente(normPergunta(texto));
           return;
         }
-        if (responderResumoAssistente(t)) return;
         /* a baixa vem antes de analisarPedido: "paguei a luz" não é
            uma conta nova, é a conta de luz sendo marcada como paga */
         var baixa = extrairBaixaAssistente(t);
@@ -7765,7 +8423,7 @@
         }
         var p = analisarPedido(texto);
         if (p.erro === "valor") {
-          msgAssistente("bot", "Não encontrei o valor no seu pedido. Tente de novo incluindo o valor — por exemplo: “Internet R$ 99,90 dia 20 fixa”.");
+          msgAssistente("bot", "Não encontrei o valor no seu pedido. Para lançar, inclua o valor — por exemplo: “Internet R$ 99,90 dia 20 fixa”. Se era uma pergunta, tente “qual meu saldo?” ou “o que vence hoje?”.");
           return;
         }
         if (p.erro) {
