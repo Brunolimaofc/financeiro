@@ -1738,6 +1738,109 @@
         #progress-bar, #toast, .btn { transition: none; }
         .btn:active { transform: none; }
       }
+
+      /* ---------- clima de Natal (Build 105) ----------
+         Enfeites discretos sobre o visual sober do painel: cordão de
+         luzinhas no topo, neve suave (canvas, para em segundo plano e
+         com prefers-reduced-motion), selo de contagem acima do resumo,
+         dourado/vermelho/verde no cartão do resumo, na barra de
+         progresso e no assistente. Nada cobre valores; contas, avisos
+         com pulso, confetes, layout compacto e offline intactos.
+         Liga/desliga: menu "..." > Clima de Natal (por aparelho). */
+      .natal-luzes {
+        display: none;
+        position: fixed; top: 0; left: 0; right: 0; height: 26px;
+        z-index: 61; pointer-events: none; overflow: hidden;
+      }
+      body.natal-on .natal-luzes { display: block; }
+      .natal-luzes::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(217, 164, 65, 0.55), transparent);
+      }
+      .natal-bulbo {
+        position: absolute; top: 0; width: 1px; height: var(--h, 10px);
+        background: color-mix(in srgb, var(--ink-2) 45%, transparent);
+        transform: translateX(-50%);
+      }
+      .natal-bulbo i {
+        position: absolute; top: 100%; left: 50%;
+        width: 8px; height: 8px; margin-left: -4px; border-radius: 999px;
+        background: radial-gradient(circle at 35% 32%, rgba(255, 255, 255, 0.95), transparent 55%), currentColor;
+        box-shadow: 0 0 7px 1px currentColor;
+      }
+      .natal-bulbo.c-vermelho { color: #e0523d; }
+      .natal-bulbo.c-dourado { color: #e8a91c; }
+      .natal-bulbo.c-verde { color: #2fae5f; }
+      .natal-bulbo.c-quente { color: #f5c86b; }
+      [data-theme="dark"] .natal-bulbo i { box-shadow: 0 0 10px 2px currentColor; }
+      @media (prefers-reduced-motion: no-preference) {
+        .natal-bulbo i { animation: natal-pisca 2.6s ease-in-out infinite alternate; animation-delay: var(--d, 0s); }
+      }
+      @keyframes natal-pisca {
+        from { opacity: 0.55; filter: brightness(0.85); }
+        to { opacity: 1; filter: brightness(1.2); }
+      }
+      #natal-neve {
+        display: none; position: fixed; inset: 0; width: 100%; height: 100%;
+        z-index: 58; pointer-events: none;
+      }
+      #natal-neve.on { display: block; }
+      .natal-selo {
+        display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px;
+        margin: 0 0 10px;
+      }
+      .natal-selo[hidden] { display: none; }
+      .natal-selo-pill {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 6px 13px; border-radius: 999px;
+        background: linear-gradient(120deg, #14532d, #1d6b3c);
+        border: 1px solid rgba(232, 169, 28, 0.7);
+        color: #fff7e0; font-size: 13.5px; font-weight: 700; letter-spacing: 0.01em;
+        box-shadow: 0 3px 10px rgba(20, 83, 45, 0.28);
+        white-space: nowrap;
+      }
+      .natal-saudacao { font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
+      .natal-saudacao:empty { display: none; }
+      body.natal-on .appbar { box-shadow: inset 0 -1px 0 rgba(217, 164, 65, 0.5); }
+      body.natal-on .summary {
+        border-color: color-mix(in srgb, #d9a441 55%, var(--line));
+        box-shadow: 0 2px 14px rgba(217, 164, 65, 0.20);
+      }
+      body.natal-on .summary-hero {
+        background: linear-gradient(120deg,
+          color-mix(in srgb, #1d6b3c 18%, var(--brand-soft)),
+          color-mix(in srgb, #d9a441 15%, transparent) 55%,
+          color-mix(in srgb, #b3372a 12%, transparent));
+      }
+      body.natal-on #progress-bar { background: linear-gradient(90deg, #b3372a, #d9a441, #1d8a4c); }
+      body.natal-on .alerts-panel:not(.has-overdue) {
+        border-color: color-mix(in srgb, #d9a441 45%, var(--line));
+      }
+      body.natal-on #assistant-fab::after {
+        content: "🎄"; position: absolute; top: -8px; left: -8px;
+        font-size: 20px; line-height: 1;
+        filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+      }
+      body.natal-on .assistant-tag::after { content: " · 🎄 Feliz Natal"; }
+      /* opção no menu "..." */
+      .natal-opts { display: flex; gap: 6px; }
+      .natal-opt {
+        flex: 1 1 0; min-width: 0; padding: 8px 4px;
+        border: 1px solid var(--line); border-radius: 999px;
+        background: var(--surface-2); color: var(--ink-2);
+        font-size: 12px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap;
+      }
+      .natal-opt:first-child { flex: 1.25 1 0; }
+      .natal-opt[aria-checked="true"] {
+        background: linear-gradient(120deg, #14532d, #1d6b3c);
+        border-color: rgba(232, 169, 28, 0.8); color: #fff7e0;
+      }
+      .natal-status { display: block; margin-top: 8px; font-size: 13px; color: var(--ink-2); }
+      @media (min-width: 1024px) {
+        body.natal-on .dash .natal-selo { grid-column: 1; grid-row: 2; }
+        body.natal-on .dash .summary { grid-row: 3; }
+        body.natal-on .dash .actions-row { grid-row: 4; }
+      }
     </style>
   </head>
   <body>
@@ -1924,6 +2027,16 @@
                     <button type="button" class="swatch" data-accent-opt="grafite" style="--sw:#3d4a5c" role="radio" aria-checked="false" aria-label="Grafite" title="Grafite"></button>
                   </div>
                   <span class="menu-accent-name" id="accent-name">Azul</span>
+                </div>
+                <div class="menu-sep" role="separator"></div>
+                <div class="menu-section">
+                  <span class="menu-section-title" id="natal-title">🎄 Clima de Natal</span>
+                  <div class="natal-opts" role="radiogroup" aria-labelledby="natal-title">
+                    <button type="button" class="natal-opt" data-natal-opt="auto" role="radio" aria-checked="true">Automático</button>
+                    <button type="button" class="natal-opt" data-natal-opt="on" role="radio" aria-checked="false">Ligado</button>
+                    <button type="button" class="natal-opt" data-natal-opt="off" role="radio" aria-checked="false">Desligado</button>
+                  </div>
+                  <span class="natal-status" id="natal-status"></span>
                 </div>
                 <div class="menu-sep" role="separator"></div>
                 <div class="menu-section">
@@ -2225,7 +2338,7 @@
 
       /* Número da build exibido no rodapé da tela de contas.
          Para atualizar a versão, mude só este número. */
-      var BUILD_NO = 104;
+      var BUILD_NO = 105;
       (function preencherVersao() {
         var el = document.getElementById("build-no");
         if (el) el.textContent = BUILD_NO;
@@ -2245,7 +2358,7 @@
          versão em uso baixa o index.html publicado, lê o BUILD_NO e extrai
          este mapa do texto com JSON.parse (sem eval) para mostrar as
          novidades da versão nova antes de atualizar. */
-      var NOVIDADES_BUILD = /*NOVIDADES_INICIO*/{"99":["Assistente mais bonito e moderno, com o visual do site de apresentação.","Nova tela de atualização: o painel avisa quando sai uma versão nova e atualiza com um toque."],"100":["Assistente mais limpo: removidas as opções rápidas perto do campo de pedido."],"101":["O Financeiro agora abre e funciona sem internet: suas contas ficam guardadas no aparelho e o que você fizer offline é enviado sozinho quando a internet voltar."],"102":["Painel mais enxuto: o resumo do mês e os avisos de vencimento ficaram mais compactos, sem tirar nenhum número.","Os filtros agora ficam recolhidos atrás do botão Filtros, ao lado da busca — a lista de contas chega mais cedo na tela."],"103":["O assistente agora responde perguntas sobre suas contas: pergunte “qual meu saldo?”, “o que vence essa semana?”, “quando vence a internet?” ou “já paguei a moto?” e ele responde com os números do painel. Lançar contas continua do mesmo jeito."],"104":["O assistente entende mais jeitos de perguntar: “existe alguma conta para pagar hoje?”, “tem conta pra pagar amanhã?”, “alguma conta vence essa semana?” e “o que tenho pra pagar?” agora respondem com as contas, valores e datas. Lançar contas continua do mesmo jeito."]}/*NOVIDADES_FIM*/;
+      var NOVIDADES_BUILD = /*NOVIDADES_INICIO*/{"99":["Assistente mais bonito e moderno, com o visual do site de apresentação.","Nova tela de atualização: o painel avisa quando sai uma versão nova e atualiza com um toque."],"100":["Assistente mais limpo: removidas as opções rápidas perto do campo de pedido."],"101":["O Financeiro agora abre e funciona sem internet: suas contas ficam guardadas no aparelho e o que você fizer offline é enviado sozinho quando a internet voltar."],"102":["Painel mais enxuto: o resumo do mês e os avisos de vencimento ficaram mais compactos, sem tirar nenhum número.","Os filtros agora ficam recolhidos atrás do botão Filtros, ao lado da busca — a lista de contas chega mais cedo na tela."],"103":["O assistente agora responde perguntas sobre suas contas: pergunte “qual meu saldo?”, “o que vence essa semana?”, “quando vence a internet?” ou “já paguei a moto?” e ele responde com os números do painel. Lançar contas continua do mesmo jeito."],"104":["O assistente entende mais jeitos de perguntar: “existe alguma conta para pagar hoje?”, “tem conta pra pagar amanhã?”, “alguma conta vence essa semana?” e “o que tenho pra pagar?” agora respondem com as contas, valores e datas. Lançar contas continua do mesmo jeito."],"105":["O Financeiro entrou no clima de Natal 🎄: luzinhas no topo, neve suave caindo e o selo com a contagem de dias para o Natal. No menu (⋯) dá para deixar no Automático (liga sozinho de 1 a 26 de dezembro), Ligado ou Desligado — a escolha vale só para este aparelho."]}/*NOVIDADES_FIM*/;
       var UPD_KEY = "dmf.upd.v1";
       var updVerificando = false;
       var updAberto = false;
@@ -8587,6 +8700,202 @@
            sessão já salva no navegador entra direto; sem sessão, a tela
            de login com o botão do Google aparece */
         iniciarAuth();
+      })();
+    </script>
+    <script>
+      /* Clima de Natal (Build 105): módulo isolado, sem tocar nos dados.
+         Preferência por aparelho em localStorage ("dmf.natal.v1"):
+         "auto" (padrão, liga de 1 a 26 de dezembro), "on" ou "off".
+         Neve em canvas leve: para com prefers-reduced-motion, quando o
+         painel vai para segundo plano e quando o clima desliga. */
+      (function () {
+        "use strict";
+        var CHAVE = "dmf.natal.v1";
+        var pref = "auto";
+        try {
+          var salvo = localStorage.getItem(CHAVE);
+          if (salvo === "on" || salvo === "off" || salvo === "auto") pref = salvo;
+        } catch (e) {}
+
+        function naTemporada(d) {
+          return d.getMonth() === 11 && d.getDate() >= 1 && d.getDate() <= 26;
+        }
+        function diasParaNatal(d) {
+          var hoje = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+          var natal = new Date(d.getFullYear(), 11, 25);
+          if (hoje > natal) natal = new Date(d.getFullYear() + 1, 11, 25);
+          return Math.round((natal - hoje) / 86400000);
+        }
+        function ativoAgora(d) {
+          return pref === "on" || (pref === "auto" && naTemporada(d));
+        }
+
+        /* cordão de luzinhas no topo */
+        var luzes = document.createElement("div");
+        luzes.className = "natal-luzes";
+        luzes.setAttribute("aria-hidden", "true");
+        var cores = ["vermelho", "dourado", "verde", "quente"];
+        var alturas = [6, 12, 8, 15, 9, 13, 5, 11, 14, 7, 12, 9, 15, 6, 11, 8,
+                       13, 10, 5, 14, 9, 12, 7, 15, 10, 6, 13, 8, 11, 14];
+        for (var i = 0; i < alturas.length; i++) {
+          var b = document.createElement("span");
+          b.className = "natal-bulbo c-" + cores[i % cores.length];
+          b.style.left = ((i + 0.5) * 100 / alturas.length) + "%";
+          b.style.setProperty("--h", alturas[i] + "px");
+          b.style.setProperty("--d", ((i % 7) * 0.35) + "s");
+          b.innerHTML = "<i></i>";
+          luzes.appendChild(b);
+        }
+        document.body.appendChild(luzes);
+
+        /* selo de contagem + saudação, acima do resumo do mês */
+        var selo = document.createElement("div");
+        selo.className = "natal-selo";
+        selo.id = "natal-selo";
+        selo.hidden = true;
+        selo.innerHTML = '<span class="natal-selo-pill" id="natal-selo-pill"></span>' +
+          '<span class="natal-saudacao" id="natal-saudacao"></span>';
+        var dash = document.querySelector(".dash");
+        if (dash) dash.insertBefore(selo, dash.firstChild);
+
+        /* neve suave */
+        var canvas = document.createElement("canvas");
+        canvas.id = "natal-neve";
+        canvas.setAttribute("aria-hidden", "true");
+        document.body.appendChild(canvas);
+        var ctx = canvas.getContext ? canvas.getContext("2d") : null;
+        var flocos = [], raf = 0, nevando = false;
+        var reduzMovimento = window.matchMedia
+          ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+        function dimensionar() {
+          var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+          canvas.width = window.innerWidth * dpr;
+          canvas.height = window.innerHeight * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        function criarFlocos() {
+          flocos = [];
+          var n = Math.min(55, Math.max(28, Math.round(window.innerWidth / 9)));
+          for (var k = 0; k < n; k++) {
+            flocos.push({
+              x: Math.random() * window.innerWidth,
+              y: Math.random() * window.innerHeight,
+              r: 1 + Math.random() * 2.2,
+              v: 0.35 + Math.random() * 0.75,
+              fase: Math.random() * 6.28,
+              amp: 0.3 + Math.random() * 0.7
+            });
+          }
+        }
+        function desenhar(t) {
+          if (!nevando) return;
+          ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          var escuro = document.documentElement.getAttribute("data-theme") === "dark";
+          ctx.fillStyle = escuro ? "rgba(255,255,255,0.85)" : "rgba(110,150,195,0.55)";
+          for (var k = 0; k < flocos.length; k++) {
+            var f = flocos[k];
+            f.y += f.v;
+            f.x += Math.sin(t / 1600 + f.fase) * f.amp * 0.4;
+            if (f.y > window.innerHeight + 4) { f.y = -4; f.x = Math.random() * window.innerWidth; }
+            if (f.x > window.innerWidth + 4) f.x = -4;
+            if (f.x < -4) f.x = window.innerWidth + 4;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, 6.283);
+            ctx.fill();
+          }
+          raf = requestAnimationFrame(desenhar);
+        }
+        function ligarNeve() {
+          if (nevando || !ctx) return;
+          if (reduzMovimento && reduzMovimento.matches) return;
+          if (document.hidden) return;
+          dimensionar();
+          if (!flocos.length) criarFlocos();
+          nevando = true;
+          canvas.classList.add("on");
+          raf = requestAnimationFrame(desenhar);
+        }
+        function desligarNeve() {
+          nevando = false;
+          if (raf) cancelAnimationFrame(raf);
+          canvas.classList.remove("on");
+          if (ctx) ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        }
+        window.addEventListener("resize", function () {
+          if (nevando) { dimensionar(); criarFlocos(); }
+        });
+        document.addEventListener("visibilitychange", function () {
+          if (document.hidden) desligarNeve(); else aplicar();
+        });
+        if (reduzMovimento && reduzMovimento.addEventListener) {
+          reduzMovimento.addEventListener("change", aplicar);
+        }
+
+        function textoSelo(d) {
+          var dias = diasParaNatal(d);
+          var pill = document.getElementById("natal-selo-pill");
+          var saud = document.getElementById("natal-saudacao");
+          if (d.getMonth() === 11 && d.getDate() === 25) {
+            pill.textContent = "🎄 Feliz Natal!";
+            saud.textContent = "Boas festas pra você e sua família ✨";
+          } else if (d.getMonth() === 11 && d.getDate() === 26) {
+            pill.textContent = "🎄 Boas festas!";
+            saud.textContent = "Feliz Natal! ✨";
+          } else {
+            pill.textContent = "🎄 Faltam " + dias + (dias === 1 ? " dia" : " dias") + " p/ o Natal";
+            saud.textContent = d.getMonth() === 11 ? "Feliz Natal! ✨" : "";
+          }
+          return dias;
+        }
+
+        function aplicar() {
+          var agora = new Date();
+          var ativo = ativoAgora(agora);
+          document.body.classList.toggle("natal-on", ativo);
+          selo.hidden = !ativo;
+          var dias = ativo ? textoSelo(agora) : diasParaNatal(agora);
+          if (ativo) ligarNeve(); else desligarNeve();
+          var opts = document.querySelectorAll("[data-natal-opt]");
+          for (var k = 0; k < opts.length; k++) {
+            opts[k].setAttribute("aria-checked",
+              opts[k].getAttribute("data-natal-opt") === pref ? "true" : "false");
+          }
+          var st = document.getElementById("natal-status");
+          if (st) {
+            st.textContent = pref === "auto"
+              ? (ativo ? "Ligado agora (1 a 26 de dezembro)."
+                       : "Desligado agora — liga sozinho de 1 a 26 de dezembro.")
+              : pref === "on" ? "Ligado neste aparelho."
+                              : "Desligado neste aparelho.";
+          }
+          return { pref: pref, ativo: ativo, dias: dias };
+        }
+
+        var botoes = document.querySelectorAll("[data-natal-opt]");
+        for (var j = 0; j < botoes.length; j++) {
+          (function (btn) {
+            btn.addEventListener("click", function () {
+              pref = btn.getAttribute("data-natal-opt");
+              try { localStorage.setItem(CHAVE, pref); } catch (e) {}
+              aplicar();
+            });
+          })(botoes[j]);
+        }
+
+        aplicar();
+        /* reavalia a cada minuto: virada do dia entra/sai da temporada
+           e a contagem do selo anda sem precisar recarregar */
+        setInterval(aplicar, 60000);
+        window.DMF_NATAL = {
+          estado: function () { return aplicar(); },
+          definir: function (v) {
+            if (v === "on" || v === "off" || v === "auto") {
+              pref = v;
+              try { localStorage.setItem(CHAVE, pref); } catch (e) {}
+            }
+            return aplicar();
+          }
+        };
       })();
     </script>
     <script>
