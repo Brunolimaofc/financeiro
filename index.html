@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#0d3a75" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#f4f4f2" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
@@ -1841,6 +1841,510 @@
         body.natal-on .dash .summary { grid-row: 3; }
         body.natal-on .dash .actions-row { grid-row: 4; }
       }
+
+      /* ============================================================
+         Build 106 — novo estilo (prévia aprovada pelo Bruno)
+         Sidebar limpa que recolhe no computador, barra inferior
+         escura no celular, cartões de indicadores, evolução dos
+         meses, contas em duas colunas no PC e acento laranja/coral.
+         Cada ação num lugar só: avisos no menu lateral (PC) ou no
+         sino do topo (celular); adicionar conta no botão do topo
+         (PC) ou no + central da barra inferior (celular); tema só
+         no ícone pequeno do topo; assistente só na bolinha laranja
+         do canto inferior direito. Só apresentação: ids, handlers,
+         dados, sincronização e regras intactos.
+         ============================================================ */
+      :root {
+        --bg: #f4f4f2; --surface: #ffffff; --surface-2: #efefec;
+        --ink: #171717; --ink-2: #7a7a72; --line: #e7e7e2;
+        --brand: #f04e23; --brand-strong: #d63f18; --brand-soft: #fdeae4;
+        --on-brand: #ffffff; --accent2: #ff7a45;
+        --danger: #d92d20; --danger-soft: #fdecea;
+        --online: #22c55e; --offline: #d92d20;
+        --receita-bg: #178a4c; --receita-bg-hover: #12703d; --receita-ink: #ffffff;
+        --conta-bg: #171717; --conta-bg-hover: #000000; --conta-ink: #ffffff;
+        --warn: #b54708; --warn-soft: #fef3e2;
+        --bill-despesa: #ffffff; --bill-receita: #ffffff;
+        --avisada-bg: #fdecea; --avisada-border: #d92d20;
+        --avisada-glow: rgba(217, 45, 32, 0.28);
+        --avisada-btn: #d92d20; --avisada-btn-hover: #b42318; --avisada-btn-ink: #ffffff;
+        --chip: #efefec; --shadow: 0 12px 32px rgba(23, 23, 23, 0.12);
+        --focus: #f04e23;
+        --green: #178a4c; --green-soft: #e4f4ea;
+        --blue: #2f5fd0; --blue-soft: #e8efff;
+        --side-w: 222px;
+      }
+      /* escuro fiel à prévia, com o fundo preto AMOLED preservado */
+      [data-theme="dark"] {
+        --bg: #000000; --surface: #17181c; --surface-2: #22232a;
+        --ink: #f4f4f5; --ink-2: #9b9ba4; --line: #26272e;
+        --brand: #ff6a3d; --brand-strong: #ff7a45; --brand-soft: #33170d;
+        --on-brand: #ffffff; --accent2: #ff7a45;
+        --danger: #ff6b5e; --danger-soft: #3a1713;
+        --online: #4cc38a; --offline: #ff6b5e;
+        --receita-bg: #3ecf7a; --receita-bg-hover: #5ad98d; --receita-ink: #04120b;
+        --conta-bg: #ffffff; --conta-bg-hover: #e8e8e8; --conta-ink: #111111;
+        --warn: #ffb25e; --warn-soft: #38260f;
+        --bill-despesa: #17181c; --bill-receita: #17181c;
+        --avisada-bg: #3a1713; --avisada-border: #ff6b5e;
+        --avisada-glow: rgba(255, 107, 94, 0.38);
+        --avisada-btn: #d92d20; --avisada-btn-hover: #e0523d; --avisada-btn-ink: #ffffff;
+        --chip: #22232a; --shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+        --focus: #ff7a45;
+        --green: #3ecf7a; --green-soft: #12301f;
+        --blue: #8fb0ff; --blue-soft: #1a2748;
+      }
+      /* cores do painel: o padrão novo é o laranja/coral da referência;
+         quem já escolheu outra cor no menu continua com a sua */
+      [data-accent="azul"] { --brand: #0d3a75; --brand-strong: #082a57; --brand-soft: #d9e6f5; --accent2: #58a6f5; --focus: #0d3a75; }
+      [data-accent="verde"] { --brand: #14724a; --brand-strong: #0d5636; --brand-soft: #d7efe1; --accent2: #3ecf7a; --focus: #14724a; }
+      [data-accent="roxo"] { --brand: #5b3a9e; --brand-strong: #472c80; --brand-soft: #e6def7; --accent2: #a78bfa; --focus: #5b3a9e; }
+      [data-accent="vinho"] { --brand: #8a2f3f; --brand-strong: #6d2432; --brand-soft: #f6dee1; --accent2: #e0708a; --focus: #8a2f3f; }
+      [data-accent="laranja"] { --brand: #f04e23; --brand-strong: #d63f18; --brand-soft: #fdeae4; --accent2: #ff7a45; --focus: #f04e23; }
+      [data-accent="grafite"] { --brand: #3d4a5c; --brand-strong: #2c3745; --brand-soft: #e2e7ee; --accent2: #9db2c9; --focus: #3d4a5c; }
+      [data-theme="dark"][data-accent="azul"] { --brand: #58a6f5; --brand-strong: #7db8f7; --brand-soft: #0b1e38; --on-brand: #04101f; --accent2: #7db8f7; --focus: #58a6f5; }
+      [data-theme="dark"][data-accent="verde"] { --brand: #4cc38a; --brand-strong: #6cd3a2; --brand-soft: #08231a; --on-brand: #04120b; --accent2: #6cd3a2; --focus: #4cc38a; }
+      [data-theme="dark"][data-accent="roxo"] { --brand: #a78bfa; --brand-strong: #bda6fc; --brand-soft: #150e30; --on-brand: #0d0620; --accent2: #bda6fc; --focus: #a78bfa; }
+      [data-theme="dark"][data-accent="vinho"] { --brand: #e0708a; --brand-strong: #ea8da3; --brand-soft: #260a12; --on-brand: #16040a; --accent2: #ea8da3; --focus: #e0708a; }
+      [data-theme="dark"][data-accent="laranja"] { --brand: #ff6a3d; --brand-strong: #ff7a45; --brand-soft: #33170d; --on-brand: #ffffff; --accent2: #ff7a45; --focus: #ff7a45; }
+      [data-theme="dark"][data-accent="grafite"] { --brand: #9db2c9; --brand-strong: #b3c4d8; --brand-soft: #0d1117; --on-brand: #05080d; --accent2: #b3c4d8; --focus: #9db2c9; }
+      body::before { display: none; }
+      .btn { border-radius: 999px; }
+      .iconbtn { width: 36px; height: 36px; background: var(--surface); color: var(--ink); }
+      .iconbtn svg { width: 17px; height: 17px; }
+      .field input, .field textarea, .field select { border-radius: 12px; background: var(--surface); }
+      .modal-card, .upd-card { border-radius: 20px; background: var(--surface); border: 1px solid var(--line); }
+      .menu-panel { border-radius: 16px; width: 284px; }
+      #menu-panel #btn-theme { display: none; }
+      #btn-menu { display: none; }
+      .lock-wrap { background: radial-gradient(620px 420px at 12% 8%, color-mix(in srgb, var(--brand) 16%, transparent), transparent 62%), radial-gradient(720px 520px at 88% 92%, color-mix(in srgb, var(--brand) 10%, transparent), transparent 62%), var(--bg); }
+      [data-theme="dark"] .lock-wrap { background: radial-gradient(620px 420px at 12% 8%, color-mix(in srgb, var(--brand) 10%, transparent), transparent 62%), #000000; }
+      .lock-card { border-radius: 20px; }
+      .lock-card::before { background: linear-gradient(90deg, var(--accent2), var(--brand)); }
+
+      /* ---------- topo ---------- */
+      .app-wrap { padding-bottom: 118px; }
+      .appbar {
+        align-items: center; flex-wrap: wrap;
+        background: color-mix(in srgb, var(--bg) 88%, transparent);
+        -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+      }
+      .appbar-left { display: contents; }
+      .brand106 { order: 1; font-family: "Sora", "Public Sans", sans-serif; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+      .brand106 .b-desktop { display: none; }
+      .monthnav {
+        order: 2; gap: 0; border: 1px solid var(--line); background: var(--surface);
+        border-radius: 999px; padding: 2px 4px;
+      }
+      .monthnav h1 { font-size: 12.5px; font-weight: 600; color: var(--ink-2); font-family: "Public Sans", sans-serif; letter-spacing: 0; }
+      .monthnav .iconbtn { width: 26px; height: 26px; background: transparent; border: none; color: var(--ink-2); }
+      .monthnav .iconbtn svg { width: 14px; height: 14px; }
+      #btn-today { order: 3; }
+      .appbar-actions { margin-left: auto; order: 4; }
+      .appbar-actions .conn-wrap { order: 1; }
+      #btn-theme-icon { order: 2; }
+      .appbar-actions .notif-wrap { order: 3; }
+      .appbar-actions .calc-wrap { order: 4; }
+      .appbar-actions .topmenu { order: 5; }
+      #btn-add-top {
+        order: 6; display: none; align-items: center; gap: 6px;
+        background: var(--ink); color: var(--bg); border: none; border-radius: 999px;
+        padding: 9px 16px; font-size: 13px; font-weight: 650; white-space: nowrap;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #btn-add-top svg { width: 15px; height: 15px; }
+      #btn-add-top:active { transform: scale(0.97); }
+      #btn-theme-icon .icon-sun { display: none; }
+      [data-theme="dark"] #btn-theme-icon .icon-sun { display: block; }
+      [data-theme="dark"] #btn-theme-icon .icon-moon { display: none; }
+      #offline-banner { border-radius: 14px; background: var(--warn-soft); border: 1px solid color-mix(in srgb, var(--warn) 35%, var(--line)); }
+
+      /* ---------- sidebar (computador) ---------- */
+      .side106 { display: none; }
+      @media (min-width: 1024px) {
+        body.side-collapsed { --side-w: 72px; }
+        .app-wrap { max-width: none; margin-left: var(--side-w); padding: 6px 26px 48px; }
+        .appbar { left: var(--side-w); max-width: none; padding-inline: 26px; }
+        .brand106 { font-size: 21px; }
+        .brand106 .b-desktop { display: inline; }
+        .brand106 .b-mobile { display: none; }
+        #btn-add-top { display: inline-flex; }
+        .appbar-actions .notif-wrap { display: none; }
+        .owner-tabs { display: none; }
+        .menu-panel { position: fixed; left: calc(var(--side-w) + 12px); right: auto; top: auto; bottom: 16px; }
+        .side106 {
+          display: flex; flex-direction: column; gap: 4px;
+          position: fixed; left: 0; top: 0; bottom: 0; width: var(--side-w); z-index: 62;
+          background: var(--surface); border-right: 1px solid var(--line);
+          padding: 20px 14px 16px; overflow: visible;
+        }
+        .side-logo { display: flex; gap: 10px; align-items: center; padding: 2px 8px 18px; min-width: 0; }
+        .side-logo-mark {
+          position: relative; width: 34px; height: 34px; flex: none; border-radius: 10px;
+          background: var(--ink); color: var(--bg); display: grid; place-items: center;
+          font-family: "Sora", sans-serif; font-weight: 800; font-size: 17px;
+        }
+        [data-theme="dark"] .side-logo-mark { background: linear-gradient(135deg, var(--accent2), var(--brand)); color: #ffffff; }
+        body.natal-on .side-logo-mark::after { content: "🎄"; position: absolute; top: -11px; right: -9px; font-size: 15px; line-height: 1; }
+        .side-logo b { font-size: 15px; display: block; line-height: 1.2; white-space: nowrap; }
+        .side-logo span { font-size: 11px; color: var(--ink-2); white-space: nowrap; }
+        .side-sec { font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); padding: 10px 10px 5px; white-space: nowrap; }
+        .side-nav {
+          display: flex; align-items: center; gap: 10px; width: 100%;
+          padding: 9px 10px; border: none; border-radius: 10px; background: transparent;
+          font-size: 13.5px; font-weight: 550; color: var(--ink-2); text-align: left;
+          -webkit-tap-highlight-color: transparent;
+        }
+        .side-nav svg { width: 17px; height: 17px; flex: none; }
+        .side-nav:hover { background: var(--surface-2); color: var(--ink); }
+        .side-nav.on, .side-nav.selected { background: var(--ink); color: var(--bg); }
+        .side-nav[hidden] { display: none; }
+        .side-badge { margin-left: auto; background: var(--surface-2); color: var(--ink-2); font-size: 11px; font-weight: 650; padding: 1px 7px; border-radius: 999px; }
+        .side-nav.on .side-badge, .side-nav.selected .side-badge { background: color-mix(in srgb, var(--bg) 22%, transparent); color: inherit; }
+        .side-badge.red { background: var(--brand); color: #ffffff; display: none; }
+        .side-badge.red.show { display: inline-block; }
+        .side-collapse {
+          position: absolute; right: -11px; top: 46%; width: 22px; height: 34px; z-index: 3;
+          border-radius: 7px; background: var(--surface); border: 1px solid var(--line);
+          display: grid; place-items: center; color: var(--ink-2); padding: 0;
+        }
+        .side-collapse svg { width: 13px; height: 13px; transition: transform 0.2s ease; }
+        body.side-collapsed .side-collapse svg { transform: rotate(180deg); }
+        .side-foot { margin-top: auto; border-top: 1px solid var(--line); padding-top: 14px; }
+        .side-user { display: flex; gap: 9px; align-items: center; padding: 4px 8px; min-width: 0; }
+        .side-avatar {
+          width: 30px; height: 30px; flex: none; border-radius: 50%;
+          background: linear-gradient(135deg, var(--accent2), var(--brand)); color: #ffffff;
+          display: grid; place-items: center; font-weight: 700; font-size: 13px;
+        }
+        .side-user b { font-size: 12.5px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
+        .side-user span { font-size: 11px; color: var(--ink-2); white-space: nowrap; }
+        body.side-collapsed .side106 { padding-inline: 10px; align-items: center; }
+        body.side-collapsed .side-logo { padding-inline: 0; }
+        body.side-collapsed .side-logo-text, body.side-collapsed .side-sec,
+        body.side-collapsed .side-nav .side-label, body.side-collapsed .side-badge,
+        body.side-collapsed .side-user-text { display: none; }
+        body.side-collapsed .side-nav { justify-content: center; padding: 10px 0; position: relative; }
+        body.side-collapsed .side-badge.red.show {
+          display: block; position: absolute; top: 4px; right: 6px;
+          min-width: 16px; height: 16px; line-height: 16px; padding: 0 4px; font-size: 10px; text-align: center;
+        }
+        body.side-collapsed .side-user { padding-inline: 0; }
+      }
+
+      /* ---------- barra inferior escura (celular) ---------- */
+      .bottomnav106 { display: none; }
+      @media (max-width: 1023px) {
+        .appbar { row-gap: 8px; }
+        .brand106 { font-size: 18px; }
+        .monthnav { order: 5; }
+        #btn-today { order: 6; }
+        .appbar-actions { order: 4; }
+        .menu-panel {
+          position: fixed; left: 12px; right: 12px; top: auto;
+          bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+          width: auto; max-width: none;
+          max-height: calc(100dvh - 190px - env(safe-area-inset-top, 0px));
+        }
+        .bottomnav106 {
+          display: flex; position: fixed; left: 12px; right: 12px;
+          bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 59;
+          background: #111114; color: #ffffff; border-radius: 22px;
+          border: 1px solid rgba(255, 255, 255, 0.10);
+          padding: 10px 6px; justify-content: space-around; align-items: flex-end;
+          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+        .bottomnav106 button {
+          background: none; border: none; color: rgba(255, 255, 255, 0.68);
+          font-size: 10px; font-weight: 600; display: grid; justify-items: center; gap: 2px;
+          padding: 2px 16px; -webkit-tap-highlight-color: transparent;
+        }
+        .bottomnav106 button svg { width: 19px; height: 19px; }
+        .bottomnav106 button.on { color: #ffffff; }
+        .bottomnav106 .bottom-plus {
+          width: 42px; height: 42px; border-radius: 50%; padding: 0;
+          background: linear-gradient(135deg, var(--accent2), var(--brand)); color: #ffffff;
+          display: grid; place-items: center; margin-top: -18px;
+          border: 3px solid var(--bg);
+          box-shadow: 0 10px 22px color-mix(in srgb, var(--brand) 45%, transparent);
+        }
+        .bottomnav106 .bottom-plus svg { width: 20px; height: 20px; }
+        .bottomnav106 .bottom-plus:active { transform: scale(0.94); }
+        #assistant-fab { bottom: calc(98px + env(safe-area-inset-bottom, 0px)); }
+        .assistant-panel { bottom: calc(98px + env(safe-area-inset-bottom, 0px)); height: min(560px, calc(100dvh - 190px)); }
+        #toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+      }
+      @media (max-width: 400px) {
+        .brand106 { font-size: 17px; }
+        .appbar-actions { gap: 5px; }
+        .appbar-actions .iconbtn { width: 34px; height: 34px; }
+      }
+
+      /* ---------- avisos + cartões de indicadores ---------- */
+      .dash { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+      .summary, .summary-body, .summary-grid { display: contents; }
+      .natal-selo { grid-column: 1 / -1; order: 0; margin: 0; }
+      .alerts-panel {
+        grid-column: 1 / -1; order: 1; margin: 0;
+        border-radius: 16px; padding: 13px 16px 10px; background: var(--surface);
+      }
+      .alerts-head h2 { font-size: 13px; font-weight: 700; }
+      .alerts-head h2 span { display: inline; margin-left: 8px; font-size: 11.5px; }
+      .alerts-head .alerts-ico { width: 26px; height: 26px; background: transparent; color: var(--warn); }
+      .alerts-panel.has-overdue .alerts-ico { background: transparent; color: var(--danger); }
+      .alert-list { gap: 10px; margin-bottom: 4px; }
+      @media (min-width: 1024px) { .alert-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      .alert-row {
+        position: relative; overflow: hidden;
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 12px; padding: 9px 12px;
+      }
+      .alert-row.is-overdue::before, .alert-row.is-aviso::before {
+        content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--danger);
+      }
+      .alert-row.is-aviso { background: var(--avisada-bg); }
+      .alert-name { font-size: 13px; }
+      .alert-when { font-size: 11.5px; }
+      .alert-row.is-overdue .alert-amount, .alert-row.is-aviso .alert-amount { color: var(--danger); }
+      .alert-pay { background: var(--ink); color: var(--bg); border-radius: 999px; padding: 7px 12px; }
+      .alert-pay:hover { background: var(--ink); filter: brightness(1.25); }
+      .actions-row { display: none; }
+
+      button.summary-hero, button.stat-filter {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+        padding: 15px 16px; width: auto; justify-self: stretch; min-width: 0;
+        display: grid; gap: 2px; align-content: start; position: relative; text-align: left;
+        box-shadow: none;
+      }
+      button.summary-hero { order: 2; }
+      button.stat-filter:hover { background: var(--surface); border-color: var(--ink-2); }
+      button.summary-hero:hover { filter: none; border-color: var(--ink-2); box-shadow: none; }
+      button.stat-filter.active { background: var(--surface); box-shadow: inset 0 0 0 2px var(--brand); }
+      button.stat-filter[data-resumo-filtro="a-pagar"] { order: 3; }
+      button.stat-filter[data-resumo-filtro="desp-pagas"] { order: 4; }
+      button.stat-filter[data-resumo-filtro="vencidas"] { order: 5; }
+      button.stat-filter[data-resumo-filtro="receitas"] { order: 6; }
+      button.stat-filter[data-resumo-filtro="despesas"] { order: 7; }
+      button.stat-filter[data-resumo-filtro="recebidas"] { order: 8; }
+      .stat-label { font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ink-2); }
+      .stat-label::before { display: none; }
+      #sum-saldo { font-size: 25px; font-weight: 750; letter-spacing: -0.03em; margin-top: 6px; }
+      #sum-saldo.ok { color: var(--ink); }
+      #sum-saldo.neg { color: var(--danger); }
+      .stat strong { font-family: "Sora", "Public Sans", sans-serif; font-size: 23px; font-weight: 750; letter-spacing: -0.03em; margin-top: 6px; }
+      .stat strong.ok { color: var(--green); }
+      #sum-pago, #sum-falta { color: var(--ink); }
+      .stat-falta, .stat-falta.has-falta { background: var(--surface); }
+      .stat-falta.has-falta strong { color: var(--ink); }
+      .stat-vencidas strong.neg { color: var(--danger); }
+      .stat-sub { font-size: 11.5px; color: var(--ink-2); font-weight: 500; line-height: 1.4; }
+      .stat-sub b { color: var(--green); font-weight: 700; }
+      .has-bar106::after {
+        content: ""; height: 7px; border-radius: 6px; margin-top: 10px;
+        background: linear-gradient(90deg, var(--accent2), var(--brand)) no-repeat;
+        background-size: var(--bar106, 0%) 100%;
+        background-color: var(--surface-2);
+      }
+      .donut106 {
+        position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%;
+        background: conic-gradient(var(--brand) 0 var(--donut106, 0%), var(--surface-2) var(--donut106, 0%) 100%);
+        display: grid; place-items: center;
+      }
+      .donut106 i {
+        width: 32px; height: 32px; border-radius: 50%; background: var(--surface);
+        display: grid; place-items: center; font-style: normal; font-size: 10.5px; font-weight: 750;
+      }
+      .progress-row {
+        grid-column: span 2; order: 9; margin: 0; align-self: stretch;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 15px 16px;
+      }
+      .progress { background: var(--surface-2); height: 7px; }
+      #progress-bar { background: linear-gradient(90deg, var(--accent2), var(--brand)); }
+      #progress-pct { color: var(--brand); font-family: "Sora", sans-serif; font-weight: 700; }
+      #progress-text {
+        grid-column: span 1; order: 10; margin: 0; align-self: stretch;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 15px 16px;
+        display: flex; align-items: center; font-size: 12px;
+      }
+      .evo106 {
+        grid-column: 1 / -1; order: 11;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 15px 17px;
+      }
+      .evo106 h3 { font-size: 13.5px; font-weight: 700; }
+      .evo106 .evo-hint { font-size: 11.5px; color: var(--ink-2); margin-top: 2px; }
+      .evo-nums { display: flex; gap: 26px; flex-wrap: wrap; margin: 13px 0 6px; }
+      .evo-nums div span { font-size: 11px; color: var(--ink-2); display: block; }
+      .evo-nums div b { font-family: "Sora", sans-serif; font-size: 17px; font-weight: 750; letter-spacing: -0.02em; }
+      .evo-nums .evo-rec { color: var(--green); }
+      .evo-nums .evo-saldo.neg { color: var(--danger); }
+      .evo-bars { display: flex; align-items: flex-end; gap: 7px; height: 64px; margin-top: 10px; border-bottom: 1px solid var(--line); }
+      .evo-bars i { flex: 1; background: var(--surface-2); border-radius: 4px 4px 0 0; min-height: 3px; }
+      .evo-bars i.hot { background: linear-gradient(180deg, var(--accent2), var(--brand)); }
+      .evo-months { display: flex; gap: 7px; font-size: 9.5px; color: var(--ink-2); margin-top: 5px; }
+      .evo-months span { flex: 1; text-align: center; }
+      @media (max-width: 700px) {
+        .dash { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+        button.summary-hero, button.stat-filter { padding: 12px 13px; }
+        #sum-saldo { font-size: 20px; }
+        .stat strong { font-size: 19px; }
+        .progress-row { grid-column: span 2; }
+        #progress-text { grid-column: span 2; }
+        .evo-nums { gap: 16px; }
+      }
+
+      /* ---------- abas, busca e filtro ---------- */
+      .owner-tabs { background: var(--surface-2); border: none; border-radius: 12px; margin-top: 14px; }
+      .owner-tab { min-height: 38px; font-size: 13px; }
+      .owner-tab.selected { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.10); }
+      .filterbar { background: transparent; border: none; padding: 0; margin: 16px 0 12px; }
+      .filterbar-top { align-items: center; }
+      .search-wrap input { min-height: 42px; border-radius: 12px; background: var(--surface); font-size: 13.5px; }
+      .btn-filtros { border-radius: 999px; background: var(--surface); min-height: 38px; padding: 0 14px; font-size: 13px; color: var(--ink-2); }
+      .btn-filtros.aberto, .btn-filtros.tem-filtro { border-color: var(--brand); color: var(--brand); background: var(--surface); }
+      .filtros-badge { background: var(--brand); color: #ffffff; }
+      .filter-row select { border-radius: 999px; background: var(--surface); min-height: 38px; font-size: 13px; }
+      .situacao-group { border-radius: 999px; background: var(--surface); }
+      .situacao-btn { border-radius: 999px; }
+      .situacao-btn.selected { background: var(--ink); color: var(--bg); }
+      @media (min-width: 1024px) {
+        .filterbar { margin-top: 18px; }
+        .filterbar-top .search-wrap { flex: 0 1 420px; }
+      }
+      .toolbar { margin-bottom: 10px; }
+      .toolbar .count { font-size: 13px; }
+      .selbar { background: var(--brand-soft); border-color: var(--brand); border-radius: 16px; }
+
+      /* ---------- listas de contas ---------- */
+      .lists106 { display: grid; gap: 12px; align-items: start; }
+      @media (min-width: 1024px) {
+        .lists106 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+        #contas-wrap { order: 1; }
+        #receitas-wrap { order: 2; }
+        .puladas-info, .empty { grid-column: 1 / -1; }
+      }
+      .list-section {
+        margin-top: 0; background: var(--surface); border: 1px solid var(--line);
+        border-radius: 16px; padding: 13px 16px 7px;
+      }
+      .list-section > h2 { font-size: 13px; font-weight: 700; margin: 0 0 4px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+      .list-total { color: var(--ink-2); font-weight: 600; font-size: 12px; font-family: "Sora", sans-serif; white-space: nowrap; }
+      #receitas-wrap .list-total { color: var(--green); }
+      .bill-list { gap: 0; }
+      .bill {
+        background: transparent; border: none; border-top: 1px solid var(--line);
+        border-radius: 0; padding: 9px 2px; align-items: center; gap: 11px;
+      }
+      .bill:first-child { border-top: none; }
+      .bill.is-receita { background: transparent; }
+      .bill.is-paid { opacity: 0.8; }
+      .bill.is-paid .bill-name { text-decoration: none; }
+      .bill.is-overdue { border-top-color: var(--line); }
+      .bill.is-due-soon {
+        background: color-mix(in srgb, var(--warn-soft) 55%, transparent);
+        border-top-color: transparent; border-radius: 12px; box-shadow: none;
+        padding-inline: 10px; margin: 4px 0;
+      }
+      .bill.is-avisada {
+        background: var(--avisada-bg); border-top-color: transparent; border-radius: 12px;
+        box-shadow: inset 0 0 0 1px var(--avisada-border);
+        padding-inline: 10px; margin: 4px 0;
+      }
+      .bill.is-selected { background: color-mix(in srgb, var(--brand) 9%, var(--surface)); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--brand); }
+      .paytoggle { width: 20px; height: 20px; border-radius: 6px; border: 1.6px solid var(--line); }
+      .paytoggle svg { width: 12px; height: 12px; }
+      .paytoggle:hover { border-color: var(--green); }
+      .bill.is-paid .paytoggle { background: var(--green); border-color: var(--green); color: #ffffff; }
+      .bill.is-selected .selcheck { background: var(--brand); border-color: var(--brand); color: #ffffff; }
+      .bill-name { font-size: 13.5px; font-weight: 620; }
+      .bill-meta { font-size: 11.5px; margin-top: 1px; }
+      .bill-notes { font-size: 12px; }
+      .bill-amount { font-family: "Sora", sans-serif; font-size: 13.5px; font-weight: 720; }
+      .bill.is-receita .bill-amount { color: var(--green); }
+      .chip { font-size: 10px; font-weight: 700; padding: 2.5px 8px; background: var(--surface-2); color: var(--ink-2); }
+      .chip-late { background: var(--danger-soft); color: var(--danger); }
+      .chip-soon { background: var(--warn-soft); color: var(--warn); }
+      .chip-receita { background: var(--green-soft); color: var(--green); }
+      .chip-parcela { background: var(--blue-soft); color: var(--blue); }
+      .chip-dono { background: var(--surface-2); color: var(--ink); border: none; }
+      .chip-aviso { background: var(--danger); color: #ffffff; }
+      .bill-actions button { width: 28px; height: 28px; }
+      .bill-actions .btn-avisar { height: 28px; font-size: 12px; background: var(--surface); }
+      .empty, .puladas-info { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+      .app-footer {
+        display: flex; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap;
+        color: var(--ink-2); font-size: 11px; padding: 16px 4px 2px; text-align: left;
+      }
+
+      /* ---------- assistente: só a bolinha laranja ---------- */
+      #assistant-fab {
+        background: linear-gradient(135deg, var(--accent2), var(--brand)); color: #ffffff;
+        box-shadow: 0 12px 26px color-mix(in srgb, var(--brand) 45%, transparent);
+      }
+      #assistant-fab:hover { box-shadow: 0 16px 30px color-mix(in srgb, var(--brand) 50%, transparent); }
+      .assistant-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }
+      .assistant-avatar, .assistant-send { background: linear-gradient(135deg, var(--accent2), var(--brand)); color: #ffffff; }
+      .assistant-tag { background: var(--brand-soft); color: var(--brand); }
+      .msg-row.bot .msg { background: var(--surface-2); border: none; }
+      .msg-row.user .msg { background: linear-gradient(135deg, var(--accent2), var(--brand)); color: #ffffff; }
+      .assistant-form { background: var(--surface-2); border: 1px solid var(--line); box-shadow: none; }
+      .assistant-form:focus-within { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+      .pending-card { border: 1px solid var(--line); box-shadow: none; }
+      .pending-details li:first-child { color: var(--ink); }
+      .calc-panel { border-radius: 16px; background: var(--surface); }
+      .calc-key.eq { background: linear-gradient(135deg, var(--accent2), var(--brand)); color: #ffffff; }
+      #toast { background: #171717; color: #ffffff; }
+      [data-theme="dark"] #toast { background: #ffffff; color: #111111; }
+
+      /* ---------- clima de Natal no visual novo ---------- */
+      body.natal-on button.summary-hero, body.natal-on button.stat-filter,
+      body.natal-on .evo106, body.natal-on .progress-row, body.natal-on #progress-text {
+        border-color: color-mix(in srgb, #d9a441 45%, var(--line));
+      }
+      body.natal-on button.summary-hero {
+        background: linear-gradient(120deg,
+          color-mix(in srgb, #1d6b3c 14%, var(--surface)),
+          color-mix(in srgb, #d9a441 12%, var(--surface)) 55%,
+          color-mix(in srgb, #b3372a 10%, var(--surface)));
+      }
+      body.natal-on .alerts-panel:not(.has-overdue) { border-color: color-mix(in srgb, #d9a441 45%, var(--line)); }
+      @media (min-width: 1024px) {
+        body.natal-on .dash .natal-selo { grid-column: 1 / -1; }
+        body.natal-on .dash .summary { grid-row: auto; }
+        body.natal-on .dash .actions-row { grid-row: auto; }
+      }
+      @media (min-width: 1024px) {
+        .dash { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .dash .alerts-panel { grid-column: 1 / -1; grid-row: auto; }
+        .dash .summary, .dash .summary-body, .dash .summary-grid { display: contents; }
+        .dash .actions-row { display: none; }
+        .dash .summary .stat strong { font-size: 23px; }
+      }
+      /* ajustes finos da Build 106 (grid dos cartões e menu de configurações) */
+      button.stat-filter { grid-column: auto; }
+      .appbar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+      body.natal-on .dash .natal-selo { grid-row: auto; }
+      .side-nav[data-dono-tab="geral"].selected { background: transparent; color: var(--ink-2); }
+      .side-nav[data-dono-tab="geral"].selected:hover { background: var(--surface-2); color: var(--ink); }
+      .side-nav[data-dono-tab="geral"].selected .side-badge { background: var(--surface-2); color: var(--ink-2); }
+      .dash .summary-grid button.stat-filter { grid-column: auto; }
+      /* ordem da prévia: abas (celular) e busca/filtro antes dos avisos e cartões */
+      .app-wrap { display: flex; flex-direction: column; }
+      .appbar-spacer { order: 0; }
+      #offline-banner { order: 1; }
+      .owner-tabs { order: 2; margin: 2px 0 0; }
+      .filterbar { order: 3; margin: 12px 0 14px; }
+      .dash { order: 4; }
+      .toolbar { order: 5; margin-top: 16px; }
+      .selbar { order: 6; }
+      .lists106 { order: 7; }
+      .app-footer { order: 8; }
+      .alert-pay { padding: 6px 11px; font-size: 12px; min-height: 32px; }
+      .bill.is-due-soon { background: color-mix(in srgb, var(--warn-soft) 38%, transparent); }
+      .bill-actions { gap: 1px; }
+      .bill-actions button { width: 26px; height: 26px; }
+      .bill-actions .btn-avisar, .bill-actions .btn-pular { width: auto; height: 26px; padding: 0 8px; font-size: 11.5px; }
+      .bill-actions svg { width: 15px; height: 15px; }
+      .bill-actions .btn-avisar svg { width: 13px; height: 13px; }
     </style>
   </head>
   <body>
@@ -1934,9 +2438,49 @@
 
     <!-- ============ APP VIEW ============ -->
     <section id="view-app" class="view">
+      <!-- Build 106: menu lateral do computador (recolhe); no celular some
+           e quem navega é a barra inferior escura + as abas do topo. -->
+      <aside class="side106" id="side106" aria-label="Menu do painel">
+        <div class="side-logo">
+          <div class="side-logo-mark" aria-hidden="true">F</div>
+          <div class="side-logo-text"><b>Financeiro</b><span>Despesas Mensais</span></div>
+        </div>
+        <div class="side-sec">Meu trabalho</div>
+        <button type="button" class="side-nav on" id="side-resumo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span class="side-label">Resumo do mês</span>
+        </button>
+        <button type="button" class="side-nav" data-dono-tab="geral" role="tab" aria-selected="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3.5 6h.01"/><path d="M3.5 12h.01"/><path d="M3.5 18h.01"/></svg>
+          <span class="side-label">Minhas contas</span><span class="side-badge" id="side-count-minhas"></span>
+        </button>
+        <button type="button" class="side-nav" data-dono-tab="compartilhadas" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span class="side-label">Compartilhadas</span><span class="side-badge" id="side-count-comp"></span>
+        </button>
+        <div class="side-sec">Ações</div>
+        <button type="button" class="side-nav" id="side-avisos">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span class="side-label">Avisos</span><span class="side-badge red" id="side-avisos-badge"></span>
+        </button>
+        <button type="button" class="side-nav" id="side-config">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="side-label">Configurações</span>
+        </button>
+        <button type="button" class="side-collapse" id="side-collapse" aria-label="Recolher ou expandir o menu lateral" aria-expanded="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <div class="side-foot">
+          <div class="side-user">
+            <div class="side-avatar" id="side-user-avatar" aria-hidden="true">?</div>
+            <div class="side-user-text"><b id="side-user-name">—</b><span id="side-user-role"></span></div>
+          </div>
+        </div>
+      </aside>
       <div class="app-wrap">
         <div class="appbar">
-          <div>
+          <div class="appbar-left">
+            <span class="brand106"><span class="b-desktop">Resumo do mês</span><span class="b-mobile">Financeiro</span></span>
             <div class="monthnav">
               <button class="iconbtn" id="btn-prev" type="button" aria-label="Mês anterior">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
@@ -1953,6 +2497,10 @@
               <span id="conn-dot" role="status" title="Conectado à internet"></span>
               <span id="conn-pending-badge" aria-label="Alterações aguardando envio"></span>
             </span>
+            <button class="iconbtn" id="btn-theme-icon" type="button" aria-label="Alternar tema claro/escuro" title="Tema claro/escuro">
+              <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            </button>
             <span class="notif-wrap">
               <button class="iconbtn" id="btn-notif" type="button" aria-label="Ver avisos de vencimento" title="Avisos de vencimento">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
@@ -2019,14 +2567,14 @@
                 <div class="menu-section">
                   <span class="menu-section-title" id="accent-title">Cor do painel</span>
                   <div class="swatches" role="radiogroup" aria-labelledby="accent-title">
-                    <button type="button" class="swatch" data-accent-opt="azul" style="--sw:#0d3a75" role="radio" aria-checked="true" aria-label="Azul" title="Azul"></button>
+                    <button type="button" class="swatch" data-accent-opt="azul" style="--sw:#0d3a75" role="radio" aria-checked="false" aria-label="Azul" title="Azul"></button>
                     <button type="button" class="swatch" data-accent-opt="verde" style="--sw:#14724a" role="radio" aria-checked="false" aria-label="Verde" title="Verde"></button>
                     <button type="button" class="swatch" data-accent-opt="roxo" style="--sw:#5b3a9e" role="radio" aria-checked="false" aria-label="Roxo" title="Roxo"></button>
                     <button type="button" class="swatch" data-accent-opt="vinho" style="--sw:#8a2f3f" role="radio" aria-checked="false" aria-label="Vinho" title="Vinho"></button>
-                    <button type="button" class="swatch" data-accent-opt="laranja" style="--sw:#b35a12" role="radio" aria-checked="false" aria-label="Laranja" title="Laranja"></button>
+                    <button type="button" class="swatch" data-accent-opt="laranja" style="--sw:#f04e23" role="radio" aria-checked="true" aria-label="Laranja" title="Laranja"></button>
                     <button type="button" class="swatch" data-accent-opt="grafite" style="--sw:#3d4a5c" role="radio" aria-checked="false" aria-label="Grafite" title="Grafite"></button>
                   </div>
-                  <span class="menu-accent-name" id="accent-name">Azul</span>
+                  <span class="menu-accent-name" id="accent-name">Laranja</span>
                 </div>
                 <div class="menu-sep" role="separator"></div>
                 <div class="menu-section">
@@ -2107,6 +2655,10 @@
                 </button>
               </div>
             </div>
+            <button id="btn-add-top" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+              Adicionar conta
+            </button>
           </div>
         </div>
         <div class="appbar-spacer" id="appbar-spacer" aria-hidden="true"></div>
@@ -2117,38 +2669,46 @@
 
         <div class="dash">
         <div class="summary">
-          <button type="button" class="summary-hero" id="btn-saldo-tudo" title="Mostrar todas as contas e receitas do mês" aria-label="Saldo previsto. Toque para limpar os filtros e mostrar todas as contas e receitas do mês">
+          <button type="button" class="summary-hero has-bar106" id="btn-saldo-tudo" title="Mostrar todas as contas e receitas do mês" aria-label="Saldo previsto. Toque para limpar os filtros e mostrar todas as contas e receitas do mês">
             <span class="hero-top-row">
               <span class="stat-label">Saldo previsto</span>
               <span class="hero-ver-tudo" aria-hidden="true">Ver tudo</span>
             </span>
             <strong id="sum-saldo">R$ 0,00</strong>
+            <span class="stat-sub">receitas − despesas do mês</span>
           </button>
           <div class="summary-body">
             <div class="summary-grid">
               <button type="button" class="stat span-3 stat-filter" data-resumo-filtro="receitas" aria-pressed="false" title="Ver só as receitas do mês">
-                <span class="stat-label dot-in">Receitas do mês</span>
+                <span class="stat-label">Receitas do mês</span>
                 <strong id="sum-receitas" class="ok">R$ 0,00</strong>
+                <span class="stat-sub" id="sub-receitas106"></span>
               </button>
               <button type="button" class="stat span-3 stat-filter" data-resumo-filtro="despesas" aria-pressed="false" title="Ver só as despesas do mês">
-                <span class="stat-label dot-out">Despesas do mês</span>
+                <span class="stat-label">Despesas do mês</span>
                 <strong id="sum-despesas">R$ 0,00</strong>
+                <span class="stat-sub" id="sub-despesas106"></span>
               </button>
               <button type="button" class="stat span-2 stat-filter" data-resumo-filtro="recebidas" aria-pressed="false" title="Ver só as receitas já recebidas">
-                <span class="stat-label dot-in">Recebido</span>
+                <span class="stat-label">Recebido</span>
                 <strong id="sum-recebido" class="ok">R$ 0,00</strong>
+                <span class="stat-sub" id="sub-recebido106"></span>
               </button>
               <button type="button" class="stat span-2 stat-filter" data-resumo-filtro="desp-pagas" aria-pressed="false" title="Ver só as contas já pagas">
-                <span class="stat-label">Já pago</span>
+                <span class="donut106" id="donut-pago106" aria-hidden="true"><i id="donut-pago-pct106"></i></span>
+                <span class="stat-label">Contas pagas</span>
                 <strong id="sum-pago" class="ok">R$ 0,00</strong>
+                <span class="stat-sub" id="sub-pago106"></span>
               </button>
-              <button type="button" class="stat span-2 stat-falta stat-filter" id="stat-falta" data-resumo-filtro="a-pagar" aria-pressed="false" title="Ver só as contas a pagar">
-                <span class="stat-label dot-warn">Falta pagar</span>
+              <button type="button" class="stat span-2 stat-falta stat-filter has-bar106" id="stat-falta" data-resumo-filtro="a-pagar" aria-pressed="false" title="Ver só as contas a pagar">
+                <span class="stat-label">A pagar</span>
                 <strong id="sum-falta">R$ 0,00</strong>
+                <span class="stat-sub" id="sub-falta106"></span>
               </button>
-              <button type="button" class="stat span-2 stat-vencidas stat-filter" data-resumo-filtro="vencidas" aria-pressed="false" title="Ver só as contas vencidas">
-                <span class="stat-label dot-late">Vencidas</span>
+              <button type="button" class="stat span-2 stat-vencidas stat-filter has-bar106" data-resumo-filtro="vencidas" aria-pressed="false" title="Ver só as contas vencidas">
+                <span class="stat-label">Vencidas</span>
                 <strong id="sum-vencidas">R$ 0,00</strong>
+                <span class="stat-sub" id="sub-vencidas106"></span>
               </button>
             </div>
             <div class="progress-row">
@@ -2197,6 +2757,18 @@
           </div>
         </div>
 
+        <section class="evo106" id="evo106" aria-label="Evolução dos meses">
+          <h3>Evolução dos meses</h3>
+          <div class="evo-hint" id="evo-hint106">Receitas e despesas do mês</div>
+          <div class="evo-nums">
+            <div><span>Receitas</span><b class="evo-rec" id="evo-receitas106">R$ 0,00</b></div>
+            <div><span>Despesas</span><b id="evo-despesas106">R$ 0,00</b></div>
+            <div><span>Saldo previsto</span><b class="evo-saldo" id="evo-saldo106">R$ 0,00</b></div>
+          </div>
+          <div class="evo-bars" id="evo-bars106" aria-hidden="true"></div>
+          <div class="evo-months" aria-hidden="true"><span>jan</span><span>fev</span><span>mar</span><span>abr</span><span>mai</span><span>jun</span><span>jul</span><span>ago</span><span>set</span><span>out</span><span>nov</span><span>dez</span></div>
+        </section>
+
         </div>
 
         <div class="owner-tabs" role="tablist" aria-label="Suas contas ou as compartilhadas">
@@ -2212,7 +2784,7 @@
             </div>
             <button type="button" class="btn-filtros" id="btn-filtros" aria-expanded="false" aria-controls="filtros-opcoes" aria-label="Mostrar ou esconder os filtros">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>
-              Filtros<span class="filtros-badge" id="filtros-badge" aria-hidden="true"></span>
+              Filtro ▾<span class="filtros-badge" id="filtros-badge" aria-hidden="true"></span>
             </button>
           </div>
           <div class="filter-row" id="filtros-opcoes" hidden>
@@ -2253,13 +2825,14 @@
           </div>
         </div>
 
+        <div class="lists106">
         <div class="list-section" id="receitas-wrap" hidden>
-          <h2>Receitas</h2>
+          <h2>Receitas<span class="list-total" id="total-receitas106"></span></h2>
           <ul class="bill-list" id="receita-list"></ul>
         </div>
 
         <div class="list-section" id="contas-wrap" hidden>
-          <h2>Contas a pagar</h2>
+          <h2>Contas a pagar<span class="list-total" id="total-contas106"></span></h2>
           <ul class="bill-list" id="bill-list"></ul>
         </div>
 
@@ -2285,11 +2858,30 @@
           </div>
         </div>
 
+        </div>
+
         <footer class="app-footer">
-          <p>Versão <span id="build-no"></span></p>
+          <p>Financeiro · Despesas Mensais</p>
           <p>Feito por: Bruno Lima</p>
+          <p>Versão <span id="build-no"></span></p>
         </footer>
       </div>
+
+      <!-- Build 106: barra inferior escura do celular (preta nos dois
+           temas, pedido do Bruno), com o + laranja no centro. -->
+      <nav class="bottomnav106" id="bottomnav106" aria-label="Navegação do painel">
+        <button type="button" class="on" id="bottom-inicio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          Início
+        </button>
+        <button type="button" class="bottom-plus" id="bottom-add" aria-label="Adicionar conta">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+        </button>
+        <button type="button" id="bottom-config">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Config.
+        </button>
+      </nav>
 
       <!-- ============ ASSISTENTE (bolha flutuante) ============ -->
       <button id="assistant-fab" type="button" aria-label="Abrir o assistente Muse" aria-haspopup="dialog">
@@ -2338,7 +2930,7 @@
 
       /* Número da build exibido no rodapé da tela de contas.
          Para atualizar a versão, mude só este número. */
-      var BUILD_NO = 105;
+      var BUILD_NO = 106;
       (function preencherVersao() {
         var el = document.getElementById("build-no");
         if (el) el.textContent = BUILD_NO;
@@ -2358,7 +2950,7 @@
          versão em uso baixa o index.html publicado, lê o BUILD_NO e extrai
          este mapa do texto com JSON.parse (sem eval) para mostrar as
          novidades da versão nova antes de atualizar. */
-      var NOVIDADES_BUILD = /*NOVIDADES_INICIO*/{"99":["Assistente mais bonito e moderno, com o visual do site de apresentação.","Nova tela de atualização: o painel avisa quando sai uma versão nova e atualiza com um toque."],"100":["Assistente mais limpo: removidas as opções rápidas perto do campo de pedido."],"101":["O Financeiro agora abre e funciona sem internet: suas contas ficam guardadas no aparelho e o que você fizer offline é enviado sozinho quando a internet voltar."],"102":["Painel mais enxuto: o resumo do mês e os avisos de vencimento ficaram mais compactos, sem tirar nenhum número.","Os filtros agora ficam recolhidos atrás do botão Filtros, ao lado da busca — a lista de contas chega mais cedo na tela."],"103":["O assistente agora responde perguntas sobre suas contas: pergunte “qual meu saldo?”, “o que vence essa semana?”, “quando vence a internet?” ou “já paguei a moto?” e ele responde com os números do painel. Lançar contas continua do mesmo jeito."],"104":["O assistente entende mais jeitos de perguntar: “existe alguma conta para pagar hoje?”, “tem conta pra pagar amanhã?”, “alguma conta vence essa semana?” e “o que tenho pra pagar?” agora respondem com as contas, valores e datas. Lançar contas continua do mesmo jeito."],"105":["O Financeiro entrou no clima de Natal 🎄: luzinhas no topo, neve suave caindo e o selo com a contagem de dias para o Natal. No menu (⋯) dá para deixar no Automático (liga sozinho de 1 a 26 de dezembro), Ligado ou Desligado — a escolha vale só para este aparelho."]}/*NOVIDADES_FIM*/;
+      var NOVIDADES_BUILD = /*NOVIDADES_INICIO*/{"99":["Assistente mais bonito e moderno, com o visual do site de apresentação.","Nova tela de atualização: o painel avisa quando sai uma versão nova e atualiza com um toque."],"100":["Assistente mais limpo: removidas as opções rápidas perto do campo de pedido."],"101":["O Financeiro agora abre e funciona sem internet: suas contas ficam guardadas no aparelho e o que você fizer offline é enviado sozinho quando a internet voltar."],"102":["Painel mais enxuto: o resumo do mês e os avisos de vencimento ficaram mais compactos, sem tirar nenhum número.","Os filtros agora ficam recolhidos atrás do botão Filtros, ao lado da busca — a lista de contas chega mais cedo na tela."],"103":["O assistente agora responde perguntas sobre suas contas: pergunte “qual meu saldo?”, “o que vence essa semana?”, “quando vence a internet?” ou “já paguei a moto?” e ele responde com os números do painel. Lançar contas continua do mesmo jeito."],"104":["O assistente entende mais jeitos de perguntar: “existe alguma conta para pagar hoje?”, “tem conta pra pagar amanhã?”, “alguma conta vence essa semana?” e “o que tenho pra pagar?” agora respondem com as contas, valores e datas. Lançar contas continua do mesmo jeito."],"105":["O Financeiro entrou no clima de Natal 🎄: luzinhas no topo, neve suave caindo e o selo com a contagem de dias para o Natal. No menu (⋯) dá para deixar no Automático (liga sozinho de 1 a 26 de dezembro), Ligado ou Desligado — a escolha vale só para este aparelho."],"106":["Visual novo no Financeiro ✨: no computador, menu lateral que recolhe, cartões de indicadores, evolução dos meses e contas em duas colunas; no celular, topo enxuto, cartões compactos e barra inferior escura com o + no meio. O assistente continua na bolinha laranja no canto, e o tema fica no ícone pequeno do topo. Nenhuma conta, número ou função foi removido — só o visual mudou, no claro e no escuro."]}/*NOVIDADES_FIM*/;
       var UPD_KEY = "dmf.upd.v1";
       var updVerificando = false;
       var updAberto = false;
@@ -2605,7 +3197,7 @@
       (function initAcento() {
         var salvo = null;
         try { salvo = localStorage.getItem(ACCENT_KEY); } catch (e) {}
-        aplicarAcento(salvo && ACCENTS[salvo] ? salvo : "azul");
+        aplicarAcento(salvo && ACCENTS[salvo] ? salvo : "laranja");
       })();
       Array.prototype.forEach.call(document.querySelectorAll(".swatch[data-accent-opt]"), function (sw) {
         sw.addEventListener("click", function () {
@@ -3935,6 +4527,7 @@
         $("menu-user-name").textContent = usuarioAtual.nome || "Sua conta";
         $("menu-user-email").textContent = usuarioAtual.email || "";
         $("menu-user-role").textContent = ehDonoPainel() ? "Dono do painel" : "Membro do painel";
+        atualizarUsuario106();
         var ehDono = souDono();
         $("pedidos-section").hidden = !ehDono;
         $("pedidos-sep").hidden = !ehDono;
@@ -4714,8 +5307,9 @@
       }
       function sincronizarAbasDono() {
         var tem = temContaCompartilhadaVisivel();
-        var btnComp = document.querySelector('[data-dono-tab="compartilhadas"]');
-        if (btnComp) btnComp.hidden = !tem;
+        Array.prototype.forEach.call(document.querySelectorAll('[data-dono-tab="compartilhadas"]'), function (b) {
+          b.hidden = !tem;
+        });
         var wrap = document.querySelector(".owner-tabs");
         if (wrap) wrap.classList.toggle("so-geral", !tem);
         Array.prototype.forEach.call(document.querySelectorAll("[data-dono-tab]"), function (t) {
@@ -5262,8 +5856,173 @@
         }
         atualizarBarraSelecao();
         renderResumoAno();
+        atualizarChrome106({
+          totRec: totRec, totDesp: totDesp, saldo: saldo, recebido: recebido,
+          pago: pago, falta: falta, atrasadas: atrasadas, atrasadasTotal: atrasadasTotal,
+          pagasCount: pagasCount, recCount: recCount,
+          nReceitas: receitas.length, nDespesas: despesas.length,
+          pctPago: pctPago, lista: lista,
+          totalVisContas: visDespesas.reduce(function (s, oc) { return s + (Number(oc.conta.valor) || 0); }, 0),
+          totalVisReceitas: visReceitas.reduce(function (s, oc) { return s + (Number(oc.conta.valor) || 0); }, 0)
+        });
         ajustarEspacoAppbar();
       }
+
+      /* ================= Build 106: sidebar, barra inferior e cartões =================
+         Só apresentação: contadores do menu lateral, subtextos e barrinhas
+         dos cartões, rosca de contas pagas, evolução dos meses e a fiação
+         dos botões novos — tudo reaproveitando os botões e handlers que já
+         existiam (sino, menu "...", Nova conta, tema). */
+      function atualizarUsuario106() {
+        var nomeEl = $("side-user-name");
+        if (!nomeEl || !usuarioAtual) return;
+        var nome = usuarioAtual.nome || "Sua conta";
+        nomeEl.textContent = nome;
+        var papel = $("side-user-role");
+        if (papel) papel.textContent = ehDonoPainel() ? "Conta principal" : "Membro do painel";
+        var avatar = $("side-user-avatar");
+        if (avatar) avatar.textContent = (nome.trim().charAt(0) || "?").toUpperCase();
+      }
+      function atualizarChrome106(t) {
+        /* contadores da sidebar: itens do mês em cada aba */
+        var doMes = ocorrenciasDoMes(mesVisivel);
+        var nMinhas = 0, nComp = 0;
+        doMes.forEach(function (oc) {
+          if (ehMinha(oc.conta)) nMinhas++;
+          if (compartilhadaDe(oc.conta) && visivelParaMim(oc.conta)) nComp++;
+        });
+        var cM = $("side-count-minhas"); if (cM) cM.textContent = nMinhas ? String(nMinhas) : "";
+        var cC = $("side-count-comp"); if (cC) cC.textContent = nComp ? String(nComp) : "";
+        /* contador de avisos espelha o selo do sino */
+        var badge = $("notif-badge"), sideBadge = $("side-avisos-badge");
+        if (badge && sideBadge) {
+          sideBadge.textContent = badge.textContent;
+          sideBadge.classList.toggle("show", badge.classList.contains("show"));
+        }
+        var resumoBtn = $("side-resumo");
+        if (resumoBtn) resumoBtn.classList.toggle("on", filtroDono === "geral");
+        /* subtextos dos cartões */
+        var em3 = 0, em3Valor = 0, aPagarCount = 0;
+        t.lista.forEach(function (oc) {
+          if (oc.receita || oc.pago) return;
+          aPagarCount++;
+          if (oc.diasAte >= 0 && oc.diasAte <= 3) { em3++; em3Valor += Number(oc.conta.valor) || 0; }
+        });
+        var subFalta = $("sub-falta106");
+        if (subFalta) {
+          subFalta.innerHTML = t.falta <= 0
+            ? "tudo pago neste mês"
+            : (em3 > 0
+              ? "<b>" + esc(fmtBRL.format(em3Valor)) + "</b> vencem em 3 dias · " + aPagarCount + (aPagarCount === 1 ? " conta" : " contas")
+              : aPagarCount + (aPagarCount === 1 ? " conta a pagar" : " contas a pagar"));
+        }
+        var subPago = $("sub-pago106");
+        if (subPago) subPago.textContent = t.nDespesas
+          ? t.pagasCount + " de " + t.nDespesas + (t.nDespesas === 1 ? " conta quitada" : " contas quitadas")
+          : "nenhuma conta neste mês";
+        var subVenc = $("sub-vencidas106");
+        if (subVenc) subVenc.textContent = t.atrasadas > 0
+          ? t.atrasadas + (t.atrasadas === 1 ? " conta em atraso" : " contas em atraso")
+          : "nenhuma em atraso";
+        var subRec = $("sub-recebido106");
+        if (subRec) subRec.textContent = t.nReceitas
+          ? t.recCount + " de " + t.nReceitas + (t.nReceitas === 1 ? " receita recebida" : " receitas recebidas")
+          : "nenhuma receita neste mês";
+        var subReceitas = $("sub-receitas106");
+        if (subReceitas) subReceitas.textContent = t.nReceitas + (t.nReceitas === 1 ? " receita no mês" : " receitas no mês");
+        var subDespesas = $("sub-despesas106");
+        if (subDespesas) subDespesas.textContent = t.nDespesas + (t.nDespesas === 1 ? " conta no mês" : " contas no mês");
+        /* rosca de contas pagas + barrinhas laranja */
+        var donut = $("donut-pago106");
+        if (donut) donut.style.setProperty("--donut106", t.pctPago + "%");
+        var donutPct = $("donut-pago-pct106");
+        if (donutPct) donutPct.textContent = t.totDesp > 0 ? t.pctPago + "%" : "";
+        function barra(el, pct) {
+          if (el) el.style.setProperty("--bar106", Math.max(0, Math.min(100, pct)) + "%");
+        }
+        barra($("btn-saldo-tudo"), t.totRec > 0 && t.saldo > 0 ? (t.saldo / t.totRec) * 100 : 0);
+        barra($("stat-falta"), t.totDesp > 0 ? (t.falta / t.totDesp) * 100 : 0);
+        barra(document.querySelector('[data-resumo-filtro="vencidas"]'),
+          t.totDesp > 0 ? (t.atrasadasTotal / t.totDesp) * 100 : 0);
+        /* totais nos títulos das listas */
+        var totContas = $("total-contas106");
+        if (totContas) totContas.textContent = fmtBRL.format(t.totalVisContas);
+        var totReceitas = $("total-receitas106");
+        if (totReceitas) totReceitas.textContent = fmtBRL.format(t.totalVisReceitas);
+        /* evolução dos meses: despesas de jan a dez do ano visível,
+           mês visível em laranja; números do mês iguais aos cartões */
+        var hint = $("evo-hint106");
+        if (hint) hint.textContent = "Receitas e despesas de " + rotuloMes(mesVisivel).toLowerCase();
+        var evoRec = $("evo-receitas106"); if (evoRec) evoRec.textContent = fmtBRL.format(t.totRec);
+        var evoDesp = $("evo-despesas106"); if (evoDesp) evoDesp.textContent = fmtBRL.format(t.totDesp);
+        var evoSaldo = $("evo-saldo106");
+        if (evoSaldo) {
+          evoSaldo.textContent = fmtBRL.format(t.saldo);
+          evoSaldo.className = "evo-saldo" + (t.saldo < 0 ? " neg" : "");
+        }
+        var barsEl = $("evo-bars106");
+        if (barsEl) {
+          var ano = mesVisivel.split("-")[0];
+          var meses = [], maior = 0;
+          for (var i = 1; i <= 12; i++) {
+            var mm = ano + "-" + (i < 10 ? "0" + i : i);
+            var tt = totaisDoMes(mm);
+            meses.push({ mes: mm, despesas: tt.despesas, receitas: tt.receitas });
+            if (tt.despesas > maior) maior = tt.despesas;
+          }
+          barsEl.innerHTML = meses.map(function (m) {
+            var h = maior > 0 ? Math.max(4, Math.round((m.despesas / maior) * 100)) : 4;
+            return '<i class="' + (m.mes === mesVisivel ? "hot" : "") + '" style="height:' + h + '%" title="' +
+              esc(rotuloMes(m.mes)) + ": despesas " + esc(fmtBRL.format(m.despesas)) +
+              " · receitas " + esc(fmtBRL.format(m.receitas)) + '"></i>';
+          }).join("");
+        }
+      }
+      (function fiarChrome106() {
+        function aoClicar(id, fn) {
+          var el = document.getElementById(id);
+          if (el) el.addEventListener("click", fn);
+        }
+        function irParaTopo() {
+          var reduz = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          window.scrollTo({ top: 0, behavior: reduz ? "auto" : "smooth" });
+        }
+        /* cada ação uma vez só, reaproveitando o botão de sempre */
+        aoClicar("side-avisos", function () { $("btn-notif").click(); });
+        aoClicar("side-config", function (ev) { ev.stopPropagation(); $("btn-menu").click(); });
+        aoClicar("bottom-config", function (ev) { ev.stopPropagation(); $("btn-menu").click(); });
+        aoClicar("bottom-add", function () { $("btn-new").click(); });
+        aoClicar("btn-add-top", function () { $("btn-new").click(); });
+        aoClicar("btn-theme-icon", function () { $("btn-theme").click(); });
+        aoClicar("bottom-inicio", irParaTopo);
+        aoClicar("side-resumo", function () {
+          if (filtroDono !== "geral") {
+            var aba = document.querySelector('.owner-tab[data-dono-tab="geral"]');
+            if (aba) aba.click();
+          }
+          irParaTopo();
+        });
+        Array.prototype.forEach.call(document.querySelectorAll(".side-nav[data-dono-tab]"), function (b) {
+          b.addEventListener("click", irParaTopo);
+        });
+        /* sidebar recolhe/expande, escolha guardada no aparelho */
+        var SIDE_KEY = "dmf.side106";
+        try {
+          if (localStorage.getItem(SIDE_KEY) === "recolhida") document.body.classList.add("side-collapsed");
+        } catch (e) {}
+        var collapseBtn = document.getElementById("side-collapse");
+        function sincronizarCollapse() {
+          if (collapseBtn) collapseBtn.setAttribute("aria-expanded",
+            document.body.classList.contains("side-collapsed") ? "false" : "true");
+        }
+        sincronizarCollapse();
+        aoClicar("side-collapse", function () {
+          var recolhida = document.body.classList.toggle("side-collapsed");
+          try { localStorage.setItem(SIDE_KEY, recolhida ? "recolhida" : "aberta"); } catch (e) {}
+          sincronizarCollapse();
+          ajustarEspacoAppbar();
+        });
+      })();
 
       /* filtro de dono usado pelo resumo do ano: respeita a aba ativa
          ("geral" = só as minhas, "compartilhadas" = só as compartilhadas) */
