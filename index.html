@@ -1425,6 +1425,21 @@
       }
       .modal-card h2 { font-size: 19px; font-weight: 700; margin-bottom: 16px; }
 
+      /* ---------- convites (Build 108) ---------- */
+      .convite-desc { font-size: 14px; color: var(--ink-2); line-height: 1.5; margin: -6px 0 12px; }
+      .convite-nota { font-size: 13px; color: var(--ink-2); line-height: 1.5; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 0 0 16px; }
+      .convite-acoes-envio { display: grid; gap: 10px; margin-top: 4px; }
+      .convite-acoes-envio .btn { width: 100%; }
+      .convites-titulo-lista { font-size: 15px; font-weight: 700; margin: 22px 0 10px; }
+      .convite-item { background: var(--surface-2); border-radius: 12px; padding: 11px 12px; display: grid; gap: 5px; }
+      .convite-item-topo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .convite-item-nome { font-weight: 700; font-size: 14.5px; overflow-wrap: anywhere; }
+      .convite-item-email { font-size: 13px; color: var(--ink-2); overflow-wrap: anywhere; }
+      .convite-item-meta { font-size: 12.5px; color: var(--ink-2); line-height: 1.45; }
+      .convite-item-acoes { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+      .convite-item-acoes .btn { flex: 1 1 auto; min-height: 38px; padding: 7px 12px; font-size: 13.5px; }
+      .convites-vazio { font-size: 13.5px; color: var(--ink-2); line-height: 1.5; margin: 0; }
+
       /* ---------- tela de atualização (Build 99) ---------- */
       .upd-overlay {
         position: fixed; inset: 0; z-index: 92;
@@ -2644,6 +2659,11 @@
                   <p class="pedidos-empty" id="usuarios-empty" hidden>Nenhum membro liberado ainda. Só você tem acesso ao painel.</p>
                 </div>
                 <div class="menu-sep" role="separator" id="liberacao-sep" hidden></div>
+                <button class="menu-item" id="btn-convites" type="button" role="menuitem" hidden>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+                  <span>Convites</span>
+                  <span class="menu-item-status" id="convites-menu-status"></span>
+                </button>
                 <button class="menu-item" id="btn-painel-liberacao" type="button" role="menuitem" hidden>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
                   <span>Painel de liberação</span>
@@ -2930,7 +2950,7 @@
 
       /* Número da build exibido no rodapé da tela de contas.
          Para atualizar a versão, mude só este número. */
-      var BUILD_NO = 107;
+      var BUILD_NO = 108;
       (function preencherVersao() {
         var el = document.getElementById("build-no");
         if (el) el.textContent = BUILD_NO;
@@ -2950,7 +2970,7 @@
          versão em uso baixa o index.html publicado, lê o BUILD_NO e extrai
          este mapa do texto com JSON.parse (sem eval) para mostrar as
          novidades da versão nova antes de atualizar. */
-      var NOVIDADES_BUILD = /*NOVIDADES_INICIO*/{"99":["Assistente mais bonito e moderno, com o visual do site de apresentação.","Nova tela de atualização: o painel avisa quando sai uma versão nova e atualiza com um toque."],"100":["Assistente mais limpo: removidas as opções rápidas perto do campo de pedido."],"101":["O Financeiro agora abre e funciona sem internet: suas contas ficam guardadas no aparelho e o que você fizer offline é enviado sozinho quando a internet voltar."],"102":["Painel mais enxuto: o resumo do mês e os avisos de vencimento ficaram mais compactos, sem tirar nenhum número.","Os filtros agora ficam recolhidos atrás do botão Filtros, ao lado da busca — a lista de contas chega mais cedo na tela."],"103":["O assistente agora responde perguntas sobre suas contas: pergunte “qual meu saldo?”, “o que vence essa semana?”, “quando vence a internet?” ou “já paguei a moto?” e ele responde com os números do painel. Lançar contas continua do mesmo jeito."],"104":["O assistente entende mais jeitos de perguntar: “existe alguma conta para pagar hoje?”, “tem conta pra pagar amanhã?”, “alguma conta vence essa semana?” e “o que tenho pra pagar?” agora respondem com as contas, valores e datas. Lançar contas continua do mesmo jeito."],"105":["O Financeiro entrou no clima de Natal 🎄: luzinhas no topo, neve suave caindo e o selo com a contagem de dias para o Natal. No menu (⋯) dá para deixar no Automático (liga sozinho de 1 a 26 de dezembro), Ligado ou Desligado — a escolha vale só para este aparelho."],"106":["Visual novo no Financeiro ✨: no computador, menu lateral que recolhe, cartões de indicadores, evolução dos meses e contas em duas colunas; no celular, topo enxuto, cartões compactos e barra inferior escura com o + no meio. O assistente continua na bolinha laranja no canto, e o tema fica no ícone pequeno do topo. Nenhuma conta, número ou função foi removido — só o visual mudou, no claro e no escuro."],"107":["O painel de liberação entrou no novo visual ✨: menu lateral no computador, barra escura no celular, cartões limpos e o laranja do Financeiro, no claro e no escuro. Aprovar, negar, bloquear, validade, vinculados e donos continuam do mesmo jeito."]}/*NOVIDADES_FIM*/;
+      var NOVIDADES_BUILD = /*NOVIDADES_INICIO*/{"99":["Assistente mais bonito e moderno, com o visual do site de apresentação.","Nova tela de atualização: o painel avisa quando sai uma versão nova e atualiza com um toque."],"100":["Assistente mais limpo: removidas as opções rápidas perto do campo de pedido."],"101":["O Financeiro agora abre e funciona sem internet: suas contas ficam guardadas no aparelho e o que você fizer offline é enviado sozinho quando a internet voltar."],"102":["Painel mais enxuto: o resumo do mês e os avisos de vencimento ficaram mais compactos, sem tirar nenhum número.","Os filtros agora ficam recolhidos atrás do botão Filtros, ao lado da busca — a lista de contas chega mais cedo na tela."],"103":["O assistente agora responde perguntas sobre suas contas: pergunte “qual meu saldo?”, “o que vence essa semana?”, “quando vence a internet?” ou “já paguei a moto?” e ele responde com os números do painel. Lançar contas continua do mesmo jeito."],"104":["O assistente entende mais jeitos de perguntar: “existe alguma conta para pagar hoje?”, “tem conta pra pagar amanhã?”, “alguma conta vence essa semana?” e “o que tenho pra pagar?” agora respondem com as contas, valores e datas. Lançar contas continua do mesmo jeito."],"105":["O Financeiro entrou no clima de Natal 🎄: luzinhas no topo, neve suave caindo e o selo com a contagem de dias para o Natal. No menu (⋯) dá para deixar no Automático (liga sozinho de 1 a 26 de dezembro), Ligado ou Desligado — a escolha vale só para este aparelho."],"106":["Visual novo no Financeiro ✨: no computador, menu lateral que recolhe, cartões de indicadores, evolução dos meses e contas em duas colunas; no celular, topo enxuto, cartões compactos e barra inferior escura com o + no meio. O assistente continua na bolinha laranja no canto, e o tema fica no ícone pequeno do topo. Nenhuma conta, número ou função foi removido — só o visual mudou, no claro e no escuro."],"107":["O painel de liberação entrou no novo visual ✨: menu lateral no computador, barra escura no celular, cartões limpos e o laranja do Financeiro, no claro e no escuro. Aprovar, negar, bloquear, validade, vinculados e donos continuam do mesmo jeito."],"108":["Agora dá para convidar pelo próprio painel ✉️: no menu (Configurações), toque em Convites, digite o e-mail da pessoa e envie — abre o seu e-mail ou o WhatsApp já preenchido, com o link do Financeiro. Quando a pessoa entrar com o Google usando aquele e-mail, já cai liberada, sem precisar de aprovação. Os convites pendentes ficam listados na mesma tela, com opção de reenviar ou cancelar."]}/*NOVIDADES_FIM*/;
       var UPD_KEY = "dmf.upd.v1";
       var updVerificando = false;
       var updAberto = false;
@@ -4388,6 +4408,8 @@
           }
           if (desbloqueado) {
             if (souDono()) { renderPedidos(); renderUsuariosPermitidos(); }
+            atualizarBotaoConvites();
+            if ($("convites-lista")) renderConvitesPainel();
             return;
           }
           if (liberado && !applockVisivel) {
@@ -4521,6 +4543,274 @@
         location.href = "admin.html";
       });
 
+      /* ================= convites (Build 108) =================
+         Opção "Convites" no menu (só dono principal/secundário, o
+         mesmo público do painel de liberação): o dono digita o
+         e-mail da pessoa e envia o convite sem sair do painel.
+         Reaproveita o modelo que já existia no admin.html: o convite
+         fica registrado em meta/acesso.convites (mapa por e-mail em
+         minúsculas, com nome, validadeAte, criadoEm, criadoPor e
+         donoUid) e é resgatado no login — quem entra com o Google
+         usando aquele e-mail vira membro liberado na hora, com a
+         validade do convite, sem cair em "aguardando liberação".
+         As regras do Firestore (v7) já permitem esse caminho (dono
+         escreve convites; o convidado resgata o próprio convite),
+         então nenhuma regra foi mexida nem afrouxada.
+         Envio honesto: site estático não manda e-mail sozinho sem
+         servidor/chave secreta (e chave secreta nunca entra em
+         página pública). Ao enviar, o convite é registrado primeiro
+         e só então abre o app de e-mail do dono já preenchido
+         (mailto) ou o compartilhamento (WhatsApp), com o texto
+         pronto e o link direto do painel. Sem internet o convite
+         não é criado nem o envio abre — a pessoa entraria sem
+         liberação. Escopo igual ao admin: o principal vê todos os
+         convites; um dono secundário vê só os dele (donoUid dele) e
+         vincula os novos a si mesmo. */
+      var LINK_PAINEL_CONVITE = "https://brunolimaofc.github.io/financeiro/";
+      function msDeConvite(v) {
+        if (v === null || v === undefined) return null;
+        if (typeof v === "number") return v;
+        if (v instanceof Date) return v.getTime();
+        if (typeof v.toMillis === "function") return v.toMillis();
+        if (typeof v.toDate === "function") return v.toDate().getTime();
+        if (typeof v.seconds === "number") return v.seconds * 1000;
+        var t = Date.parse(v);
+        return isNaN(t) ? null : t;
+      }
+      function dataConviteBR(v) {
+        var ms = msDeConvite(v);
+        if (ms === null) return "";
+        var d = new Date(ms);
+        function p2(n) { return (n < 10 ? "0" : "") + n; }
+        return p2(d.getDate()) + "/" + p2(d.getMonth() + 1) + "/" + d.getFullYear();
+      }
+      /* convites que este dono pode ver/gerenciar aqui, mais recentes
+         primeiro (principal: todos; secundário: só os dele) */
+      function convitesVisiveis() {
+        if (!acessoPainel || !usuarioAtual) return [];
+        var mapa = acessoPainel.convites || {};
+        var principal = souDono();
+        return Object.keys(mapa).filter(function (k) {
+          var c = mapa[k] || {};
+          return principal || (c.donoUid || "") === usuarioAtual.uid;
+        }).map(function (k) {
+          var c = mapa[k] || {};
+          return { email: (c.email || k || "").toLowerCase(), nome: c.nome || "", validadeAte: (c.validadeAte !== undefined ? c.validadeAte : null), criadoEm: (c.criadoEm !== undefined ? c.criadoEm : null), donoUid: c.donoUid || "" };
+        }).sort(function (a, b) {
+          return (msDeConvite(b.criadoEm) || 0) - (msDeConvite(a.criadoEm) || 0);
+        });
+      }
+      function atualizarBotaoConvites() {
+        var btn = $("btn-convites");
+        if (!btn) return;
+        var pode = ehDonoPainel();
+        btn.hidden = !pode;
+        var st = $("convites-menu-status");
+        if (st) {
+          var n = pode ? convitesVisiveis().length : 0;
+          st.textContent = n ? (n + (n === 1 ? " pendente" : " pendentes")) : "";
+        }
+      }
+      function textoConvite(c) {
+        var saudacao = c.nome ? ("Olá, " + c.nome + "!") : "Olá!";
+        var validade = (c.validadeAte === null || c.validadeAte === undefined)
+          ? "Seu acesso não tem prazo de validade."
+          : ("Seu acesso vale até " + dataConviteBR(c.validadeAte) + ".");
+        return saudacao + " Você foi convidado(a) para usar o Financeiro (Despesas Mensais).\n\n"
+          + "Acesse " + LINK_PAINEL_CONVITE + " e entre com o Google usando o e-mail " + c.email
+          + " — seu acesso já está liberado, sem precisar de aprovação.\n\n" + validade;
+      }
+      /* abre o envio no aparelho do dono: e-mail já preenchido
+         (mailto) ou compartilhamento/WhatsApp com o texto pronto */
+      function enviarConviteCanal(c, canal) {
+        var texto = textoConvite(c);
+        if (canal === "compartilhar") {
+          if (navigator.share) {
+            navigator.share({ title: "Convite para usar o Financeiro", text: texto, url: LINK_PAINEL_CONVITE }).catch(function (e) {
+              if (e && e.name === "AbortError") return; /* dono desistiu de compartilhar */
+              window.location.href = "https://wa.me/?text=" + encodeURIComponent(texto);
+            });
+            return;
+          }
+          var aberta = window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank");
+          if (!aberta) window.location.href = "https://wa.me/?text=" + encodeURIComponent(texto);
+          return;
+        }
+        window.location.href = "mailto:" + encodeURIComponent(c.email)
+          + "?subject=" + encodeURIComponent("Convite para usar o Financeiro")
+          + "&body=" + encodeURIComponent(texto);
+      }
+      function erroConvite(msg) {
+        var el = $("convite-erro");
+        if (el) { el.textContent = msg || ""; el.classList.toggle("show", !!msg); }
+      }
+      function renderConvitesPainel() {
+        atualizarBotaoConvites();
+        var box = $("convites-lista");
+        if (!box) return;
+        var lista = convitesVisiveis();
+        if (!lista.length) {
+          box.innerHTML = "<p class=\"convites-vazio\">Nenhum convite pendente. Quando você convidar alguém, o convite fica aqui até a pessoa entrar (aí some sozinho) ou você cancelar.</p>";
+          return;
+        }
+        box.innerHTML = "<ul class=\"pedido-list\">" + lista.map(function (c, idx) {
+          var vencido = validadeExpirada(c.validadeAte);
+          var validade = (c.validadeAte === null || c.validadeAte === undefined)
+            ? "Acesso vitalício (sem validade)"
+            : ((vencido ? "Validade vencida em " : "Acesso válido até ") + dataConviteBR(c.validadeAte));
+          var criado = c.criadoEm ? (" · convite criado em " + dataConviteBR(c.criadoEm)) : "";
+          return "<li class=\"convite-item\">"
+            + "<span class=\"convite-item-topo\"><span class=\"convite-item-nome\">" + esc(c.nome || c.email) + "</span>"
+            + (vencido ? "<span class=\"chip chip-late\">Vencido</span>" : "<span class=\"chip chip-parcela\">Pendente</span>") + "</span>"
+            + (c.nome ? "<span class=\"convite-item-email\">" + esc(c.email) + "</span>" : "")
+            + "<span class=\"convite-item-meta\">" + esc(validade + criado) + "</span>"
+            + "<span class=\"convite-item-acoes\">"
+            + (vencido ? "" : "<button class=\"btn btn-ghost\" type=\"button\" data-convite-acao=\"reenviar\" data-convite-idx=\"" + idx + "\">Reenviar e-mail</button>"
+              + "<button class=\"btn btn-ghost\" type=\"button\" data-convite-acao=\"compartilhar\" data-convite-idx=\"" + idx + "\">Compartilhar</button>")
+            + "<button class=\"btn btn-ghost\" type=\"button\" data-convite-acao=\"cancelar\" data-convite-idx=\"" + idx + "\">Cancelar convite</button>"
+            + "</span></li>";
+        }).join("") + "</ul>";
+      }
+      function abrirConvites() {
+        if (!ehDonoPainel()) return;
+        fecharMenu();
+        abrirModal(
+          "<h2>Convites</h2>"
+          + "<p class=\"convite-desc\">Convide alguém para usar o Financeiro: digite o e-mail da pessoa e envie. Quando ela entrar com o Google usando esse e-mail, já cai liberada no painel, sem precisar de aprovação.</p>"
+          + "<p class=\"convite-nota\">O painel não manda e-mail sozinho: ao enviar, o convite fica registrado e abre o seu app de e-mail (ou o compartilhamento/WhatsApp) já preenchido, com o link do painel, para você concluir o envio.</p>"
+          + "<form id=\"form-convite-painel\" novalidate>"
+          + "<div class=\"field\"><label for=\"convite-email-painel\">E-mail da pessoa</label>"
+          + "<input type=\"email\" id=\"convite-email-painel\" placeholder=\"pessoa@exemplo.com\" autocomplete=\"email\" inputmode=\"email\" /></div>"
+          + "<div class=\"field\"><label for=\"convite-nome-painel\">Nome (opcional)</label>"
+          + "<input type=\"text\" id=\"convite-nome-painel\" placeholder=\"Nome da pessoa\" autocomplete=\"off\" /></div>"
+          + "<div class=\"field\"><label for=\"convite-validade-painel\">Validade do acesso</label>"
+          + "<select id=\"convite-validade-painel\">"
+          + "<option value=\"7\">7 dias</option>"
+          + "<option value=\"30\" selected>30 dias</option>"
+          + "<option value=\"90\">90 dias</option>"
+          + "<option value=\"lifetime\">Vitalício (sem validade)</option>"
+          + "</select><span class=\"hint\">A validade conta a partir de hoje, igual ao painel de liberação.</span></div>"
+          + "<p class=\"form-error\" id=\"convite-erro\" role=\"alert\"></p>"
+          + "<div class=\"convite-acoes-envio\">"
+          + "<button class=\"btn btn-primary\" type=\"submit\" id=\"btn-convite-email\">Enviar convite por e-mail</button>"
+          + "<button class=\"btn btn-ghost\" type=\"button\" id=\"btn-convite-compartilhar\">Compartilhar (WhatsApp)</button>"
+          + "</div></form>"
+          + "<h3 class=\"convites-titulo-lista\">Convites pendentes</h3>"
+          + "<div id=\"convites-lista\"></div>"
+          + "<div class=\"btn-row\"><button class=\"btn btn-ghost\" type=\"button\" id=\"btn-convites-fechar\">Fechar</button></div>"
+        );
+        renderConvitesPainel();
+        $("form-convite-painel").addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          criarConvitePainel("email");
+        });
+        $("btn-convite-compartilhar").addEventListener("click", function () { criarConvitePainel("compartilhar"); });
+        $("btn-convites-fechar").addEventListener("click", fecharModal);
+        $("convites-lista").addEventListener("click", function (ev) {
+          var btn = ev.target && ev.target.closest ? ev.target.closest("[data-convite-acao]") : null;
+          if (!btn) return;
+          var c = convitesVisiveis()[Number(btn.getAttribute("data-convite-idx"))];
+          if (!c) return;
+          var acao = btn.getAttribute("data-convite-acao");
+          if (acao === "reenviar") enviarConviteCanal(c, "email");
+          else if (acao === "compartilhar") enviarConviteCanal(c, "compartilhar");
+          else if (acao === "cancelar") cancelarConvitePainel(c);
+        });
+        var campo = $("convite-email-painel");
+        if (campo) campo.focus();
+      }
+      function criarConvitePainel(canal) {
+        if (!ehDonoPainel() || !acessoPainel || !usuarioAtual) return;
+        var email = (($("convite-email-painel") || {}).value || "").trim().toLowerCase();
+        var nome = (($("convite-nome-painel") || {}).value || "").trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+          erroConvite("Digite um e-mail válido, como pessoa@exemplo.com.");
+          return;
+        }
+        var mapa = acessoPainel.convites || {};
+        if (mapa[email]) {
+          var meu = convitesVisiveis().some(function (c) { return c.email === email; });
+          erroConvite(meu
+            ? "Já existe um convite pendente para esse e-mail — use Reenviar ou Compartilhar na lista abaixo."
+            : "Já existe um convite pendente para esse e-mail.");
+          return;
+        }
+        var jaTemAcesso = email === (acessoPainel.donoEmail || "").toLowerCase()
+          || email === (usuarioAtual.email || "").toLowerCase()
+          || membrosDoPainel().some(function (m) { return (m.email || "").toLowerCase() === email; })
+          || Object.keys(acessoPainel.donos || {}).some(function (k) {
+               var dn = acessoPainel.donos[k] || {};
+               return (dn.email || "").toLowerCase() === email || k.toLowerCase() === email;
+             });
+        if (jaTemAcesso) {
+          erroConvite("Essa pessoa já tem acesso ao painel — não precisa de convite.");
+          return;
+        }
+        if (!navigator.onLine) {
+          erroConvite("Você está sem internet: o convite precisa ser registrado antes do envio, senão a pessoa entra sem liberação. Conecte-se e tente de novo.");
+          return;
+        }
+        erroConvite("");
+        var selVal = ($("convite-validade-painel") || {}).value || "30";
+        var dias = selVal === "lifetime" ? null : Number(selVal);
+        var validadeAte = dias === null ? null
+          : firebase.firestore.Timestamp.fromDate(new Date(Date.now() + dias * 24 * 60 * 60 * 1000));
+        var convite = {
+          email: email,
+          nome: nome,
+          validadeAte: validadeAte,
+          criadoEm: firebase.firestore.FieldValue.serverTimestamp(),
+          criadoPor: usuarioAtual.uid,
+          donoUid: usuarioAtual.uid
+        };
+        var btnEmail = $("btn-convite-email"), btnComp = $("btn-convite-compartilhar");
+        if (btnEmail) btnEmail.disabled = true;
+        if (btnComp) btnComp.disabled = true;
+        /* registra primeiro e só abre o envio depois da confirmação;
+           com teto de espera para não travar o modal numa rede pendurada */
+        var escrita = db.doc("meta/acesso").update(
+          new firebase.firestore.FieldPath("convites", email), convite
+        );
+        var teto = new Promise(function (_, rejeita) {
+          setTimeout(function () { rejeita({ code: "timeout" }); }, 12000);
+        });
+        Promise.race([escrita, teto]).then(function () {
+          if (!acessoPainel.convites) acessoPainel.convites = {};
+          acessoPainel.convites[email] = { email: email, nome: nome, validadeAte: validadeAte, criadoEm: Date.now(), criadoPor: usuarioAtual.uid, donoUid: usuarioAtual.uid };
+          if ($("convite-email-painel")) $("convite-email-painel").value = "";
+          if ($("convite-nome-painel")) $("convite-nome-painel").value = "";
+          renderConvitesPainel();
+          toast("Convite registrado para " + email + ".");
+          enviarConviteCanal({ email: email, nome: nome, validadeAte: validadeAte }, canal);
+        }).catch(function (e) {
+          erroConvite(e && e.code === "timeout"
+            ? "A conexão demorou demais e o convite não foi confirmado. Confira a lista abaixo antes de tentar de novo."
+            : "Não foi possível registrar o convite (" + ((e && e.code) || "erro") + "). Confira a conexão e tente de novo.");
+        }).then(function () {
+          if (btnEmail) btnEmail.disabled = false;
+          if (btnComp) btnComp.disabled = false;
+        });
+      }
+      function cancelarConvitePainel(c) {
+        if (!ehDonoPainel() || !c) return;
+        if (!window.confirm("Cancelar o convite de " + c.email + "? A pessoa não entra mais liberada com esse convite.")) return;
+        if (!navigator.onLine) {
+          erroConvite("Você está sem internet: conecte-se para cancelar o convite.");
+          return;
+        }
+        db.doc("meta/acesso").update(
+          new firebase.firestore.FieldPath("convites", c.email), firebase.firestore.FieldValue.delete()
+        ).then(function () {
+          if (acessoPainel && acessoPainel.convites) delete acessoPainel.convites[c.email];
+          erroConvite("");
+          renderConvitesPainel();
+          toast("Convite de " + c.email + " cancelado.");
+        }).catch(function (e) {
+          erroConvite("Não foi possível cancelar o convite (" + ((e && e.code) || "erro") + "). Confira a conexão e tente de novo.");
+        });
+      }
+      $("btn-convites").addEventListener("click", abrirConvites);
+
       /* ---------- usuário no menu e pedidos de acesso ---------- */
       function atualizarMenuUsuario() {
         if (!usuarioAtual) return;
@@ -4539,6 +4829,7 @@
         var podeLiberacao = ehDonoPainel();
         $("btn-painel-liberacao").hidden = !podeLiberacao;
         $("liberacao-sep").hidden = !podeLiberacao;
+        atualizarBotaoConvites();
         if (ehDono) { renderPedidos(); renderUsuariosPermitidos(); }
       }
       /* lista os pedidos aguardando decisão do dono, com Liberar/Negar */
