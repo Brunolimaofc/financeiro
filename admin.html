@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#0d3a75" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#f4f4f2" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="icon-admin.svg" />
     <link rel="icon" type="image/png" sizes="192x192" href="icon-admin-192.png" />
@@ -336,6 +336,234 @@
       }
       #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
       .rodape { text-align: center; color: var(--ink-2); font-size: 12.5px; margin-top: 8px; }
+
+      /* ============================================================
+         Build 107 — painel de liberação no novo tema (Build 106)
+         Mesmas variáveis do painel principal: fundo claro quente,
+         cartões limpos, acento laranja/coral padrão (quem escolheu
+         outra cor mantém a sua), escuro com painéis sobre o preto
+         AMOLED, menu lateral no computador e barra inferior escura
+         no celular. Só apresentação: ids, handlers, login Google,
+         regras e funções (aprovar/negar/bloqueio/validade/
+         vinculados/donos) intactos.
+         ============================================================ */
+      :root {
+        --bg: #f4f4f2; --surface: #ffffff; --surface-2: #efefec;
+        --ink: #171717; --ink-2: #7a7a72; --line: #e7e7e2;
+        --brand: #f04e23; --brand-strong: #d63f18; --brand-soft: #fdeae4;
+        --on-brand: #ffffff; --accent2: #ff7a45;
+        --danger: #d92d20; --danger-soft: #fdecea;
+        --online: #178a4c; --offline: #d92d20;
+        --warn: #b54708; --warn-soft: #fef3e2;
+        --chip: #efefec; --shadow: 0 12px 32px rgba(23, 23, 23, 0.12);
+        --focus: #f04e23;
+        --ok-soft: #e4f4ea; --blocked-soft: #fdecea; --expired-soft: #fef3e2;
+        --side-w: 222px;
+      }
+      [data-theme="dark"] {
+        --bg: #000000; --surface: #17181c; --surface-2: #22232a;
+        --ink: #f4f4f5; --ink-2: #9b9ba4; --line: #26272e;
+        --brand: #ff6a3d; --brand-strong: #ff7a45; --brand-soft: #33170d;
+        --on-brand: #ffffff; --accent2: #ff7a45;
+        --danger: #ff6b5e; --danger-soft: #3a1713;
+        --online: #4cc38a; --offline: #ff6b5e;
+        --warn: #ffb25e; --warn-soft: #38260f;
+        --chip: #22232a; --shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+        --focus: #ff7a45;
+        --ok-soft: #12301f; --blocked-soft: #3a1713; --expired-soft: #38260f;
+      }
+      [data-accent="azul"] { --brand: #0d3a75; --brand-strong: #082a57; --brand-soft: #d9e6f5; --accent2: #58a6f5; --focus: #0d3a75; }
+      [data-accent="verde"] { --brand: #14724a; --brand-strong: #0d5636; --brand-soft: #d7efe1; --accent2: #3ecf7a; --focus: #14724a; }
+      [data-accent="roxo"] { --brand: #5b3a9e; --brand-strong: #472c80; --brand-soft: #e6def7; --accent2: #a78bfa; --focus: #5b3a9e; }
+      [data-accent="vinho"] { --brand: #8a2f3f; --brand-strong: #6d2432; --brand-soft: #f6dee1; --accent2: #e0708a; --focus: #8a2f3f; }
+      [data-accent="laranja"] { --brand: #f04e23; --brand-strong: #d63f18; --brand-soft: #fdeae4; --accent2: #ff7a45; --focus: #f04e23; }
+      [data-accent="grafite"] { --brand: #3d4a5c; --brand-strong: #2c3745; --brand-soft: #e2e7ee; --accent2: #9db2c9; --focus: #3d4a5c; }
+      [data-theme="dark"][data-accent="azul"] { --brand: #58a6f5; --brand-strong: #7db8f7; --brand-soft: #0b1e38; --on-brand: #04101f; --accent2: #7db8f7; --focus: #58a6f5; }
+      [data-theme="dark"][data-accent="verde"] { --brand: #4cc38a; --brand-strong: #6cd3a2; --brand-soft: #08231a; --on-brand: #04120b; --accent2: #6cd3a2; --focus: #4cc38a; }
+      [data-theme="dark"][data-accent="roxo"] { --brand: #a78bfa; --brand-strong: #bda6fc; --brand-soft: #150e30; --on-brand: #0d0620; --accent2: #bda6fc; --focus: #a78bfa; }
+      [data-theme="dark"][data-accent="vinho"] { --brand: #e0708a; --brand-strong: #ea8da3; --brand-soft: #260a12; --on-brand: #16040a; --accent2: #ea8da3; --focus: #e0708a; }
+      [data-theme="dark"][data-accent="laranja"] { --brand: #ff6a3d; --brand-strong: #ff7a45; --brand-soft: #33170d; --on-brand: #ffffff; --accent2: #ff7a45; --focus: #ff7a45; }
+      [data-theme="dark"][data-accent="grafite"] { --brand: #9db2c9; --brand-strong: #b3c4d8; --brand-soft: #0d1117; --on-brand: #05080d; --accent2: #b3c4d8; --focus: #9db2c9; }
+
+      body { background: var(--bg); }
+      .wrap { max-width: 760px; padding: 18px 14px calc(28px + env(safe-area-inset-bottom, 0px)); }
+      section.card, .stats, header.topo, .quem { scroll-margin-top: 16px; }
+
+      /* botões em pílula, como no painel */
+      .btn { border-radius: 999px; box-shadow: none; }
+      .btn-primary { background: linear-gradient(135deg, var(--accent2), var(--brand)); border-color: transparent; color: #ffffff; }
+      .btn-primary:hover { background: linear-gradient(135deg, var(--accent2), var(--brand-strong)); }
+      .btn-ghost { background: var(--surface); }
+      .btn-danger { background: var(--danger); border-color: transparent; color: #ffffff; }
+      [data-theme="dark"] .btn-danger { color: #1a0505; }
+      .btn-google { border-radius: 999px; border-color: var(--line); }
+      .iconbtn { width: 36px; height: 36px; background: var(--surface); }
+      .iconbtn svg { width: 17px; height: 17px; }
+      .acoes .btn, .acoes .btn-primary { box-shadow: none; }
+
+      /* login / sem acesso, igual à tela de entrada do painel */
+      .lock-wrap {
+        background: radial-gradient(620px 420px at 12% 8%, color-mix(in srgb, var(--brand) 16%, transparent), transparent 62%),
+                    radial-gradient(720px 520px at 88% 92%, color-mix(in srgb, var(--brand) 10%, transparent), transparent 62%),
+                    var(--bg);
+      }
+      [data-theme="dark"] .lock-wrap {
+        background: radial-gradient(620px 420px at 12% 8%, color-mix(in srgb, var(--brand) 10%, transparent), transparent 62%), #000000;
+      }
+      .lock-card { position: relative; overflow: hidden; border-radius: 20px; box-shadow: none; }
+      .lock-card::before {
+        content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px;
+        background: linear-gradient(90deg, var(--accent2), var(--brand));
+      }
+      .lock-logo {
+        width: 46px; height: 46px; margin: 2px auto 14px; border-radius: 13px;
+        background: var(--ink); color: var(--bg);
+        display: grid; place-items: center;
+        font-family: "Sora", sans-serif; font-weight: 800; font-size: 23px;
+      }
+      [data-theme="dark"] .lock-logo { background: linear-gradient(135deg, var(--accent2), var(--brand)); color: #ffffff; }
+
+      /* cabeçalho enxuto (sem cartão), como o topo do painel */
+      header.topo {
+        background: transparent; border: none; box-shadow: none;
+        padding: 4px 2px 2px; margin-bottom: 14px;
+      }
+      header.topo .marca {
+        width: 44px; height: 44px; border-radius: 13px;
+        background: linear-gradient(135deg, var(--accent2), var(--brand)); color: #ffffff;
+      }
+      header.topo .marca svg { width: 25px; height: 25px; }
+      header.topo h1 { font-size: 23px; letter-spacing: -0.02em; }
+      header.topo .sub { font-size: 13.5px; }
+      .quem { border-radius: 16px; box-shadow: none; padding: 13px 16px; }
+      .quem .avatar {
+        background: linear-gradient(135deg, var(--accent2), var(--brand)); color: #ffffff;
+        font-size: 17px;
+      }
+
+      /* indicadores: cartões limpos da Build 106 */
+      .stats { gap: 12px; }
+      .stat { border-radius: 16px; box-shadow: none; border-top: 1px solid var(--line); padding: 15px 16px; }
+      .stat.stat-pend, .stat.stat-bloq, .stat.stat-exp { border-top-color: var(--line); }
+      .stat .num { font-size: 25px; font-weight: 750; letter-spacing: -0.03em; }
+      .stat .rotulo { font-size: 12px; font-weight: 600; margin-top: 4px; }
+      .stat-pend .num { color: var(--brand); }
+      .stat-bloq .num { color: var(--danger); }
+      .stat-exp .num { color: var(--warn); }
+
+      /* seções e itens */
+      section.card { border-radius: 16px; box-shadow: none; padding: 15px 16px 16px; }
+      section.card h2 { font-size: 15px; font-weight: 700; }
+      section.card .desc { font-size: 13px; }
+      section.card .card-ico { width: 32px; height: 32px; border-radius: 10px; background: var(--brand-soft); color: var(--brand); }
+      section.card .card-ico svg { width: 18px; height: 18px; }
+      section.card .count-badge { background: var(--surface-2); color: var(--ink-2); font-size: 12px; }
+      #pedidos-count { background: var(--brand); color: #ffffff; }
+      .item {
+        border: 1px solid var(--line); border-left: 3px solid var(--line); border-radius: 12px;
+        background: color-mix(in srgb, var(--surface-2) 45%, var(--surface));
+      }
+      .item.item-ok { border-left-color: var(--online); }
+      .item.item-bloq { border-left-color: var(--danger); }
+      .item.item-exp, .item.item-pend { border-left-color: var(--warn); }
+      .chip-vital { background: var(--brand-soft); color: var(--brand); }
+
+      /* formulários e modal */
+      .campo input, .campo select {
+        border-radius: 12px; background: var(--surface); min-height: 42px; font-size: 14px;
+      }
+      .validade-grupo { border-radius: 12px; background: color-mix(in srgb, var(--surface-2) 45%, var(--surface)); }
+      .validade-grupo input[type="number"] { border-radius: 10px; background: var(--surface); }
+      .modal-card { border-radius: 20px 20px 0 0; box-shadow: none; }
+      @media (min-width: 560px) { .modal-card { border-radius: 20px; } }
+      [data-theme="dark"] #toast { background: #ffffff; color: #111111; }
+      .rodape { padding-bottom: 4px; }
+
+      /* ---------- menu lateral (computador), igual ao do painel ---------- */
+      .side107 { display: none; }
+      @media (min-width: 1024px) {
+        .wrap { max-width: 920px; margin-left: var(--side-w); margin-right: auto; padding: 22px 30px 48px; }
+        header.topo .marca { display: none; }
+        header.topo h1 { font-size: 24px; }
+        .side107 {
+          display: flex; flex-direction: column; gap: 4px;
+          position: fixed; left: 0; top: 0; bottom: 0; width: var(--side-w); z-index: 62;
+          background: var(--surface); border-right: 1px solid var(--line);
+          padding: 20px 14px 16px; overflow-y: auto;
+        }
+        .side-logo { display: flex; gap: 10px; align-items: center; padding: 2px 8px 18px; min-width: 0; }
+        .side-logo-mark {
+          width: 34px; height: 34px; flex: none; border-radius: 10px;
+          background: var(--ink); color: var(--bg); display: grid; place-items: center;
+          font-family: "Sora", sans-serif; font-weight: 800; font-size: 17px;
+        }
+        [data-theme="dark"] .side-logo-mark { background: linear-gradient(135deg, var(--accent2), var(--brand)); color: #ffffff; }
+        .side-logo b { font-size: 15px; display: block; line-height: 1.2; white-space: nowrap; }
+        .side-logo span { font-size: 11px; color: var(--ink-2); white-space: nowrap; }
+        .side-sec { font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); padding: 10px 10px 5px; }
+        .side-nav {
+          display: flex; align-items: center; gap: 10px; width: 100%;
+          padding: 9px 10px; border: none; border-radius: 10px; background: transparent;
+          font-size: 13.5px; font-weight: 550; color: var(--ink-2); text-align: left; text-decoration: none;
+          -webkit-tap-highlight-color: transparent;
+        }
+        .side-nav svg { width: 17px; height: 17px; flex: none; }
+        .side-nav:hover { background: var(--surface-2); color: var(--ink); }
+        .side-nav.on { background: var(--ink); color: var(--bg); }
+        .side-nav[hidden] { display: none; }
+        .side-badge { margin-left: auto; background: var(--surface-2); color: var(--ink-2); font-size: 11px; font-weight: 650; padding: 1px 7px; border-radius: 999px; }
+        .side-nav.on .side-badge { background: color-mix(in srgb, var(--bg) 22%, transparent); color: inherit; }
+        .side-badge.red { background: var(--brand); color: #ffffff; }
+        .side-foot { margin-top: auto; border-top: 1px solid var(--line); padding-top: 12px; }
+        .side-foot .side-versao { font-size: 11px; color: var(--ink-2); padding: 6px 10px 0; }
+      }
+
+      /* ---------- barra inferior escura (celular), igual à do painel ---------- */
+      .bottom107 { display: none; }
+      @media (max-width: 1023px) {
+        .wrap { padding-bottom: calc(118px + env(safe-area-inset-bottom, 0px)); }
+        #toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+        .bottom107 {
+          display: flex; position: fixed; left: 12px; right: 12px;
+          bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 59;
+          background: #111114; color: #ffffff; border-radius: 22px;
+          border: 1px solid rgba(255, 255, 255, 0.10);
+          padding: 10px 6px; justify-content: space-around; align-items: flex-end;
+          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+        .bottom107 button {
+          background: none; border: none; color: rgba(255, 255, 255, 0.68);
+          font-size: 10px; font-weight: 600; display: grid; justify-items: center; gap: 2px;
+          padding: 2px 10px; position: relative;
+          -webkit-tap-highlight-color: transparent;
+        }
+        .bottom107 button svg { width: 19px; height: 19px; }
+        .bottom107 button.on { color: #ffffff; }
+        .bottom107 button[hidden] { display: none; }
+        .bottom107 .bottom-badge {
+          position: absolute; top: -5px; right: 2px;
+          min-width: 16px; height: 16px; line-height: 16px; padding: 0 4px;
+          border-radius: 999px; background: var(--brand); color: #ffffff;
+          font-size: 10px; font-weight: 700; text-align: center;
+        }
+        .bottom107 .bottom-badge[hidden] { display: none; }
+        .bottom107 .bottom-centro {
+          width: 42px; height: 42px; border-radius: 50%; padding: 0;
+          background: linear-gradient(135deg, var(--accent2), var(--brand)); color: #ffffff;
+          display: grid; place-items: center; margin-top: -18px;
+          border: 3px solid var(--bg);
+          box-shadow: 0 10px 22px color-mix(in srgb, var(--brand) 45%, transparent);
+        }
+        .bottom107 .bottom-centro svg { width: 20px; height: 20px; }
+        .bottom107 .bottom-centro:active { transform: scale(0.94); }
+      }
+      @media (max-width: 400px) {
+        header.topo h1 { font-size: 20px; }
+        .stats { gap: 9px; }
+        .stat { padding: 12px 13px; }
+        .stat .num { font-size: 21px; }
+        .bottom107 button { padding: 2px 6px; }
+      }
     </style>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -346,6 +574,7 @@
     <section id="view-login" class="view active">
       <div class="lock-wrap">
         <div class="lock-card">
+          <div class="lock-logo" aria-hidden="true">F</div>
           <div id="login-loading">
             <div class="spinner" aria-hidden="true"></div>
             <h1>Painel de liberação</h1>
@@ -365,7 +594,7 @@
             <p class="lock-sub" id="login-erro-texto">Não foi possível carregar o painel.</p>
             <button class="btn btn-primary" type="button" id="btn-retry" style="width:100%">Tentar de novo</button>
           </div>
-          <p class="versao">Financeiro — Painel de liberação · Versão <span id="build-no">95</span></p>
+          <p class="versao">Financeiro — Painel de liberação · Versão <span id="build-no">107</span></p>
         </div>
       </div>
     </section>
@@ -374,6 +603,7 @@
     <section id="view-noaccess" class="view">
       <div class="lock-wrap">
         <div class="lock-card">
+          <div class="lock-logo" aria-hidden="true">F</div>
           <h1>Sem acesso</h1>
           <p class="lock-sub">A conta <b id="noaccess-email"></b> não é dona do painel. Só o dono principal e os donos do painel podem abrir esta página.</p>
           <button class="btn btn-primary" type="button" id="btn-noaccess-sair" style="width:100%">Sair desta conta</button>
@@ -384,6 +614,24 @@
 
     <!-- ============ admin ============ -->
     <section id="view-admin" class="view">
+      <!-- Build 107: menu lateral do computador (igual ao do painel);
+           no celular quem navega é a barra inferior escura. Os itens só
+           rolam até a seção — nenhuma ação duplicada. -->
+      <aside class="side107" aria-label="Menu do painel de liberação">
+        <div class="side-logo">
+          <div class="side-logo-mark" aria-hidden="true">F</div>
+          <div><b>Financeiro</b><span>Painel de liberação</span></div>
+        </div>
+        <div class="side-sec">Liberação</div>
+        <button type="button" class="side-nav on" data-ir="sec-pedidos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span>Pedidos</span><span class="side-badge red" data-badge-de="pedidos-count" hidden>0</span></button>
+        <button type="button" class="side-nav" data-ir="sec-afiliados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Afiliados</span><span class="side-badge" data-badge-de="afiliados-count">0</span></button>
+        <button type="button" class="side-nav" data-ir="sec-convites"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 6L2 7"/></svg><span>Vinculados</span><span class="side-badge" data-badge-de="convites-count">0</span></button>
+        <button type="button" class="side-nav" data-ir="sec-donos" data-so-donos hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 3.5v5.2c0 5-3.4 9.4-8 10.8-4.6-1.4-8-5.8-8-10.8V5.5L12 2z"/><path d="M8.5 12l2.4 2.4L15.5 9.5"/></svg><span>Donos</span><span class="side-badge" data-badge-de="donos-count">0</span></button>
+        <div class="side-sec">Painel</div>
+        <button type="button" class="side-nav" data-ir="sec-cor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="15.5" cy="10" r="1" fill="currentColor"/></svg><span>Cor do painel</span></button>
+        <a class="side-nav" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Voltar ao painel</span></a>
+        <div class="side-foot"><div class="side-versao">Versão <span class="build-no-txt">107</span></div></div>
+      </aside>
       <div class="wrap">
         <header class="topo">
           <span class="marca" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3.5v5.2c0 5-3.4 9.4-8 10.8-4.6-1.4-8-5.8-8-10.8V5.5L12 2z"/><path d="M8.5 12l2.4 2.4L15.5 9.5"/></svg></span>
@@ -414,18 +662,18 @@
           <div class="stat stat-exp"><div class="num" id="stat-expirados">0</div><div class="rotulo">Expirados</div></div>
         </div>
 
-        <section class="card" aria-labelledby="titulo-cor">
+        <section class="card" id="sec-cor" aria-labelledby="titulo-cor">
           <h2 id="titulo-cor">Cor do painel</h2>
           <p class="desc">A mesma cor do painel principal — vale nos dois.</p>
           <div class="swatches" role="radiogroup" aria-labelledby="titulo-cor">
-            <button type="button" class="swatch" data-accent-opt="azul" style="--sw:#0d3a75" role="radio" aria-checked="true" aria-label="Azul" title="Azul"></button>
+            <button type="button" class="swatch" data-accent-opt="azul" style="--sw:#0d3a75" role="radio" aria-checked="false" aria-label="Azul" title="Azul"></button>
             <button type="button" class="swatch" data-accent-opt="verde" style="--sw:#14724a" role="radio" aria-checked="false" aria-label="Verde" title="Verde"></button>
             <button type="button" class="swatch" data-accent-opt="roxo" style="--sw:#5b3a9e" role="radio" aria-checked="false" aria-label="Roxo" title="Roxo"></button>
             <button type="button" class="swatch" data-accent-opt="vinho" style="--sw:#8a2f3f" role="radio" aria-checked="false" aria-label="Vinho" title="Vinho"></button>
-            <button type="button" class="swatch" data-accent-opt="laranja" style="--sw:#b35a12" role="radio" aria-checked="false" aria-label="Laranja" title="Laranja"></button>
+            <button type="button" class="swatch" data-accent-opt="laranja" style="--sw:#f04e23" role="radio" aria-checked="true" aria-label="Laranja" title="Laranja"></button>
             <button type="button" class="swatch" data-accent-opt="grafite" style="--sw:#3d4a5c" role="radio" aria-checked="false" aria-label="Grafite" title="Grafite"></button>
           </div>
-          <span class="accent-name" id="accent-name">Azul</span>
+          <span class="accent-name" id="accent-name">Laranja</span>
         </section>
 
         <section class="card" id="sec-pedidos" aria-labelledby="titulo-pedidos">
@@ -512,8 +760,17 @@
           <ul class="lista" id="donos-list"></ul>
         </section>
 
-        <p class="rodape">Financeiro — Painel de liberação · Versão 95</p>
+        <p class="rodape">Financeiro — Painel de liberação · Versão <span id="build-no-rodape">107</span></p>
       </div>
+      <!-- Build 107: barra inferior escura do celular (preta nos dois
+           temas, igual à do painel); o botão do meio volta ao topo. -->
+      <nav class="bottom107" aria-label="Navegação do painel de liberação">
+        <button type="button" class="on" data-ir="sec-pedidos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span>Pedidos</span><span class="bottom-badge" data-badge-de="pedidos-count" hidden>0</span></button>
+        <button type="button" data-ir="sec-afiliados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Afiliados</span></button>
+        <button type="button" class="bottom-centro" data-ir="topo" aria-label="Voltar ao topo" title="Voltar ao topo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 3.5v5.2c0 5-3.4 9.4-8 10.8-4.6-1.4-8-5.8-8-10.8V5.5L12 2z"/><path d="M8.5 12l2.4 2.4L15.5 9.5"/></svg></button>
+        <button type="button" data-ir="sec-convites"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 6L2 7"/></svg><span>Vinculados</span></button>
+        <button type="button" data-ir="sec-donos" data-so-donos hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 3.5v5.2c0 5-3.4 9.4-8 10.8-4.6-1.4-8-5.8-8-10.8V5.5L12 2z"/><path d="M8.5 12l2.4 2.4L15.5 9.5"/></svg><span>Donos</span></button>
+      </nav>
     </section>
 
     <!-- ============ modal: validade ============ -->
@@ -547,10 +804,17 @@
 
       /* Build 95 — Painel de liberação (admin.html).
          Gerencia meta/acesso do mesmo projeto do painel principal.
-         Não registra pedidos nem cria dono: quem não é dono vê "Sem acesso". */
-      var BUILD_NO = 106;
-      var elBuildNo = document.getElementById("build-no");
-      if (elBuildNo) elBuildNo.textContent = BUILD_NO;
+         Não registra pedidos nem cria dono: quem não é dono vê "Sem acesso".
+         Build 107: visual no novo tema do painel (Build 106) — só
+         apresentação e navegação por âncoras, funções intactas. */
+      var BUILD_NO = 107;
+      ["build-no", "build-no-rodape"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = BUILD_NO;
+      });
+      Array.prototype.forEach.call(document.querySelectorAll(".build-no-txt"), function (el) {
+        el.textContent = BUILD_NO;
+      });
 
       /* ================= helpers ================= */
       function $(id) { return document.getElementById(id); }
@@ -638,7 +902,7 @@
         vinho: "Vinho", laranja: "Laranja", grafite: "Grafite"
       };
       function aplicarAcento(nome) {
-        if (!ACCENTS[nome]) nome = "azul";
+        if (!ACCENTS[nome]) nome = "laranja";
         document.documentElement.setAttribute("data-accent", nome);
         Array.prototype.forEach.call(document.querySelectorAll(".swatch[data-accent-opt]"), function (sw) {
           var ativo = sw.getAttribute("data-accent-opt") === nome;
@@ -651,7 +915,8 @@
       (function initAcento() {
         var salvo = null;
         try { salvo = localStorage.getItem(ACCENT_KEY); } catch (e) {}
-        aplicarAcento(salvo && ACCENTS[salvo] ? salvo : "azul");
+        /* padrão novo (Build 106/107): laranja/coral; cor já escolhida fica */
+        aplicarAcento(salvo && ACCENTS[salvo] ? salvo : "laranja");
       })();
       Array.prototype.forEach.call(document.querySelectorAll(".swatch[data-accent-opt]"), function (sw) {
         sw.addEventListener("click", function () {
@@ -1499,6 +1764,60 @@
           toast("Não foi possível remover o dono (" + (e.code || "erro") + "). Confira a conexão e tente de novo.");
         });
       }
+
+      /* ================= navegação visual (Build 107) =================
+         Menu lateral (PC) e barra escura (celular) só rolam até a seção
+         e espelham os contadores que já existem nos cartões. Nenhuma
+         ação de liberação passa por aqui. */
+      (function initNav107() {
+        var botoes = Array.prototype.slice.call(document.querySelectorAll("[data-ir]"));
+        if (!botoes.length) return;
+        function marcar(alvo) {
+          botoes.forEach(function (b) {
+            b.classList.toggle("on", b.getAttribute("data-ir") === alvo);
+          });
+        }
+        botoes.forEach(function (b) {
+          b.addEventListener("click", function () {
+            var alvo = b.getAttribute("data-ir");
+            var suave = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+            if (alvo === "topo") {
+              window.scrollTo({ top: 0, behavior: suave ? "smooth" : "auto" });
+              marcar("sec-pedidos");
+              return;
+            }
+            var sec = $(alvo);
+            if (sec && !sec.hidden) sec.scrollIntoView({ behavior: suave ? "smooth" : "auto", block: "start" });
+            marcar(alvo);
+          });
+        });
+        function sincronizar() {
+          Array.prototype.forEach.call(document.querySelectorAll("[data-badge-de]"), function (badge) {
+            var fonte = $(badge.getAttribute("data-badge-de"));
+            var valor = fonte ? String(fonte.textContent || "0").trim() : "0";
+            badge.textContent = valor;
+            /* selo de pedidos só aparece quando há pedido esperando */
+            if (badge.getAttribute("data-badge-de") === "pedidos-count") {
+              badge.hidden = !(Number(valor) > 0);
+            }
+          });
+          var secDonos = $("sec-donos");
+          var mostrarDonos = !!(secDonos && !secDonos.hidden);
+          Array.prototype.forEach.call(document.querySelectorAll("[data-so-donos]"), function (b) {
+            b.hidden = !mostrarDonos;
+          });
+        }
+        sincronizar();
+        if (window.MutationObserver) {
+          var obs = new MutationObserver(sincronizar);
+          ["pedidos-count", "afiliados-count", "convites-count", "donos-count"].forEach(function (id) {
+            var el = $(id);
+            if (el) obs.observe(el, { childList: true, characterData: true, subtree: true });
+          });
+          var sd = $("sec-donos");
+          if (sd) obs.observe(sd, { attributes: true, attributeFilter: ["hidden"] });
+        }
+      })();
 
       /* ================= boot ================= */
       (function boot() {
