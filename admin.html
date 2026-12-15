@@ -682,7 +682,7 @@
             <h2 id="titulo-pedidos">Pedidos pendentes</h2>
             <span class="count-badge" id="pedidos-count">0</span>
           </div>
-          <p class="desc">Quem pediu acesso e aguarda decisão.</p>
+          <p class="desc">Quem pediu acesso e aguarda decisão. Pedido sem convite é liberação geral: só o dono principal decide (Build 109).</p>
           <p class="empty" id="pedidos-empty">Nenhum pedido pendente.</p>
           <ul class="lista" id="pedidos-list"></ul>
         </section>
@@ -738,7 +738,7 @@
             <h2 id="titulo-donos">Donos do painel</h2>
             <span class="count-badge" id="donos-count">0</span>
           </div>
-          <p class="desc">Donos secundários podem liberar os próprios afiliados e gerenciar os próprios convites, mas não veem afiliados de outro dono nem designam donos. Remover um dono tira só o cargo — a pessoa continua membro.</p>
+          <p class="desc">Cada dono tem o seu círculo (ele + convidados dele): dono secundário só vê e gerencia o próprio círculo e não designa donos. O dono principal vê todos os círculos, bloqueia/remove qualquer um e tira cargo de dono. Remover um dono tira só o cargo — a pessoa continua membro.</p>
           <form class="form-grid" id="form-dono">
             <div class="campo">
               <label for="dono-membro">Escolher um membro existente</label>
@@ -807,7 +807,7 @@
          Não registra pedidos nem cria dono: quem não é dono vê "Sem acesso".
          Build 107: visual no novo tema do painel (Build 106) — só
          apresentação e navegação por âncoras, funções intactas. */
-      var BUILD_NO = 108;
+      var BUILD_NO = 109;
       ["build-no", "build-no-rodape"].forEach(function (id) {
         var el = document.getElementById(id);
         if (el) el.textContent = BUILD_NO;
@@ -1196,6 +1196,12 @@
           av.textContent = ini;
         }
         $("sec-donos").hidden = !souPrincipal();
+        /* Build 109: pedidos (liberação geral) só do principal;
+           dono comum gerencia só o círculo dele (afiliados/convites) */
+        $("sec-pedidos").hidden = !souPrincipal();
+        Array.prototype.forEach.call(document.querySelectorAll('[data-ir="sec-pedidos"]'), function (b) {
+          b.hidden = !souPrincipal();
+        });
         /* o seletor de dono do convite só aparece para o principal;
            um dono secundário vincula os convites a si mesmo */
         var campoDonoConvite = $("convite-dono-campo");
@@ -1228,7 +1234,7 @@
           else if (st === "bloqueado") nBloq++;
           else nExp++;
         });
-        $("stat-pedidos").textContent = nPedidos;
+        $("stat-pedidos").textContent = principal ? nPedidos : 0;
         $("stat-ativos").textContent = nAtivos;
         $("stat-bloqueados").textContent = nBloq;
         $("stat-expirados").textContent = nExp;
@@ -1236,6 +1242,7 @@
 
       function renderPedidos() {
         var ul = $("pedidos-list");
+        if (!souPrincipal()) { if (ul) ul.innerHTML = ""; var pc = $("pedidos-count"); if (pc) pc.textContent = "0"; return; }
         var vazio = $("pedidos-empty");
         var pedidos = pedidosMapa();
         var chaves = Object.keys(pedidos).sort(function (a, b) {
@@ -1289,8 +1296,8 @@
         var badgeAfiliados = $("afiliados-count");
         if (badgeAfiliados) badgeAfiliados.textContent = chaves.length;
         $("afiliados-desc").textContent = principal
-          ? "Membros liberados do painel, agrupados por dono."
-          : "Só os afiliados aprovados por você.";
+          ? "Todos os círculos, agrupados por dono. Você pode bloquear/remover qualquer um."
+          : "Só o seu círculo: afiliados aprovados ou convidados por você.";
         if (!chaves.length) { box.innerHTML = ""; return; }
         /* agrupa por dono; o principal primeiro */
         var grupos = {};
@@ -1322,8 +1329,12 @@
             var nome = m.nome || m.email || "Conta Google";
             var isDono = ehDonoUid(m.uid || chave);
             var isEu = usuarioAtual && (m.uid === usuarioAtual.uid || chave === usuarioAtual.uid);
-            var podeBloquear = !isDono && !isEu;
-            var podeRemover = !isDono && !isEu;
+            /* Build 109: principal bloqueia/remove qualquer um
+               (menos ele mesmo), inclusive dono; dono comum só os
+               do círculo dele e nunca outro dono */
+            var podeBloquear = !isEu && (principal || !isDono);
+            var podeRemover = !isEu && (principal || !isDono);
+            var podeValidade = principal || !isDono;
             return "<li class=\"item " + itemClasse + "\">"
               + "<div class=\"linha-nome\"><span class=\"nome\">" + esc(nome) + "</span>" + chipSt + chipVital
               + (isDono ? " <span class=\"chip\">Dono</span>" : "")
@@ -1335,8 +1346,8 @@
               + (podeBloquear
                   ? "<button class=\"btn btn-ghost btn-small\" type=\"button\" data-m-bloquear=\"" + esc(chave) + "\">" + (m.bloqueado ? "Desbloquear" : "Bloquear") + "</button>"
                   : "")
-              + "<button class=\"btn btn-ghost btn-small\" type=\"button\" data-m-validade=\"" + esc(chave) + "\">Editar validade</button>"
-              + (st === "expirado" ? "<button class=\"btn btn-primary btn-small\" type=\"button\" data-m-renovar=\"" + esc(chave) + "\">Renovar</button>" : "")
+              + (podeValidade ? "<button class=\"btn btn-ghost btn-small\" type=\"button\" data-m-validade=\"" + esc(chave) + "\">Editar validade</button>" : "")
+              + (podeValidade && st === "expirado" ? "<button class=\"btn btn-primary btn-small\" type=\"button\" data-m-renovar=\"" + esc(chave) + "\">Renovar</button>" : "")
               + (podeRemover ? "<button class=\"btn btn-danger btn-small\" type=\"button\" data-m-remover=\"" + esc(chave) + "\">Remover</button>" : "")
               + "</div></li>";
           }).join("");
@@ -1524,6 +1535,7 @@
          O principal escolhe no modal; um dono secundário vincula a si
          mesmo (o campo nem aparece para ele). Sem escolha, usa quem aprovou. */
       function aprovarPedido(pd, validadeAte, donoUidEscolhido) {
+        if (!souPrincipal()) { toast("Pedido de acesso é liberação geral: só o dono principal aprova."); return; }
         if (!pd || !pd.uid) { toast("Não foi possível aprovar: pedido sem identificação."); return; }
         var emailLower = (pd.email || "").toLowerCase();
         /* se a pessoa já é membro ativo, só apaga o pedido (não zera
@@ -1576,6 +1588,7 @@
         });
       }
       function negarPedido(chave, pd) {
+        if (!souPrincipal()) { toast("Pedido de acesso é liberação geral: só o dono principal decide."); return; }
         db.doc("meta/acesso").update(
           new firebase.firestore.FieldPath("pedidos", chave), firebase.firestore.FieldValue.delete()
         ).then(function () {
@@ -1586,7 +1599,20 @@
       }
 
       /* ================= ações: afiliados ================= */
+      /* Build 109 (círculo por dono): principal gerencia qualquer
+         membro (menos ele mesmo); dono comum só membro do círculo
+         dele e nunca outro dono. Vale também como trava nas ações,
+         não só escondendo botão. */
+      function podeGerenciarMembro(chave, m) {
+        if (!usuarioAtual || !m) return false;
+        if (chave === usuarioAtual.uid || m.uid === usuarioAtual.uid) return false;
+        if (m.uid === donoUidPrincipal() || chave === donoUidPrincipal()) return false;
+        if (souPrincipal()) return true;
+        if (ehDonoUid(m.uid || chave)) return false;
+        return (m.donoUid || donoUidPrincipal()) === usuarioAtual.uid;
+      }
       function alternarBloqueio(chave, m) {
+        if (!podeGerenciarMembro(chave, m)) { toast("Você só pode bloquear quem está no seu círculo."); return; }
         var novo = !m.bloqueado;
         db.doc("meta/acesso").update(
           new firebase.firestore.FieldPath("membros", chave, "bloqueado"), novo
@@ -1597,6 +1623,7 @@
         });
       }
       function editarValidadeMembro(chave, m, validadeAte) {
+        if (!podeGerenciarMembro(chave, m)) { toast("Você só pode mudar a validade de quem está no seu círculo."); return; }
         db.doc("meta/acesso").update(
           new firebase.firestore.FieldPath("membros", chave, "validadeAte"), validadeAte
         ).then(function () {
@@ -1606,6 +1633,7 @@
         });
       }
       function removerMembro(chave, m) {
+        if (!podeGerenciarMembro(chave, m)) { toast("Você só pode remover quem está no seu círculo."); return; }
         if (!window.confirm("Remover o acesso de " + (m.nome || m.email || "este membro") + "? A pessoa volta para a tela de aguardando liberação se entrar de novo.")) return;
         db.doc("meta/acesso").update(
           new firebase.firestore.FieldPath("membros", chave), firebase.firestore.FieldValue.delete()
@@ -1661,6 +1689,8 @@
         });
       });
       function removerConvite(chave) {
+        var conviteAlvo = convitesMapa()[chave] || {};
+        if (!souPrincipal() && (conviteAlvo.donoUid || "") !== usuarioAtual.uid) { toast("Você só pode remover convites do seu círculo."); return; }
         if (!window.confirm("Remover o convite de " + chave + "?")) return;
         db.doc("meta/acesso").update(
           new firebase.firestore.FieldPath("convites", chave), firebase.firestore.FieldValue.delete()
@@ -1754,6 +1784,7 @@
         }
       });
       function removerDono(chave) {
+        if (!souPrincipal()) { toast("Só o dono principal tira cargo de dono."); return; }
         var d = donosMapa()[chave] || {};
         if (!window.confirm("Remover o cargo de dono de " + (d.nome || d.email || "esta pessoa") + "? Ela continua membro do painel.")) return;
         db.doc("meta/acesso").update(

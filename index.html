@@ -2661,7 +2661,7 @@
                 <div class="menu-sep" role="separator" id="liberacao-sep" hidden></div>
                 <button class="menu-item" id="btn-convites" type="button" role="menuitem" hidden>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
-                  <span>Convites</span>
+                  <span>Convites e meu círculo</span>
                   <span class="menu-item-status" id="convites-menu-status"></span>
                 </button>
                 <button class="menu-item" id="btn-painel-liberacao" type="button" role="menuitem" hidden>
@@ -2950,7 +2950,7 @@
 
       /* Número da build exibido no rodapé da tela de contas.
          Para atualizar a versão, mude só este número. */
-      var BUILD_NO = 108;
+      var BUILD_NO = 109;
       (function preencherVersao() {
         var el = document.getElementById("build-no");
         if (el) el.textContent = BUILD_NO;
@@ -2970,7 +2970,7 @@
          versão em uso baixa o index.html publicado, lê o BUILD_NO e extrai
          este mapa do texto com JSON.parse (sem eval) para mostrar as
          novidades da versão nova antes de atualizar. */
-      var NOVIDADES_BUILD = /*NOVIDADES_INICIO*/{"99":["Assistente mais bonito e moderno, com o visual do site de apresentação.","Nova tela de atualização: o painel avisa quando sai uma versão nova e atualiza com um toque."],"100":["Assistente mais limpo: removidas as opções rápidas perto do campo de pedido."],"101":["O Financeiro agora abre e funciona sem internet: suas contas ficam guardadas no aparelho e o que você fizer offline é enviado sozinho quando a internet voltar."],"102":["Painel mais enxuto: o resumo do mês e os avisos de vencimento ficaram mais compactos, sem tirar nenhum número.","Os filtros agora ficam recolhidos atrás do botão Filtros, ao lado da busca — a lista de contas chega mais cedo na tela."],"103":["O assistente agora responde perguntas sobre suas contas: pergunte “qual meu saldo?”, “o que vence essa semana?”, “quando vence a internet?” ou “já paguei a moto?” e ele responde com os números do painel. Lançar contas continua do mesmo jeito."],"104":["O assistente entende mais jeitos de perguntar: “existe alguma conta para pagar hoje?”, “tem conta pra pagar amanhã?”, “alguma conta vence essa semana?” e “o que tenho pra pagar?” agora respondem com as contas, valores e datas. Lançar contas continua do mesmo jeito."],"105":["O Financeiro entrou no clima de Natal 🎄: luzinhas no topo, neve suave caindo e o selo com a contagem de dias para o Natal. No menu (⋯) dá para deixar no Automático (liga sozinho de 1 a 26 de dezembro), Ligado ou Desligado — a escolha vale só para este aparelho."],"106":["Visual novo no Financeiro ✨: no computador, menu lateral que recolhe, cartões de indicadores, evolução dos meses e contas em duas colunas; no celular, topo enxuto, cartões compactos e barra inferior escura com o + no meio. O assistente continua na bolinha laranja no canto, e o tema fica no ícone pequeno do topo. Nenhuma conta, número ou função foi removido — só o visual mudou, no claro e no escuro."],"107":["O painel de liberação entrou no novo visual ✨: menu lateral no computador, barra escura no celular, cartões limpos e o laranja do Financeiro, no claro e no escuro. Aprovar, negar, bloquear, validade, vinculados e donos continuam do mesmo jeito."],"108":["Agora dá para convidar pelo próprio painel ✉️: no menu (Configurações), toque em Convites, digite o e-mail da pessoa e envie — abre o seu e-mail ou o WhatsApp já preenchido, com o link do Financeiro. Quando a pessoa entrar com o Google usando aquele e-mail, já cai liberada, sem precisar de aprovação. Os convites pendentes ficam listados na mesma tela, com opção de reenviar ou cancelar."]}/*NOVIDADES_FIM*/;
+      var NOVIDADES_BUILD = /*NOVIDADES_INICIO*/{"99":["Assistente mais bonito e moderno, com o visual do site de apresentação.","Nova tela de atualização: o painel avisa quando sai uma versão nova e atualiza com um toque."],"100":["Assistente mais limpo: removidas as opções rápidas perto do campo de pedido."],"101":["O Financeiro agora abre e funciona sem internet: suas contas ficam guardadas no aparelho e o que você fizer offline é enviado sozinho quando a internet voltar."],"102":["Painel mais enxuto: o resumo do mês e os avisos de vencimento ficaram mais compactos, sem tirar nenhum número.","Os filtros agora ficam recolhidos atrás do botão Filtros, ao lado da busca — a lista de contas chega mais cedo na tela."],"103":["O assistente agora responde perguntas sobre suas contas: pergunte “qual meu saldo?”, “o que vence essa semana?”, “quando vence a internet?” ou “já paguei a moto?” e ele responde com os números do painel. Lançar contas continua do mesmo jeito."],"104":["O assistente entende mais jeitos de perguntar: “existe alguma conta para pagar hoje?”, “tem conta pra pagar amanhã?”, “alguma conta vence essa semana?” e “o que tenho pra pagar?” agora respondem com as contas, valores e datas. Lançar contas continua do mesmo jeito."],"105":["O Financeiro entrou no clima de Natal 🎄: luzinhas no topo, neve suave caindo e o selo com a contagem de dias para o Natal. No menu (⋯) dá para deixar no Automático (liga sozinho de 1 a 26 de dezembro), Ligado ou Desligado — a escolha vale só para este aparelho."],"106":["Visual novo no Financeiro ✨: no computador, menu lateral que recolhe, cartões de indicadores, evolução dos meses e contas em duas colunas; no celular, topo enxuto, cartões compactos e barra inferior escura com o + no meio. O assistente continua na bolinha laranja no canto, e o tema fica no ícone pequeno do topo. Nenhuma conta, número ou função foi removido — só o visual mudou, no claro e no escuro."],"107":["O painel de liberação entrou no novo visual ✨: menu lateral no computador, barra escura no celular, cartões limpos e o laranja do Financeiro, no claro e no escuro. Aprovar, negar, bloquear, validade, vinculados e donos continuam do mesmo jeito."],"108":["Agora dá para convidar pelo próprio painel ✉️: no menu (Configurações), toque em Convites, digite o e-mail da pessoa e envie — abre o seu e-mail ou o WhatsApp já preenchido, com o link do Financeiro. Quando a pessoa entrar com o Google usando aquele e-mail, já cai liberada, sem precisar de aprovação. Os convites pendentes ficam listados na mesma tela, com opção de reenviar ou cancelar."],"109":["Círculo por dono 👥: cada dono tem o seu círculo (ele + as pessoas que ele convidou). Em \u201cCompartilhar com\u201d só aparecem as pessoas do seu círculo, e conta compartilhada só é vista dentro do círculo do dono dela — quem foi convidado por outro dono não vê nem recebe as suas contas. A tela de convites virou \u201cConvites e meu círculo\u201d, mostrando quem está no seu círculo (o dono principal vê todos os círculos). Nada muda para quem já compartilhava dentro do mesmo círculo."]}/*NOVIDADES_FIM*/;
       var UPD_KEY = "dmf.upd.v1";
       var updVerificando = false;
       var updAberto = false;
@@ -4644,8 +4644,45 @@
         var el = $("convite-erro");
         if (el) { el.textContent = msg || ""; el.classList.toggle("show", !!msg); }
       }
+      /* Build 109: quem está no meu círculo (principal: todos os
+         círculos, agrupados por dono). Só leitura — bloquear,
+         remover e validade continuam no painel de liberação. */
+      function linhaPessoaCirculo(p) {
+        var selos = "";
+        if (p.ehPrincipal) selos += "<span class=\"chip chip-parcela\">Principal</span>";
+        else if (p.ehDono) selos += "<span class=\"chip chip-parcela\">Dono</span>";
+        if (usuarioAtual && p.uid === usuarioAtual.uid) selos += "<span class=\"chip\">Você</span>";
+        if (p.bloqueado) selos += "<span class=\"chip chip-late\">Bloqueado</span>";
+        else if (validadeExpirada(p.validadeAte)) selos += "<span class=\"chip chip-late\">Validade vencida</span>";
+        var validade = p.ehPrincipal ? ""
+          : ((p.validadeAte === null || p.validadeAte === undefined)
+            ? "Acesso vitalício"
+            : ("Acesso válido até " + dataConviteBR(p.validadeAte)));
+        return "<li class=\"convite-item\">"
+          + "<span class=\"convite-item-topo\"><span class=\"convite-item-nome\">" + esc(p.nome || p.email || p.uid) + "</span>" + selos + "</span>"
+          + (p.email && p.nome ? "<span class=\"convite-item-email\">" + esc(p.email) + "</span>" : "")
+          + (validade ? "<span class=\"convite-item-meta\">" + esc(validade) + "</span>" : "")
+          + "</li>";
+      }
+      function renderCirculoPainel() {
+        var box = $("circulo-lista");
+        if (!box || !usuarioAtual) return;
+        if (souDono()) {
+          box.innerHTML = circulosTodos().map(function (g) {
+            return "<h4 class=\"convites-titulo-lista\">Círculo de " + esc(g.dono.nome || g.dono.email || "dono")
+              + (g.dono.ehPrincipal ? " (principal)" : "") + "</h4>"
+              + "<ul class=\"pedido-list\">" + g.pessoas.map(linhaPessoaCirculo).join("") + "</ul>";
+          }).join("");
+          return;
+        }
+        var pessoas = pessoasDoCirculo(usuarioAtual.uid);
+        box.innerHTML = pessoas.length
+          ? "<ul class=\"pedido-list\">" + pessoas.map(linhaPessoaCirculo).join("") + "</ul>"
+          : "<p class=\"convites-vazio\">Seu círculo ainda só tem você.</p>";
+      }
       function renderConvitesPainel() {
         atualizarBotaoConvites();
+        renderCirculoPainel();
         var box = $("convites-lista");
         if (!box) return;
         var lista = convitesVisiveis();
@@ -4675,8 +4712,8 @@
         if (!ehDonoPainel()) return;
         fecharMenu();
         abrirModal(
-          "<h2>Convites</h2>"
-          + "<p class=\"convite-desc\">Convide alguém para usar o Financeiro: digite o e-mail da pessoa e envie. Quando ela entrar com o Google usando esse e-mail, já cai liberada no painel, sem precisar de aprovação.</p>"
+          "<h2>Convites e meu círculo</h2>"
+          + "<p class=\"convite-desc\">Convide alguém para usar o Financeiro: digite o e-mail da pessoa e envie. Quando ela entrar com o Google usando esse e-mail, já cai liberada no painel, sem precisar de aprovação — e entra no seu círculo: compartilhar conta só funciona dentro do círculo de cada dono.</p>"
           + "<p class=\"convite-nota\">O painel não manda e-mail sozinho: ao enviar, o convite fica registrado e abre o seu app de e-mail (ou o compartilhamento/WhatsApp) já preenchido, com o link do painel, para você concluir o envio.</p>"
           + "<form id=\"form-convite-painel\" novalidate>"
           + "<div class=\"field\"><label for=\"convite-email-painel\">E-mail da pessoa</label>"
@@ -4695,6 +4732,8 @@
           + "<button class=\"btn btn-primary\" type=\"submit\" id=\"btn-convite-email\">Enviar convite por e-mail</button>"
           + "<button class=\"btn btn-ghost\" type=\"button\" id=\"btn-convite-compartilhar\">Compartilhar (WhatsApp)</button>"
           + "</div></form>"
+          + "<h3 class=\"convites-titulo-lista\">" + (souDono() ? "Todos os círculos" : "Meu círculo") + "</h3>"
+          + "<div id=\"circulo-lista\"></div>"
           + "<h3 class=\"convites-titulo-lista\">Convites pendentes</h3>"
           + "<div id=\"convites-lista\"></div>"
           + "<div class=\"btn-row\"><button class=\"btn btn-ghost\" type=\"button\" id=\"btn-convites-fechar\">Fechar</button></div>"
@@ -4816,7 +4855,7 @@
         if (!usuarioAtual) return;
         $("menu-user-name").textContent = usuarioAtual.nome || "Sua conta";
         $("menu-user-email").textContent = usuarioAtual.email || "";
-        $("menu-user-role").textContent = ehDonoPainel() ? "Dono do painel" : "Membro do painel";
+        $("menu-user-role").textContent = souDono() ? "Dono principal" : (ehDonoPainel() ? "Dono do painel" : "Membro do painel");
         atualizarUsuario106();
         var ehDono = souDono();
         $("pedidos-section").hidden = !ehDono;
@@ -4881,9 +4920,11 @@
           + "</li>";
         html += membros.map(function (m, idx) {
           var nome = m.nome || m.email || "Conta Google";
+          var donoCirculoMembro = m.donoUid ? infoPessoa(m.donoUid) : null;
           return "<li class=\"pedido-item\">"
             + "<span class=\"pedido-nome\">" + esc(nome) + "</span>"
             + (m.email ? "<span class=\"pedido-email\">" + esc(m.email) + "</span>" : "")
+            + (donoCirculoMembro ? "<span class=\"pedido-email\">Círculo de " + esc(donoCirculoMembro.nome || donoCirculoMembro.email || "") + "</span>" : "")
             + "<span class=\"pedido-acoes\">"
             + "<button class=\"btn btn-ghost\" type=\"button\" data-usuario-remover=\"" + idx + "\">Remover</button>"
             + "</span></li>";
@@ -5543,47 +5584,151 @@
          antigo (anneoliveirah90@gmail.com) não é mais usado e fica
          fora do compartilhamento — só a Poliane conta como membro. */
       var EMAIL_MEMBRO_INATIVO = "anneoliveirah90@gmail.com";
-      /* pessoas do painel que podem receber compartilhamento: o dono
-         do painel + os membros liberados (sem o cadastro inativo) */
-      function pessoasDoPainel() {
-        var lista = [];
+      /* ================= círculo por dono (Build 109) =================
+         Círculo = dono + pessoas vinculadas a ele (membros com
+         donoUid dele; convite entra no círculo de quem convidou).
+         O círculo de uma pessoa reúne: o dono a quem ela está
+         vinculada (donoUid da entrada dela em membros; o principal
+         é o dono do próprio círculo), as outras pessoas vinculadas
+         a esse mesmo dono e — se ela também é dona — as pessoas
+         vinculadas a ela. Assim a Poliane, vinculada ao Bruno e
+         dona do círculo dela, compartilha com o Bruno e com as
+         convidadas dela; uma convidada da Poliane só compartilha
+         dentro do círculo da Poliane e não vê as contas do Bruno.
+         "Compartilhar com" só lista o próprio círculo e conta
+         compartilhada só é visível dentro do círculo do dono dela
+         (conta antiga sem lista vale só nesse círculo). O principal
+         vê todos os círculos no admin e na tela de convites, mas a
+         lista de compartilhar dele é só o círculo dele. */
+      function ehDonoUidPainel(uid) {
+        if (!uid || !acessoPainel) return false;
+        if (uid === acessoPainel.donoUid) return true;
+        var donos = acessoPainel.donos || {};
+        var chaves = Object.keys(donos);
+        for (var i = 0; i < chaves.length; i++) {
+          var dn = donos[chaves[i]];
+          if (chaves[i] === uid || (dn && dn.uid && dn.uid === uid)) return true;
+        }
+        return false;
+      }
+      /* dono do círculo ao qual a pessoa está vinculada */
+      function donoCirculoDe(uid) {
+        if (!uid || !acessoPainel) return null;
+        if (uid === acessoPainel.donoUid) return acessoPainel.donoUid;
+        var mb = membroPorUid(uid);
+        if (mb && mb.donoUid) return mb.donoUid;
+        if (ehDonoUidPainel(uid)) return uid;
+        return acessoPainel.donoUid || null;
+      }
+      function infoPessoa(uid) {
+        var info = { uid: uid, nome: "", email: "", donoUid: null, bloqueado: false, validadeAte: null,
+                     ehPrincipal: !!(acessoPainel && uid === acessoPainel.donoUid), ehDono: ehDonoUidPainel(uid) };
+        if (info.ehPrincipal) {
+          info.nome = acessoPainel.donoNome || acessoPainel.donoEmail || "";
+          info.email = acessoPainel.donoEmail || "";
+          info.donoUid = uid;
+          return info;
+        }
+        var mb = membroPorUid(uid);
+        if (mb) {
+          info.nome = mb.nome || mb.email || "";
+          info.email = mb.email || "";
+          info.donoUid = mb.donoUid || (acessoPainel ? acessoPainel.donoUid : null);
+          info.bloqueado = !!mb.bloqueado;
+          info.validadeAte = (mb.validadeAte !== undefined ? mb.validadeAte : null);
+        }
+        if (!info.nome && acessoPainel) {
+          var donos = acessoPainel.donos || {};
+          var chaves = Object.keys(donos);
+          for (var i = 0; i < chaves.length; i++) {
+            var dn = donos[chaves[i]];
+            if (dn && (chaves[i] === uid || dn.uid === uid)) { info.nome = dn.nome || dn.email || ""; info.email = dn.email || info.email; break; }
+          }
+        }
+        return info;
+      }
+      /* pessoas do círculo de uma pessoa (inclui ela mesma) */
+      function pessoasDoCirculo(uidPessoa) {
+        if (!uidPessoa || !acessoPainel) return [];
+        var donoCirculo = donoCirculoDe(uidPessoa);
         var vistos = {};
-        function add(uid, nome) {
+        var lista = [];
+        function add(uid) {
           if (!uid || vistos[uid]) return;
           vistos[uid] = true;
-          lista.push({ uid: uid, nome: nome || "" });
+          lista.push(infoPessoa(uid));
         }
-        if (acessoPainel) {
-          add(acessoPainel.donoUid, acessoPainel.donoNome || acessoPainel.donoEmail || "");
-          membrosDoPainel().forEach(function (m) {
-            if (!m) return;
-            if ((m.email || "").toLowerCase() === EMAIL_MEMBRO_INATIVO) return;
-            add(m.uid, m.nome || m.email || "");
-          });
-        }
+        add(donoCirculo);
+        add(uidPessoa);
+        membrosDoPainel().forEach(function (m) {
+          if (!m || !m.uid) return;
+          if ((m.email || "").toLowerCase() === EMAIL_MEMBRO_INATIVO) return;
+          var vinculo = m.donoUid || acessoPainel.donoUid;
+          if (vinculo === donoCirculo || vinculo === uidPessoa) add(m.uid);
+        });
+        lista.sort(function (a, b) {
+          function peso(p) { return p.ehPrincipal ? 0 : (p.uid === donoCirculo ? 1 : (p.uid === uidPessoa ? 2 : 3)); }
+          if (peso(a) !== peso(b)) return peso(a) - peso(b);
+          return String(a.nome || a.email || "").localeCompare(String(b.nome || b.email || ""), "pt-BR");
+        });
         return lista;
       }
-      function uidsTodasPessoas(excetoUid) {
-        return pessoasDoPainel()
+      function uidsDoCirculo(uidPessoa, excetoUid) {
+        return pessoasDoCirculo(uidPessoa)
           .map(function (p) { return p.uid; })
           .filter(function (u) { return u !== excetoUid; });
       }
-      /* com quem a conta é compartilhada (lista de uids). Conta antiga,
-         com compartilhada=true e SEM a lista, vale como compartilhada
-         com todas as pessoas do painel, como era antes. */
+      function mesmoCirculo(uidA, uidB) {
+        if (!uidA || !uidB) return false;
+        if (uidA === uidB) return true;
+        return uidsDoCirculo(uidA, null).indexOf(uidB) >= 0;
+      }
+      /* todos os círculos (só para o principal enxergar o painel
+         inteiro): um grupo por dono, principal primeiro */
+      function circulosTodos() {
+        if (!acessoPainel) return [];
+        var donos = [];
+        var vistos = {};
+        function addDono(uid) { if (uid && !vistos[uid]) { vistos[uid] = true; donos.push(uid); } }
+        addDono(acessoPainel.donoUid);
+        var mapaDonos = acessoPainel.donos || {};
+        Object.keys(mapaDonos).forEach(function (k) {
+          var dn = mapaDonos[k] || {};
+          addDono(dn.uid || (k.indexOf("@") < 0 ? k : null));
+        });
+        membrosDoPainel().forEach(function (m) { if (m && m.donoUid) addDono(m.donoUid); });
+        return donos.map(function (donoUid) {
+          var pessoas = [infoPessoa(donoUid)];
+          var jaTem = {}; jaTem[donoUid] = true;
+          membrosDoPainel().forEach(function (m) {
+            if (!m || !m.uid || jaTem[m.uid]) return;
+            if ((m.email || "").toLowerCase() === EMAIL_MEMBRO_INATIVO) return;
+            if ((m.donoUid || acessoPainel.donoUid) === donoUid) { jaTem[m.uid] = true; pessoas.push(infoPessoa(m.uid)); }
+          });
+          return { donoUid: donoUid, dono: infoPessoa(donoUid), pessoas: pessoas };
+        });
+      }
+      /* com quem a conta é compartilhada (lista de uids gravada).
+         Conta antiga, com compartilhada=true e SEM a lista, vale
+         como compartilhada só com o círculo do dono da conta. A
+         lista gravada é devolvida como está (quem filtra por
+         círculo é visivelParaMim), para a edição de conta alheia
+         preservar a lista original que as regras atuais exigem. */
       function compartilhadaComDe(c) {
         if (c && Array.isArray(c.compartilhadaCom)) {
           return c.compartilhadaCom.filter(function (u) { return typeof u === "string" && !!u; });
         }
-        if (compartilhadaDe(c)) return uidsTodasPessoas(donoUidDe(c));
+        if (compartilhadaDe(c)) return uidsDoCirculo(donoUidDe(c), donoUidDe(c));
         return [];
       }
       /* o que a pessoa logada pode ver: as próprias contas e as que
-         foram compartilhadas com ela */
+         foram compartilhadas com ela DENTRO do círculo do dono da
+         conta — marcação antiga de fora do círculo não dá acesso */
       function visivelParaMim(c) {
         if (ehMinha(c)) return true;
         if (!usuarioAtual) return false;
-        return compartilhadaComDe(c).indexOf(usuarioAtual.uid) >= 0;
+        if (compartilhadaComDe(c).indexOf(usuarioAtual.uid) < 0) return false;
+        return mesmoCirculo(donoUidDe(c), usuarioAtual.uid);
       }
       /* aba ativa: "geral" = só as minhas; "compartilhadas" = as
          compartilhadas visíveis para quem está logado */
@@ -7572,11 +7717,11 @@
            conta nova é sempre de quem está logado — e a duplicata
            também é conta nova, mesmo que a original seja de outra pessoa */
         var minhaContaForm = comoNova || !conta || ehMinha(conta);
-        /* pessoas que podem ser marcadas: as do painel, menos quem
-           está logado. Ao editar conta antiga (compartilhada sem
-           lista), compartilhadaComDe devolve todas as pessoas, então
-           todas já vêm marcadas. */
-        var pessoasForm = pessoasDoPainel().filter(function (p) {
+        /* pessoas que podem ser marcadas: só as do círculo de quem
+           está logado (Build 109), menos ele mesmo. Ao editar conta
+           antiga (compartilhada sem lista), compartilhadaComDe
+           devolve o círculo do dono, então o círculo já vem marcado. */
+        var pessoasForm = pessoasDoCirculo(usuarioAtual ? usuarioAtual.uid : null).filter(function (p) {
           return !usuarioAtual || p.uid !== usuarioAtual.uid;
         });
         var marcadosForm = {};
@@ -7594,7 +7739,7 @@
                 }).join("")
               + "</div>";
           } else {
-            shareHtml += '<span class="share-hint">Ainda não há outras pessoas no painel</span>';
+            shareHtml += '<span class="share-hint">Ainda não há outras pessoas no seu círculo</span>';
           }
           shareHtml += "</div>";
         }
@@ -7746,15 +7891,31 @@
         Array.prototype.forEach.call(document.querySelectorAll(".f-compartilhar-com"), function (cb) {
           if (cb.checked) marcadosSalvar.push(cb.value);
         });
+        /* Build 109: compartilhar só dentro do próprio círculo —
+           mesmo que a tela seja adulterada, marcação de fora cai */
+        var uidsCirculoSalvar = uidsDoCirculo(usuarioAtual ? usuarioAtual.uid : null, usuarioAtual ? usuarioAtual.uid : null);
+        marcadosSalvar = marcadosSalvar.filter(function (u) { return uidsCirculoSalvar.indexOf(u) >= 0; });
         if (originalSalvar) {
           dados.donoUid = donoUidDe(originalSalvar) || "";
           dados.donoNome = originalSalvar.donoNome || nomeDonoDe(originalSalvar);
           if (ehMinha(originalSalvar)) {
             dados.compartilhadaCom = marcadosSalvar;
             dados.compartilhada = marcadosSalvar.length > 0;
-          } else {
+          } else if (Array.isArray(originalSalvar.compartilhadaCom)) {
             dados.compartilhadaCom = compartilhadaComDe(originalSalvar);
             dados.compartilhada = compartilhadaDe(originalSalvar);
+          } else {
+            /* conta antiga sem lista, editada por quem recebeu o
+               compartilhamento: as regras atuais (v7) só aceitam a
+               edição se a lista gravada for exatamente as chaves de
+               membros; a visibilidade continua filtrada pelo
+               círculo na tela (visivelParaMim), então ninguém de
+               fora do círculo passa a ver a conta por causa disto.
+               Quando o dono editar, a lista vira só o círculo dele. */
+            dados.compartilhada = compartilhadaDe(originalSalvar);
+            dados.compartilhadaCom = dados.compartilhada && acessoPainel
+              ? Object.keys(acessoPainel.membros || {})
+              : [];
           }
         } else {
           dados.donoUid = usuarioAtual ? usuarioAtual.uid : "";
@@ -8347,16 +8508,20 @@
            e o "geral" antigo vira compartilhada, como era no painel
            antigo, em que as gerais apareciam para os dois */
         var donoUidImport = typeof raw.donoUid === "string" && raw.donoUid ? raw.donoUid : (usuarioAtual ? usuarioAtual.uid : "");
-        /* compartilhamento: se o backup traz a lista de pessoas, ela é
-           mantida; se traz só compartilhada=true (modelo antigo), a
-           conta entra compartilhada com todas as pessoas do painel */
+        /* compartilhamento (Build 109, círculo por dono): a lista do
+           backup só mantém quem está no círculo do dono da conta;
+           backup antigo, só com compartilhada=true, entra
+           compartilhado só com esse círculo */
         var listaImport = Array.isArray(raw.compartilhadaCom)
-          ? raw.compartilhadaCom.filter(function (u) { return typeof u === "string" && !!u; })
+          ? raw.compartilhadaCom.filter(function (u) {
+              return typeof u === "string" && !!u && u !== donoUidImport && mesmoCirculo(donoUidImport, u);
+            })
           : null;
         var compartilhadaImport = listaImport
           ? listaImport.length > 0
           : (raw.compartilhada === true || raw.dono === "geral");
-        if (!listaImport) listaImport = compartilhadaImport ? uidsTodasPessoas(donoUidImport) : [];
+        if (!listaImport) listaImport = compartilhadaImport ? uidsDoCirculo(donoUidImport, donoUidImport) : [];
+        if (compartilhadaImport && !listaImport.length) compartilhadaImport = false;
         var dados = {
           nome: nome,
           valor: valor,
@@ -8752,7 +8917,7 @@
             donoUid: usuarioAtual ? usuarioAtual.uid : "",
             donoNome: usuarioAtual ? (usuarioAtual.nome || usuarioAtual.email) : "",
             compartilhada: !!p.compartilhada,
-            compartilhadaCom: p.compartilhada ? uidsTodasPessoas(usuarioAtual ? usuarioAtual.uid : null) : [],
+            compartilhadaCom: p.compartilhada ? uidsDoCirculo(usuarioAtual ? usuarioAtual.uid : null, usuarioAtual ? usuarioAtual.uid : null) : [],
             categoria: p.categoria,
             observacoes: "Adicionado pelo assistente Muse"
           };
