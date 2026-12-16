@@ -2359,6 +2359,57 @@
       .bill-actions button { width: 26px; height: 26px; }
       .bill-actions .btn-avisar, .bill-actions .btn-pular { width: auto; height: 26px; padding: 0 8px; font-size: 11.5px; }
       .bill-actions svg { width: 15px; height: 15px; }
+      /* ---------- Build 110: meta de economia + foto do resumo ---------- */
+      .meta110, .foto110 {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+        padding: 15px 16px; min-width: 0; align-self: stretch;
+      }
+      .meta110 { grid-column: span 2; order: 11; }
+      .foto110 { grid-column: span 2; order: 12; display: flex; gap: 14px; align-items: center; justify-content: space-between; }
+      .evo106 { order: 13; }
+      .meta110-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .meta110-head h3, .foto110 h3 { font-size: 13.5px; font-weight: 700; margin: 0; }
+      .meta110-edit {
+        border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
+        border-radius: 999px; padding: 6px 13px; font-size: 12.5px; font-weight: 650;
+        -webkit-tap-highlight-color: transparent; white-space: nowrap;
+      }
+      .meta110-edit:active { transform: scale(0.97); }
+      .meta110-valor { font-family: "Sora", "Public Sans", sans-serif; font-size: 20px; font-weight: 750; letter-spacing: -0.02em; margin-top: 8px; }
+      .meta110-valor .de { color: var(--ink-2); font-size: 13.5px; font-weight: 600; letter-spacing: 0; }
+      .meta110-valor.ok { color: var(--green); }
+      .meta110-valor.neg { color: var(--danger); }
+      .meta110-bar { height: 9px; border-radius: 6px; background: var(--surface-2); margin-top: 10px; overflow: hidden; }
+      .meta110-bar i { display: block; height: 100%; width: 0%; border-radius: 6px; background: linear-gradient(90deg, var(--accent2), var(--brand)); transition: width 0.35s ease; }
+      .meta110-bar i.atingida { background: linear-gradient(90deg, var(--green), var(--receita-bg)); }
+      .meta110-sub { font-size: 11.5px; color: var(--ink-2); line-height: 1.45; margin-top: 8px; }
+      .meta110-sub b { color: var(--ink); }
+      .foto110-sub { font-size: 11.5px; color: var(--ink-2); line-height: 1.45; margin-top: 4px; max-width: 340px; }
+      .foto110-btn {
+        flex: none; display: inline-flex; align-items: center; gap: 8px; border: none;
+        background: linear-gradient(135deg, var(--accent2), var(--brand)); color: #ffffff;
+        border-radius: 999px; padding: 11px 18px; font-size: 13.5px; font-weight: 700;
+        box-shadow: 0 8px 20px color-mix(in srgb, var(--brand) 38%, transparent);
+        -webkit-tap-highlight-color: transparent; white-space: nowrap;
+      }
+      .foto110-btn svg { width: 17px; height: 17px; }
+      .foto110-btn:active { transform: scale(0.97); }
+      .foto110-btn[disabled] { opacity: 0.65; }
+      body.natal-on .meta110, body.natal-on .foto110 { border-color: color-mix(in srgb, #d9a441 45%, var(--line)); }
+      .meta110-campo { display: grid; gap: 6px; margin: 4px 0 14px; }
+      .meta110-campo label { font-size: 13px; font-weight: 650; }
+      .meta110-campo input {
+        min-height: 48px; border: 1.5px solid var(--line); border-radius: 12px;
+        background: var(--surface); color: var(--ink); padding: 10px 14px; font-size: 17px; width: 100%;
+      }
+      .meta110-campo input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+      @media (max-width: 700px) {
+        .meta110, .foto110 { grid-column: span 2; padding: 13px 14px; }
+        .meta110-valor { font-size: 18px; }
+        .foto110 { gap: 10px; }
+        .foto110-btn { padding: 10px 14px; }
+      }
+
       .bill-actions .btn-avisar svg { width: 13px; height: 13px; }
     </style>
   </head>
@@ -2777,6 +2828,28 @@
           </div>
         </div>
 
+
+        <section class="meta110" id="meta110" aria-label="Meta de economia do mês">
+          <div class="meta110-head">
+            <h3>🎯 Meta de economia</h3>
+            <button type="button" class="meta110-edit" id="btn-meta-editar">Definir meta</button>
+          </div>
+          <div class="meta110-valor" id="meta110-valor">Sem meta definida</div>
+          <div class="meta110-bar" role="progressbar" aria-label="Progresso da meta de economia" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meta110-progress"><i id="meta110-barra"></i></div>
+          <p class="meta110-sub" id="meta110-sub"></p>
+        </section>
+
+        <section class="foto110" id="foto110" aria-label="Resumo do mês em foto">
+          <div>
+            <h3>📷 Resumo em foto</h3>
+            <p class="foto110-sub">Imagem do resumo do mês para compartilhar ou baixar. Gerada na hora — não fica guardada no painel.</p>
+          </div>
+          <button type="button" class="foto110-btn" id="btn-foto-resumo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+            Gerar foto
+          </button>
+        </section>
+
         <section class="evo106" id="evo106" aria-label="Evolução dos meses">
           <h3>Evolução dos meses</h3>
           <div class="evo-hint" id="evo-hint106">Receitas e despesas do mês</div>
@@ -2950,7 +3023,7 @@
 
       /* Número da build exibido no rodapé da tela de contas.
          Para atualizar a versão, mude só este número. */
-      var BUILD_NO = 109;
+      var BUILD_NO = 110;
       (function preencherVersao() {
         var el = document.getElementById("build-no");
         if (el) el.textContent = BUILD_NO;
@@ -2970,7 +3043,7 @@
          versão em uso baixa o index.html publicado, lê o BUILD_NO e extrai
          este mapa do texto com JSON.parse (sem eval) para mostrar as
          novidades da versão nova antes de atualizar. */
-      var NOVIDADES_BUILD = /*NOVIDADES_INICIO*/{"99":["Assistente mais bonito e moderno, com o visual do site de apresentação.","Nova tela de atualização: o painel avisa quando sai uma versão nova e atualiza com um toque."],"100":["Assistente mais limpo: removidas as opções rápidas perto do campo de pedido."],"101":["O Financeiro agora abre e funciona sem internet: suas contas ficam guardadas no aparelho e o que você fizer offline é enviado sozinho quando a internet voltar."],"102":["Painel mais enxuto: o resumo do mês e os avisos de vencimento ficaram mais compactos, sem tirar nenhum número.","Os filtros agora ficam recolhidos atrás do botão Filtros, ao lado da busca — a lista de contas chega mais cedo na tela."],"103":["O assistente agora responde perguntas sobre suas contas: pergunte “qual meu saldo?”, “o que vence essa semana?”, “quando vence a internet?” ou “já paguei a moto?” e ele responde com os números do painel. Lançar contas continua do mesmo jeito."],"104":["O assistente entende mais jeitos de perguntar: “existe alguma conta para pagar hoje?”, “tem conta pra pagar amanhã?”, “alguma conta vence essa semana?” e “o que tenho pra pagar?” agora respondem com as contas, valores e datas. Lançar contas continua do mesmo jeito."],"105":["O Financeiro entrou no clima de Natal 🎄: luzinhas no topo, neve suave caindo e o selo com a contagem de dias para o Natal. No menu (⋯) dá para deixar no Automático (liga sozinho de 1 a 26 de dezembro), Ligado ou Desligado — a escolha vale só para este aparelho."],"106":["Visual novo no Financeiro ✨: no computador, menu lateral que recolhe, cartões de indicadores, evolução dos meses e contas em duas colunas; no celular, topo enxuto, cartões compactos e barra inferior escura com o + no meio. O assistente continua na bolinha laranja no canto, e o tema fica no ícone pequeno do topo. Nenhuma conta, número ou função foi removido — só o visual mudou, no claro e no escuro."],"107":["O painel de liberação entrou no novo visual ✨: menu lateral no computador, barra escura no celular, cartões limpos e o laranja do Financeiro, no claro e no escuro. Aprovar, negar, bloquear, validade, vinculados e donos continuam do mesmo jeito."],"108":["Agora dá para convidar pelo próprio painel ✉️: no menu (Configurações), toque em Convites, digite o e-mail da pessoa e envie — abre o seu e-mail ou o WhatsApp já preenchido, com o link do Financeiro. Quando a pessoa entrar com o Google usando aquele e-mail, já cai liberada, sem precisar de aprovação. Os convites pendentes ficam listados na mesma tela, com opção de reenviar ou cancelar."],"109":["Círculo por dono 👥: cada dono tem o seu círculo (ele + as pessoas que ele convidou). Em \u201cCompartilhar com\u201d só aparecem as pessoas do seu círculo, e conta compartilhada só é vista dentro do círculo do dono dela — quem foi convidado por outro dono não vê nem recebe as suas contas. A tela de convites virou \u201cConvites e meu círculo\u201d, mostrando quem está no seu círculo (o dono principal vê todos os círculos). Nada muda para quem já compartilhava dentro do mesmo círculo."]}/*NOVIDADES_FIM*/;
+      var NOVIDADES_BUILD = /*NOVIDADES_INICIO*/{"99":["Assistente mais bonito e moderno, com o visual do site de apresentação.","Nova tela de atualização: o painel avisa quando sai uma versão nova e atualiza com um toque."],"100":["Assistente mais limpo: removidas as opções rápidas perto do campo de pedido."],"101":["O Financeiro agora abre e funciona sem internet: suas contas ficam guardadas no aparelho e o que você fizer offline é enviado sozinho quando a internet voltar."],"102":["Painel mais enxuto: o resumo do mês e os avisos de vencimento ficaram mais compactos, sem tirar nenhum número.","Os filtros agora ficam recolhidos atrás do botão Filtros, ao lado da busca — a lista de contas chega mais cedo na tela."],"103":["O assistente agora responde perguntas sobre suas contas: pergunte “qual meu saldo?”, “o que vence essa semana?”, “quando vence a internet?” ou “já paguei a moto?” e ele responde com os números do painel. Lançar contas continua do mesmo jeito."],"104":["O assistente entende mais jeitos de perguntar: “existe alguma conta para pagar hoje?”, “tem conta pra pagar amanhã?”, “alguma conta vence essa semana?” e “o que tenho pra pagar?” agora respondem com as contas, valores e datas. Lançar contas continua do mesmo jeito."],"105":["O Financeiro entrou no clima de Natal 🎄: luzinhas no topo, neve suave caindo e o selo com a contagem de dias para o Natal. No menu (⋯) dá para deixar no Automático (liga sozinho de 1 a 26 de dezembro), Ligado ou Desligado — a escolha vale só para este aparelho."],"106":["Visual novo no Financeiro ✨: no computador, menu lateral que recolhe, cartões de indicadores, evolução dos meses e contas em duas colunas; no celular, topo enxuto, cartões compactos e barra inferior escura com o + no meio. O assistente continua na bolinha laranja no canto, e o tema fica no ícone pequeno do topo. Nenhuma conta, número ou função foi removido — só o visual mudou, no claro e no escuro."],"107":["O painel de liberação entrou no novo visual ✨: menu lateral no computador, barra escura no celular, cartões limpos e o laranja do Financeiro, no claro e no escuro. Aprovar, negar, bloquear, validade, vinculados e donos continuam do mesmo jeito."],"108":["Agora dá para convidar pelo próprio painel ✉️: no menu (Configurações), toque em Convites, digite o e-mail da pessoa e envie — abre o seu e-mail ou o WhatsApp já preenchido, com o link do Financeiro. Quando a pessoa entrar com o Google usando aquele e-mail, já cai liberada, sem precisar de aprovação. Os convites pendentes ficam listados na mesma tela, com opção de reenviar ou cancelar."],"109":["Círculo por dono 👥: cada dono tem o seu círculo (ele + as pessoas que ele convidou). Em \u201cCompartilhar com\u201d só aparecem as pessoas do seu círculo, e conta compartilhada só é vista dentro do círculo do dono dela — quem foi convidado por outro dono não vê nem recebe as suas contas. A tela de convites virou \u201cConvites e meu círculo\u201d, mostrando quem está no seu círculo (o dono principal vê todos os círculos). Nada muda para quem já compartilhava dentro do mesmo círculo."],"110":["Resumo do mês em foto 📷: no cartão “Resumo em foto”, toque em Gerar foto para compartilhar ou baixar uma imagem com receitas, despesas, pago, a pagar e saldo do mês. A foto é gerada na hora e não fica guardada no painel.","Meta de economia 🎯: defina quanto quer economizar no mês e acompanhe a barrinha no Resumo. O economizado é receitas recebidas menos despesas pagas das suas contas. A meta é só sua, neste aparelho — ninguém do seu círculo nem de outro círculo vê a sua meta."]}/*NOVIDADES_FIM*/;
       var UPD_KEY = "dmf.upd.v1";
       var updVerificando = false;
       var updAberto = false;
@@ -6301,6 +6374,7 @@
           totalVisContas: visDespesas.reduce(function (s, oc) { return s + (Number(oc.conta.valor) || 0); }, 0),
           totalVisReceitas: visReceitas.reduce(function (s, oc) { return s + (Number(oc.conta.valor) || 0); }, 0)
         });
+        atualizarMeta110();
         ajustarEspacoAppbar();
       }
 
@@ -6414,6 +6488,268 @@
           }).join("");
         }
       }
+
+      /* ================= Build 110: meta de economia + foto do resumo =================
+         Meta: valor mensal por pessoa, guardado NESTE aparelho numa chave
+         por uid (dmf.metaEconomia.v1.<uid>) — sem tocar nas regras do
+         Firestore (v7.1) e sem vazar: outro usuário/círculo no mesmo
+         aparelho tem a chave dele, e nada vai para a nuvem. O progresso
+         usa as SUAS contas do mês visível: economizado = receitas
+         recebidas − despesas pagas (critério exibido no cartão).
+         Foto: PNG desenhado em canvas na hora, compartilhado/baixado
+         direto da memória — nada em localStorage/IndexedDB/nuvem/cache. */
+      function metaChave110() {
+        return usuarioAtual && usuarioAtual.uid ? "dmf.metaEconomia.v1." + usuarioAtual.uid : null;
+      }
+      function lerMeta110() {
+        var chave = metaChave110();
+        if (!chave) return null;
+        try {
+          var raw = localStorage.getItem(chave);
+          if (!raw) return null;
+          var v = Number(JSON.parse(raw).valor);
+          return v > 0 ? Math.round(v * 100) / 100 : null;
+        } catch (e) { return null; }
+      }
+      function economizadoMes110() {
+        var recebido = 0, pago = 0;
+        ocorrenciasDoMes(mesVisivel).forEach(function (oc) {
+          if (!ehMinha(oc.conta) || !oc.pago) return;
+          var v = Number(oc.conta.valor) || 0;
+          if (oc.receita) recebido += v; else pago += v;
+        });
+        return { recebido: recebido, pago: pago, economizado: recebido - pago };
+      }
+      function atualizarMeta110() {
+        var valorEl = $("meta110-valor"), subEl = $("meta110-sub"),
+            barraEl = $("meta110-barra"), progEl = $("meta110-progress"),
+            btnEl = $("btn-meta-editar");
+        if (!valorEl || !subEl || !barraEl) return;
+        var meta = lerMeta110();
+        var eco = economizadoMes110();
+        var criterio = "Economizado = receitas recebidas (" + fmtBRL.format(eco.recebido) +
+          ") − despesas pagas (" + fmtBRL.format(eco.pago) + ") das suas contas em " +
+          rotuloMes(mesVisivel).toLowerCase() + ". Só você vê a sua meta, neste aparelho.";
+        if (btnEl) btnEl.textContent = meta ? "Editar meta" : "Definir meta";
+        if (!meta) {
+          valorEl.textContent = "Sem meta definida";
+          valorEl.className = "meta110-valor";
+          barraEl.style.width = "0%";
+          barraEl.className = "";
+          if (progEl) progEl.setAttribute("aria-valuenow", "0");
+          subEl.innerHTML = "Você já economizou <b>" + esc(fmtBRL.format(eco.economizado)) +
+            "</b> neste mês. Toque em Definir meta para acompanhar a barrinha. " + esc(criterio);
+          return;
+        }
+        var pct = Math.max(0, Math.min(100, (eco.economizado / meta) * 100));
+        var pctTxt = Math.round((eco.economizado / meta) * 100);
+        var atingida = eco.economizado >= meta;
+        valorEl.innerHTML = esc(fmtBRL.format(eco.economizado)) +
+          ' <span class="de">de ' + esc(fmtBRL.format(meta)) + " · " + pctTxt + "%</span>";
+        valorEl.className = "meta110-valor" + (atingida ? " ok" : (eco.economizado < 0 ? " neg" : ""));
+        barraEl.style.width = pct + "%";
+        barraEl.className = atingida ? "atingida" : "";
+        if (progEl) progEl.setAttribute("aria-valuenow", String(Math.round(pct)));
+        var status = atingida
+          ? (eco.economizado > meta
+              ? "🎉 Meta atingida — e ainda passou " + fmtBRL.format(eco.economizado - meta) + " dela!"
+              : "🎉 Meta atingida!")
+          : "Faltam " + fmtBRL.format(meta - eco.economizado) + " para atingir a meta.";
+        subEl.innerHTML = "<b>" + esc(status) + "</b> " + esc(criterio);
+      }
+      function abrirEditarMeta110() {
+        var meta = lerMeta110();
+        abrirModal(
+          "<h2>🎯 Meta de economia do mês</h2>"
+          + '<p style="margin:0 0 14px;color:var(--ink-2);line-height:1.5">Quanto você quer economizar por mês? A barrinha no Resumo mostra quanto já economizou: <b>receitas recebidas − despesas pagas</b> das suas contas. A meta é só sua e fica neste aparelho — ninguém do seu círculo nem de outro círculo vê.</p>'
+          + '<div class="meta110-campo"><label for="meta110-input">Meta mensal (R$)</label>'
+          + '<input id="meta110-input" type="text" inputmode="decimal" placeholder="Ex.: 500,00" autocomplete="off" value="' + (meta ? esc(valorParaInput(meta)) : "") + '" /></div>'
+          + '<div class="btn-row">'
+          + '<button class="btn btn-primary" type="button" id="btn-meta-salvar">Salvar meta</button>'
+          + (meta ? '<button class="btn btn-ghost" type="button" id="btn-meta-remover">Remover meta</button>' : "")
+          + '<button class="btn btn-ghost" type="button" id="btn-meta-cancelar">Cancelar</button>'
+          + "</div>"
+        );
+        var input = $("meta110-input");
+        if (input) { input.focus(); input.select(); }
+        $("btn-meta-cancelar").addEventListener("click", fecharModal);
+        var btnRemover = $("btn-meta-remover");
+        if (btnRemover) btnRemover.addEventListener("click", function () {
+          var chave = metaChave110();
+          try { if (chave) localStorage.removeItem(chave); } catch (e) {}
+          fecharModal();
+          atualizarMeta110();
+          toast("Meta de economia removida.");
+        });
+        function salvar() {
+          var v = parseValor(input ? input.value : "");
+          if (!(v > 0)) { toast("Digite um valor maior que zero para a meta."); if (input) input.focus(); return; }
+          var chave = metaChave110();
+          if (!chave) { toast("Entre na sua conta para definir a meta."); return; }
+          try { localStorage.setItem(chave, JSON.stringify({ valor: v })); }
+          catch (e) { toast("Não consegui guardar a meta neste aparelho."); return; }
+          fecharModal();
+          atualizarMeta110();
+          toast("Meta de economia definida: " + fmtBRL.format(v) + " por mês. 🎯");
+        }
+        $("btn-meta-salvar").addEventListener("click", salvar);
+        if (input) input.addEventListener("keydown", function (ev) { if (ev.key === "Enter") salvar(); });
+      }
+      function totaisResumo110() {
+        var t = { totRec: 0, totDesp: 0, recebido: 0, pago: 0, atrasadasTotal: 0, nReceitas: 0, nDespesas: 0 };
+        ocorrenciasDoMes(mesVisivel).filter(function (oc) { return pertenceAba(oc.conta); })
+          .forEach(function (oc) {
+            var v = Number(oc.conta.valor) || 0;
+            if (oc.receita) { t.totRec += v; t.nReceitas++; if (oc.pago) t.recebido += v; }
+            else {
+              t.totDesp += v; t.nDespesas++;
+              if (oc.pago) t.pago += v;
+              if (oc.atrasada) t.atrasadasTotal += v;
+            }
+          });
+        t.saldo = t.totRec - t.totDesp;
+        t.falta = t.totDesp - t.pago;
+        return t;
+      }
+      function desenharFotoResumo110() {
+        var t = totaisResumo110();
+        var meta = filtroDono === "geral" ? lerMeta110() : null;
+        var eco = meta ? economizadoMes110() : null;
+        var cs = getComputedStyle(document.documentElement);
+        function cor(nome, padrao) { var v = cs.getPropertyValue(nome).trim(); return v || padrao; }
+        var bg = cor("--bg", "#f4f4f2"), surface = cor("--surface", "#ffffff"),
+            ink = cor("--ink", "#171717"), ink2 = cor("--ink-2", "#7a7a72"),
+            brand = cor("--brand", "#f04e23"), accent2 = cor("--accent2", "#ff7a45"),
+            green = cor("--green", "#178a4c"), danger = cor("--danger", "#d92d20"),
+            line = cor("--line", "#e7e7e2"), surface2 = cor("--surface-2", "#efefec");
+        var W = 1080, H = meta ? 1350 : 1180;
+        var canvas = document.createElement("canvas");
+        canvas.width = W; canvas.height = H;
+        var ctx = canvas.getContext("2d");
+        function rr(x, y, w, h, r) {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.arcTo(x + w, y, x + w, y + h, r);
+          ctx.arcTo(x + w, y + h, x, y + h, r);
+          ctx.arcTo(x, y + h, x, y, r);
+          ctx.arcTo(x, y, x + w, y, r);
+          ctx.closePath();
+        }
+        function cartao(x, y, w, h) {
+          rr(x, y, w, h, 28);
+          ctx.fillStyle = surface; ctx.fill();
+          ctx.strokeStyle = line; ctx.lineWidth = 2; ctx.stroke();
+        }
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+        var grad = ctx.createLinearGradient(0, 0, W, 0);
+        grad.addColorStop(0, accent2); grad.addColorStop(1, brand);
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, W, 14);
+        /* cabeçalho */
+        rr(64, 64, 84, 84, 22); ctx.fillStyle = grad; ctx.fill();
+        ctx.fillStyle = "#ffffff"; ctx.font = "800 46px Sora, 'Public Sans', sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("F", 106, 108);
+        ctx.textAlign = "left";
+        ctx.fillStyle = ink; ctx.font = "800 44px Sora, 'Public Sans', sans-serif";
+        ctx.fillText("Financeiro", 172, 92);
+        ctx.fillStyle = ink2; ctx.font = "500 29px 'Public Sans', sans-serif";
+        ctx.fillText("Resumo de " + rotuloMes(mesVisivel).toLowerCase() +
+          (filtroDono === "compartilhadas" ? " · Compartilhadas" : " · Minhas contas"), 172, 134);
+        /* saldo */
+        cartao(64, 196, W - 128, 232);
+        ctx.fillStyle = ink2; ctx.font = "600 30px 'Public Sans', sans-serif";
+        ctx.fillText("Saldo previsto", 104, 252);
+        ctx.fillStyle = t.saldo < 0 ? danger : ink;
+        ctx.font = "800 84px Sora, 'Public Sans', sans-serif";
+        ctx.fillText(fmtBRL.format(t.saldo), 100, 330);
+        ctx.fillStyle = ink2; ctx.font = "500 27px 'Public Sans', sans-serif";
+        ctx.fillText("receitas − despesas do mês", 104, 380);
+        rr(104, 398, W - 208, 10, 5); ctx.fillStyle = surface2; ctx.fill();
+        var pctSaldo = t.totRec > 0 && t.saldo > 0 ? Math.min(1, t.saldo / t.totRec) : 0;
+        if (pctSaldo > 0) { rr(104, 398, (W - 208) * pctSaldo, 10, 5); ctx.fillStyle = grad; ctx.fill(); }
+        /* grade 2x3 */
+        var itens = [
+          ["Receitas do mês", t.totRec, green],
+          ["Despesas do mês", t.totDesp, ink],
+          ["Recebido", t.recebido, green],
+          ["Contas pagas", t.pago, ink],
+          ["A pagar", t.falta, ink],
+          ["Vencidas", t.atrasadasTotal, t.atrasadasTotal > 0 ? danger : ink]
+        ];
+        var cw = (W - 128 - 24) / 2, ch = 168, gy = 460;
+        itens.forEach(function (it, i) {
+          var x = 64 + (i % 2) * (cw + 24), y = gy + Math.floor(i / 2) * (ch + 24);
+          cartao(x, y, cw, ch);
+          ctx.fillStyle = ink2; ctx.font = "600 28px 'Public Sans', sans-serif";
+          ctx.fillText(it[0], x + 36, y + 52);
+          ctx.fillStyle = it[2]; ctx.font = "800 48px Sora, 'Public Sans', sans-serif";
+          ctx.fillText(fmtBRL.format(it[1]), x + 34, y + 118);
+        });
+        var yFim = gy + 3 * (ch + 24);
+        if (meta) {
+          cartao(64, yFim, W - 128, 150);
+          ctx.fillStyle = ink; ctx.font = "700 30px 'Public Sans', sans-serif";
+          ctx.fillText("🎯 Meta de economia", 104, yFim + 48);
+          ctx.fillStyle = eco.economizado >= meta ? green : ink;
+          ctx.font = "800 40px Sora, 'Public Sans', sans-serif";
+          ctx.fillText(fmtBRL.format(eco.economizado) + " de " + fmtBRL.format(meta), 104, yFim + 98);
+          rr(104, yFim + 118, W - 208, 12, 6); ctx.fillStyle = surface2; ctx.fill();
+          var pctMeta = Math.max(0, Math.min(1, eco.economizado / meta));
+          if (pctMeta > 0) {
+            rr(104, yFim + 118, (W - 208) * pctMeta, 12, 6);
+            ctx.fillStyle = eco.economizado >= meta ? green : grad; ctx.fill();
+          }
+          yFim += 174;
+        }
+        ctx.fillStyle = ink2; ctx.font = "500 25px 'Public Sans', sans-serif";
+        ctx.fillText("Gerado em " + new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "long", year: "numeric" }).format(new Date()) +
+          " · Feito por Bruno Lima", 64, H - 56);
+        return canvas;
+      }
+      function gerarFotoResumo110() {
+        var btn = $("btn-foto-resumo");
+        if (btn) btn.disabled = true;
+        function liberar() { if (btn) btn.disabled = false; }
+        try {
+          var canvas = desenharFotoResumo110();
+          canvas.toBlob(function (blob) {
+            if (!blob) { liberar(); toast("Não consegui gerar a foto do resumo."); return; }
+            var nome = "resumo-financeiro-" + mesVisivel + ".png";
+            var arquivo = null;
+            try { arquivo = new File([blob], nome, { type: "image/png" }); } catch (e) {}
+            function baixar() {
+              var url = URL.createObjectURL(blob);
+              var a = document.createElement("a");
+              a.href = url; a.download = nome;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+              liberar();
+              toast("Foto do resumo baixada. 📷");
+            }
+            if (arquivo && navigator.share && navigator.canShare && navigator.canShare({ files: [arquivo] })) {
+              navigator.share({ files: [arquivo], title: "Resumo de " + rotuloMes(mesVisivel) + " — Financeiro" })
+                .then(function () { liberar(); })
+                .catch(function (e) {
+                  if (e && e.name === "AbortError") { liberar(); return; }
+                  baixar();
+                });
+            } else {
+              baixar();
+            }
+          }, "image/png");
+        } catch (e) {
+          liberar();
+          toast("Não consegui gerar a foto do resumo.");
+        }
+      }
+      (function fiarBuild110() {
+        var btnMeta = document.getElementById("btn-meta-editar");
+        if (btnMeta) btnMeta.addEventListener("click", abrirEditarMeta110);
+        var btnFoto = document.getElementById("btn-foto-resumo");
+        if (btnFoto) btnFoto.addEventListener("click", gerarFotoResumo110);
+      })();
       (function fiarChrome106() {
         function aoClicar(id, fn) {
           var el = document.getElementById(id);
