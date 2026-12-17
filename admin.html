@@ -573,7 +573,22 @@
       body{background:var(--bg)}
       .btn-primary{background:#0a7d5c;color:#ffffff}
       [data-theme="dark"] .btn-primary{background:#159a6c;color:#ffffff}
-    </style>
+    
+      /* Build 112: cor escolhida completa tambem no admin */
+      [data-accent="azul"]{--brand:#0d3a75;--brand-strong:#082a57;--brand-soft:#d9e6f5;--accent2:#58a6f5;--focus:#0d3a75}
+      [data-accent="verde"]{--brand:#14724a;--brand-strong:#0d5636;--brand-soft:#d7efe1;--accent2:#3ecf7a;--focus:#14724a}
+      [data-accent="roxo"]{--brand:#5b3a9e;--brand-strong:#472c80;--brand-soft:#e6def7;--accent2:#a78bfa;--focus:#5b3a9e}
+      [data-accent="vinho"]{--brand:#8a2f3f;--brand-strong:#6d2432;--brand-soft:#f6dee1;--accent2:#e0708a;--focus:#8a2f3f}
+      [data-accent="laranja"]{--brand:#0a7d5c;--brand-strong:#075f46;--brand-soft:#dff2e9;--accent2:#12a37a;--focus:#0a7d5c}
+      [data-accent="grafite"]{--brand:#3d4a5c;--brand-strong:#2c3745;--brand-soft:#e2e7ee;--accent2:#9db2c9;--focus:#3d4a5c}
+      [data-theme="dark"][data-accent="azul"]{--brand:#58a6f5;--brand-strong:#7db8f7;--brand-soft:#0b1e38;--on-brand:#04101f;--accent2:#7db8f7;--focus:#58a6f5}
+      [data-theme="dark"][data-accent="verde"]{--brand:#4cc38a;--brand-strong:#6cd3a2;--brand-soft:#08231a;--on-brand:#04120b;--accent2:#6cd3a2;--focus:#4cc38a}
+      [data-theme="dark"][data-accent="roxo"]{--brand:#a78bfa;--brand-strong:#bda6fc;--brand-soft:#150e30;--on-brand:#0d0620;--accent2:#bda6fc;--focus:#a78bfa}
+      [data-theme="dark"][data-accent="vinho"]{--brand:#e0708a;--brand-strong:#ea8da3;--brand-soft:#260a12;--on-brand:#16040a;--accent2:#ea8da3;--focus:#e0708a}
+      [data-theme="dark"][data-accent="laranja"]{--brand:#2fbf8f;--brand-strong:#4ad3a4;--brand-soft:#0a2a1f;--on-brand:#04120b;--accent2:#2fbf8f;--focus:#2fbf8f}
+      [data-theme="dark"][data-accent="grafite"]{--brand:#9db2c9;--brand-strong:#b3c4d8;--brand-soft:#0d1117;--on-brand:#05080d;--accent2:#b3c4d8;--focus:#9db2c9}
+      .btn-primary{background:linear-gradient(135deg,var(--accent2),var(--brand));color:var(--on-brand)}
+</style>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -816,7 +831,7 @@
          Não registra pedidos nem cria dono: quem não é dono vê "Sem acesso".
          Build 107: visual no novo tema do painel (Build 106) — só
          apresentação e navegação por âncoras, funções intactas. */
-      var BUILD_NO = 111;
+      var BUILD_NO = 112;
       ["build-no", "build-no-rodape"].forEach(function (id) {
         var el = document.getElementById(id);
         if (el) el.textContent = BUILD_NO;

@@ -2521,6 +2521,58 @@
         .foto110{grid-column:span 1}
         .evo106{grid-column:1/-1}
       }
+
+      /* ===== Build 112: menu sempre visivel, sino/engrenagem, cor completa ===== */
+      /* cor escolhida reaplicada DEPOIS do bloco 111 (que sobrescrevia no claro) */
+      [data-accent="azul"]{--brand:#0d3a75;--brand-strong:#082a57;--brand-soft:#d9e6f5;--accent2:#58a6f5;--focus:#0d3a75;--green:#0d3a75;--green-soft:#d9e6f5}
+      [data-accent="verde"]{--brand:#14724a;--brand-strong:#0d5636;--brand-soft:#d7efe1;--accent2:#3ecf7a;--focus:#14724a;--green:#14724a;--green-soft:#d7efe1}
+      [data-accent="roxo"]{--brand:#5b3a9e;--brand-strong:#472c80;--brand-soft:#e6def7;--accent2:#a78bfa;--focus:#5b3a9e;--green:#5b3a9e;--green-soft:#e6def7}
+      [data-accent="vinho"]{--brand:#8a2f3f;--brand-strong:#6d2432;--brand-soft:#f6dee1;--accent2:#e0708a;--focus:#8a2f3f;--green:#8a2f3f;--green-soft:#f6dee1}
+      [data-accent="laranja"]{--brand:#0a7d5c;--brand-strong:#075f46;--brand-soft:#dff2e9;--accent2:#12a37a;--focus:#0a7d5c;--green:#0a7d5c;--green-soft:#dff2e9}
+      [data-accent="grafite"]{--brand:#3d4a5c;--brand-strong:#2c3745;--brand-soft:#e2e7ee;--accent2:#9db2c9;--focus:#3d4a5c;--green:#3d4a5c;--green-soft:#e2e7ee}
+      [data-theme="dark"][data-accent="azul"]{--brand:#58a6f5;--brand-strong:#7db8f7;--brand-soft:#0b1e38;--on-brand:#04101f;--accent2:#7db8f7;--focus:#58a6f5;--green:#58a6f5;--green-soft:#0b1e38}
+      [data-theme="dark"][data-accent="verde"]{--brand:#4cc38a;--brand-strong:#6cd3a2;--brand-soft:#08231a;--on-brand:#04120b;--accent2:#6cd3a2;--focus:#4cc38a;--green:#4cc38a;--green-soft:#08231a}
+      [data-theme="dark"][data-accent="roxo"]{--brand:#a78bfa;--brand-strong:#bda6fc;--brand-soft:#150e30;--on-brand:#0d0620;--accent2:#bda6fc;--focus:#a78bfa;--green:#a78bfa;--green-soft:#150e30}
+      [data-theme="dark"][data-accent="vinho"]{--brand:#e0708a;--brand-strong:#ea8da3;--brand-soft:#260a12;--on-brand:#16040a;--accent2:#ea8da3;--focus:#e0708a;--green:#e0708a;--green-soft:#260a12}
+      [data-theme="dark"][data-accent="laranja"]{--brand:#2fbf8f;--brand-strong:#4ad3a4;--brand-soft:#0a2a1f;--on-brand:#04120b;--accent2:#2fbf8f;--focus:#2fbf8f;--green:#2fbf8f;--green-soft:#0a2a1f}
+      [data-theme="dark"][data-accent="grafite"]{--brand:#9db2c9;--brand-strong:#b3c4d8;--brand-soft:#0d1117;--on-brand:#05080d;--accent2:#b3c4d8;--focus:#9db2c9;--green:#9db2c9;--green-soft:#0d1117}
+      /* cor visivel e completa: botoes, ativos, icones, valores, assistente */
+      body{background:color-mix(in srgb,var(--brand) 5%,var(--bg))}
+      .appbar{background:color-mix(in srgb,var(--brand) 6%,var(--bg));border-bottom:1px solid color-mix(in srgb,var(--brand) 28%,var(--line))}
+      .brand106{color:var(--brand-strong)}
+      #month-title{color:var(--brand-strong)}
+      .iconbtn:hover{color:var(--brand);border-color:color-mix(in srgb,var(--brand) 45%,var(--line))}
+      #btn-menu{display:grid;place-items:center;color:var(--brand-strong)}
+      #btn-add-top,.add111{background:linear-gradient(135deg,var(--accent2),var(--brand));color:var(--on-brand);box-shadow:0 10px 24px color-mix(in srgb,var(--brand) 38%,transparent)}
+      .owner-tab.selected{background:var(--brand);color:var(--on-brand);box-shadow:0 4px 12px color-mix(in srgb,var(--brand) 35%,transparent)}
+      button.summary-hero{border-color:color-mix(in srgb,var(--brand) 38%,var(--line));background:linear-gradient(150deg,color-mix(in srgb,var(--brand) 10%,var(--surface)),var(--surface) 62%)}
+      button.summary-hero #sum-saldo{color:var(--brand-strong)}
+      #sum-saldo.bad{color:var(--danger)}
+      button.stat-filter[data-resumo-filtro="receitas"] strong,button.stat-filter[data-resumo-filtro="recebidas"] strong,button.stat-filter[data-resumo-filtro="desp-pagas"] strong,#sum-recebido{color:var(--brand)}
+      button.summary-hero::before,button.stat-filter[data-resumo-filtro="desp-pagas"]::before,button.stat-filter[data-resumo-filtro="receitas"]::before,button.stat-filter[data-resumo-filtro="recebidas"]::before{background:var(--brand-soft);color:var(--brand)}
+      .has-bar106::after,.progress>i,.progress-bar,.meta110-bar i{background:linear-gradient(90deg,var(--accent2),var(--brand))}
+      .foto110-btn{background:linear-gradient(135deg,var(--accent2),var(--brand));color:var(--on-brand);box-shadow:0 8px 20px color-mix(in srgb,var(--brand) 38%,transparent)}
+      #assistant-fab{background:linear-gradient(135deg,var(--accent2),var(--brand));color:var(--on-brand);box-shadow:0 12px 26px color-mix(in srgb,var(--brand) 45%,transparent)}
+      .assistant-avatar,.assistant-send,.calc-key.eq,.msg-row.user .msg{background:linear-gradient(135deg,var(--accent2),var(--brand));color:var(--on-brand)}
+      .side-logo-mark,.side-avatar{background:linear-gradient(135deg,var(--accent2),var(--brand));color:var(--on-brand)}
+      .side-nav.on,.side-nav.selected{background:var(--brand);color:var(--on-brand);box-shadow:0 6px 16px color-mix(in srgb,var(--brand) 32%,transparent)}
+      .side-nav[data-dono-tab="geral"].selected{background:transparent;color:var(--ink-2);box-shadow:none}
+      .side-nav:hover{color:var(--brand-strong)}
+      .menu-panel{border-color:color-mix(in srgb,var(--brand) 30%,var(--line))}
+      .swatch[aria-checked="true"]{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--brand)}
+      /* sino tambem no PC; config so na engrenagem (painel cai dela) */
+      @media (min-width:1024px){.appbar-actions .notif-wrap{display:block}}
+      .menu-panel{position:fixed;top:calc(var(--appbar-h,68px) + 8px);right:14px;left:auto;bottom:auto;width:300px;max-width:calc(100vw - 28px);max-height:calc(100dvh - var(--appbar-h,68px) - 24px)}
+      /* menu suspenso sempre visivel no celular: pilulas fixas sob a barra */
+      .add111{display:none}
+      @media (max-width:1023px){
+        .topnav111{position:sticky;top:calc(var(--appbar-h,68px) + 6px);z-index:55;background:color-mix(in srgb,var(--brand) 5%,var(--bg));padding:4px 0 6px;margin:0}
+        .topnav-pills button.on{background:linear-gradient(135deg,var(--accent2),var(--brand));color:var(--on-brand);box-shadow:0 6px 16px color-mix(in srgb,var(--brand) 38%,transparent)}
+        .add111{display:flex;order:1}
+        #alerts-panel,.lists106{scroll-margin-top:calc(var(--appbar-h,68px) + 64px)}
+      }
+      [data-theme="dark"] #btn-add-top,[data-theme="dark"] .add111,[data-theme="dark"] .foto110-btn,[data-theme="dark"] #assistant-fab,[data-theme="dark"] .topnav-pills button.on,[data-theme="dark"] .side-logo-mark{background:linear-gradient(135deg,var(--accent2),var(--brand));color:var(--on-brand)}
+      .natal-opt[aria-checked="true"]{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
     </style>
   </head>
   <body>
@@ -2630,15 +2682,6 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3.5 6h.01"/><path d="M3.5 12h.01"/><path d="M3.5 18h.01"/></svg>
           <span class="side-label">Contas</span><span class="side-badge" id="side-count-minhas"></span>
         </button>
-        <div class="side-sec">Ações</div>
-        <button type="button" class="side-nav" id="side-avisos">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-          <span class="side-label">Avisos</span><span class="side-badge red" id="side-avisos-badge"></span>
-        </button>
-        <button type="button" class="side-nav" id="side-config">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          <span class="side-label">Config</span>
-        </button>
         <button type="button" class="side-collapse" id="side-collapse" aria-label="Recolher ou expandir o menu lateral" aria-expanded="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
         </button>
@@ -2719,8 +2762,8 @@
               </div>
             </div>
             <div class="topmenu" id="topmenu">
-              <button class="iconbtn" id="btn-menu" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu-panel" aria-label="Abrir menu" title="Menu">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="5" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.4" fill="currentColor" stroke="none"/></svg>
+              <button class="iconbtn" id="btn-menu" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu-panel" aria-label="Configurações" title="Configurações">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
               </button>
               <div class="menu-backdrop" id="menu-backdrop" hidden></div>
               <div class="menu-panel" id="menu-panel" role="menu" hidden>
@@ -2843,14 +2886,12 @@
           <div class="topnav-pills" role="navigation" aria-label="Navegação do painel">
             <button type="button" class="on" id="top-resumo">Resumo</button>
             <button type="button" id="top-contas">Contas</button>
-            <button type="button" id="top-avisos">Avisos<span class="topnav-badge" id="top-avisos-badge"></span></button>
-            <button type="button" id="top-config">Config</button>
           </div>
-          <button type="button" class="add111" id="top-add">
+        </div>
+        <button type="button" class="add111" id="top-add">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
             Adicionar conta
           </button>
-        </div>
         <div id="offline-banner" role="status" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 20 20"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>
           <span id="offline-banner-text"><strong>Sem internet</strong>Você está vendo os dados guardados neste aparelho. O que você fizer fica salvo aqui e é enviado sozinho quando a internet voltar.</span>
@@ -3128,7 +3169,7 @@
 
       /* Número da build exibido no rodapé da tela de contas.
          Para atualizar a versão, mude só este número. */
-      var BUILD_NO = 111;
+      var BUILD_NO = 112;
       (function preencherVersao() {
         var el = document.getElementById("build-no");
         if (el) el.textContent = BUILD_NO;
@@ -3148,7 +3189,7 @@
          versão em uso baixa o index.html publicado, lê o BUILD_NO e extrai
          este mapa do texto com JSON.parse (sem eval) para mostrar as
          novidades da versão nova antes de atualizar. */
-      var NOVIDADES_BUILD = /*NOVIDADES_INICIO*/{"99":["Assistente mais bonito e moderno, com o visual do site de apresentação.","Nova tela de atualização: o painel avisa quando sai uma versão nova e atualiza com um toque."],"100":["Assistente mais limpo: removidas as opções rápidas perto do campo de pedido."],"101":["O Financeiro agora abre e funciona sem internet: suas contas ficam guardadas no aparelho e o que você fizer offline é enviado sozinho quando a internet voltar."],"102":["Painel mais enxuto: o resumo do mês e os avisos de vencimento ficaram mais compactos, sem tirar nenhum número.","Os filtros agora ficam recolhidos atrás do botão Filtros, ao lado da busca — a lista de contas chega mais cedo na tela."],"103":["O assistente agora responde perguntas sobre suas contas: pergunte “qual meu saldo?”, “o que vence essa semana?”, “quando vence a internet?” ou “já paguei a moto?” e ele responde com os números do painel. Lançar contas continua do mesmo jeito."],"104":["O assistente entende mais jeitos de perguntar: “existe alguma conta para pagar hoje?”, “tem conta pra pagar amanhã?”, “alguma conta vence essa semana?” e “o que tenho pra pagar?” agora respondem com as contas, valores e datas. Lançar contas continua do mesmo jeito."],"105":["O Financeiro entrou no clima de Natal 🎄: luzinhas no topo, neve suave caindo e o selo com a contagem de dias para o Natal. No menu (⋯) dá para deixar no Automático (liga sozinho de 1 a 26 de dezembro), Ligado ou Desligado — a escolha vale só para este aparelho."],"106":["Visual novo no Financeiro ✨: no computador, menu lateral que recolhe, cartões de indicadores, evolução dos meses e contas em duas colunas; no celular, topo enxuto, cartões compactos e barra inferior escura com o + no meio. O assistente continua na bolinha laranja no canto, e o tema fica no ícone pequeno do topo. Nenhuma conta, número ou função foi removido — só o visual mudou, no claro e no escuro."],"107":["O painel de liberação entrou no novo visual ✨: menu lateral no computador, barra escura no celular, cartões limpos e o laranja do Financeiro, no claro e no escuro. Aprovar, negar, bloquear, validade, vinculados e donos continuam do mesmo jeito."],"108":["Agora dá para convidar pelo próprio painel ✉️: no menu (Configurações), toque em Convites, digite o e-mail da pessoa e envie — abre o seu e-mail ou o WhatsApp já preenchido, com o link do Financeiro. Quando a pessoa entrar com o Google usando aquele e-mail, já cai liberada, sem precisar de aprovação. Os convites pendentes ficam listados na mesma tela, com opção de reenviar ou cancelar."],"109":["Círculo por dono 👥: cada dono tem o seu círculo (ele + as pessoas que ele convidou). Em \u201cCompartilhar com\u201d só aparecem as pessoas do seu círculo, e conta compartilhada só é vista dentro do círculo do dono dela — quem foi convidado por outro dono não vê nem recebe as suas contas. A tela de convites virou \u201cConvites e meu círculo\u201d, mostrando quem está no seu círculo (o dono principal vê todos os círculos). Nada muda para quem já compartilhava dentro do mesmo círculo."],"110":["Resumo do mês em foto 📷: no cartão “Resumo em foto”, toque em Gerar foto para compartilhar ou baixar uma imagem com receitas, despesas, pago, a pagar e saldo do mês. A foto é gerada na hora e não fica guardada no painel.","Meta de economia 🎯: defina quanto quer economizar no mês e acompanhe a barrinha no Resumo. O economizado é receitas recebidas menos despesas pagas das suas contas. A meta é só sua, neste aparelho — ninguém do seu círculo nem de outro círculo vê a sua meta."],"111":["Visual novo no Financeiro 💚: verde-esmeralda no lugar do laranja, cartões com ícone colorido e valor grande (verde entra, vermelho sai), no claro e no escuro.","No celular, a barra de baixo saiu: a navegação agora fica em pílulas no topo — Resumo, Contas, Avisos e Config — com o botão verde Adicionar conta logo abaixo. O assistente continua na bolinha do canto.","No computador, o menu lateral ficou Resumo, Contas, Avisos e Config; as Compartilhadas continuam nas abas dentro de Contas. Nenhuma conta, número ou função foi removido — só o visual mudou."]}/*NOVIDADES_FIM*/;
+      var NOVIDADES_BUILD = /*NOVIDADES_INICIO*/{"99":["Assistente mais bonito e moderno, com o visual do site de apresentação.","Nova tela de atualização: o painel avisa quando sai uma versão nova e atualiza com um toque."],"100":["Assistente mais limpo: removidas as opções rápidas perto do campo de pedido."],"101":["O Financeiro agora abre e funciona sem internet: suas contas ficam guardadas no aparelho e o que você fizer offline é enviado sozinho quando a internet voltar."],"102":["Painel mais enxuto: o resumo do mês e os avisos de vencimento ficaram mais compactos, sem tirar nenhum número.","Os filtros agora ficam recolhidos atrás do botão Filtros, ao lado da busca — a lista de contas chega mais cedo na tela."],"103":["O assistente agora responde perguntas sobre suas contas: pergunte “qual meu saldo?”, “o que vence essa semana?”, “quando vence a internet?” ou “já paguei a moto?” e ele responde com os números do painel. Lançar contas continua do mesmo jeito."],"104":["O assistente entende mais jeitos de perguntar: “existe alguma conta para pagar hoje?”, “tem conta pra pagar amanhã?”, “alguma conta vence essa semana?” e “o que tenho pra pagar?” agora respondem com as contas, valores e datas. Lançar contas continua do mesmo jeito."],"105":["O Financeiro entrou no clima de Natal 🎄: luzinhas no topo, neve suave caindo e o selo com a contagem de dias para o Natal. No menu (⋯) dá para deixar no Automático (liga sozinho de 1 a 26 de dezembro), Ligado ou Desligado — a escolha vale só para este aparelho."],"106":["Visual novo no Financeiro ✨: no computador, menu lateral que recolhe, cartões de indicadores, evolução dos meses e contas em duas colunas; no celular, topo enxuto, cartões compactos e barra inferior escura com o + no meio. O assistente continua na bolinha laranja no canto, e o tema fica no ícone pequeno do topo. Nenhuma conta, número ou função foi removido — só o visual mudou, no claro e no escuro."],"107":["O painel de liberação entrou no novo visual ✨: menu lateral no computador, barra escura no celular, cartões limpos e o laranja do Financeiro, no claro e no escuro. Aprovar, negar, bloquear, validade, vinculados e donos continuam do mesmo jeito."],"108":["Agora dá para convidar pelo próprio painel ✉️: no menu (Configurações), toque em Convites, digite o e-mail da pessoa e envie — abre o seu e-mail ou o WhatsApp já preenchido, com o link do Financeiro. Quando a pessoa entrar com o Google usando aquele e-mail, já cai liberada, sem precisar de aprovação. Os convites pendentes ficam listados na mesma tela, com opção de reenviar ou cancelar."],"109":["Círculo por dono 👥: cada dono tem o seu círculo (ele + as pessoas que ele convidou). Em \u201cCompartilhar com\u201d só aparecem as pessoas do seu círculo, e conta compartilhada só é vista dentro do círculo do dono dela — quem foi convidado por outro dono não vê nem recebe as suas contas. A tela de convites virou \u201cConvites e meu círculo\u201d, mostrando quem está no seu círculo (o dono principal vê todos os círculos). Nada muda para quem já compartilhava dentro do mesmo círculo."],"110":["Resumo do mês em foto 📷: no cartão “Resumo em foto”, toque em Gerar foto para compartilhar ou baixar uma imagem com receitas, despesas, pago, a pagar e saldo do mês. A foto é gerada na hora e não fica guardada no painel.","Meta de economia 🎯: defina quanto quer economizar no mês e acompanhe a barrinha no Resumo. O economizado é receitas recebidas menos despesas pagas das suas contas. A meta é só sua, neste aparelho — ninguém do seu círculo nem de outro círculo vê a sua meta."],"111":["Visual novo no Financeiro 💚: verde-esmeralda no lugar do laranja, cartões com ícone colorido e valor grande (verde entra, vermelho sai), no claro e no escuro.","No celular, a barra de baixo saiu: a navegação agora fica em pílulas no topo — Resumo, Contas, Avisos e Config — com o botão verde Adicionar conta logo abaixo. O assistente continua na bolinha do canto.","No computador, o menu lateral ficou Resumo, Contas, Avisos e Config; as Compartilhadas continuam nas abas dentro de Contas. Nenhuma conta, número ou função foi removido — só o visual mudou."],"112":["Menu sempre visível 📌: no celular, as pílulas Resumo e Contas ficam fixas no topo ao rolar; no computador, o menu lateral continua fixo.","Avisos e Config saíram da navegação: avisos agora só pelo sino (com o selinho) e configurações só pela engrenagem no topo — nada foi removido, só ficou sem duplicação.","A cor do painel que você escolhe agora vale de verdade e por completo 🎨: botões, menu ativo, ícones, valores de destaque e a bolinha do assistente acompanham a cor, no claro e no escuro."]}/*NOVIDADES_FIM*/;
       var UPD_KEY = "dmf.upd.v1";
       var updVerificando = false;
       var updAberto = false;
@@ -6353,7 +6394,8 @@
         var bar = document.querySelector(".appbar");
         var sp = document.getElementById("appbar-spacer");
         if (!bar || !sp) return;
-        sp.style.height = bar.offsetHeight + "px";
+sp.style.height = bar.offsetHeight + "px";
+        document.documentElement.style.setProperty("--appbar-h", bar.offsetHeight + "px");
       }
       window.addEventListener("resize", ajustarEspacoAppbar);
 
@@ -6508,16 +6550,7 @@
         });
         var cM = $("side-count-minhas"); if (cM) cM.textContent = nMinhas ? String(nMinhas) : "";
         var cC = $("side-count-comp"); if (cC) cC.textContent = nComp ? String(nComp) : "";
-        /* contador de avisos espelha o selo do sino */
-        var badge = $("notif-badge"), sideBadge = $("side-avisos-badge"), topBadge = $("top-avisos-badge");
-        if (badge && sideBadge) {
-          sideBadge.textContent = badge.textContent;
-          sideBadge.classList.toggle("show", badge.classList.contains("show"));
-        }
-        if (badge && topBadge) {
-          topBadge.textContent = badge.textContent;
-          topBadge.classList.toggle("show", badge.classList.contains("show"));
-        }
+        /* avisos: so o sino (Build 112) */
         var resumoBtn = $("side-resumo");
         if (resumoBtn) resumoBtn.classList.toggle("on", filtroDono === "geral");
         /* subtextos dos cartões */
@@ -6869,11 +6902,7 @@
           window.scrollTo({ top: 0, behavior: reduz ? "auto" : "smooth" });
         }
         /* cada ação uma vez só, reaproveitando o botão de sempre */
-        aoClicar("side-avisos", function () { $("btn-notif").click(); });
-        aoClicar("side-config", function (ev) { ev.stopPropagation(); $("btn-menu").click(); });
-        aoClicar("top-config", function (ev) { ev.stopPropagation(); $("btn-menu").click(); });
         aoClicar("top-add", function () { $("btn-new").click(); });
-        aoClicar("top-avisos", function () { $("btn-notif").click(); });
         function marcarPilha(id) {
           ["top-resumo", "top-contas"].forEach(function (x) {
             var b = $(x); if (b) b.classList.toggle("on", x === id);
@@ -6884,7 +6913,7 @@
           var alvo = document.querySelector(".lists106") || document.querySelector(".owner-tabs");
           if (alvo) {
             var reduz = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            window.scrollTo({ top: Math.max(0, alvo.getBoundingClientRect().top + window.scrollY - 132), behavior: reduz ? "auto" : "smooth" });
+            window.scrollTo({ top: Math.max(0, alvo.getBoundingClientRect().top + window.scrollY - ((document.querySelector(".appbar")||{}).offsetHeight||68) - 66), behavior: reduz ? "auto" : "smooth" });
           }
         });
         aoClicar("btn-add-top", function () { $("btn-new").click(); });
