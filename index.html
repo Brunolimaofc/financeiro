@@ -2573,6 +2573,19 @@
       }
       [data-theme="dark"] #btn-add-top,[data-theme="dark"] .add111,[data-theme="dark"] .foto110-btn,[data-theme="dark"] #assistant-fab,[data-theme="dark"] .topnav-pills button.on,[data-theme="dark"] .side-logo-mark{background:linear-gradient(135deg,var(--accent2),var(--brand));color:var(--on-brand)}
       .natal-opt[aria-checked="true"]{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+      /* Build 113: bolinha flutuante de adicionar conta, no estilo da
+         bolinha do assistente e na cor escolhida completa; empilhada
+         acima do assistente (48px + respiro), sempre visivel ao rolar,
+         no celular e no computador. O conteudo ganha respiro inferior
+         para o fim da lista nao ficar atras das bolinhas. */
+      #fab-add-conta{position:fixed;right:10px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:70;width:56px;height:56px;padding:0;border:0;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--accent2),var(--brand));color:var(--on-brand);box-shadow:0 12px 26px color-mix(in srgb,var(--brand) 45%,transparent);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s ease,box-shadow .15s ease}
+      #fab-add-conta svg{width:26px;height:26px}
+      #fab-add-conta:hover{transform:translateY(-2px);box-shadow:0 16px 30px color-mix(in srgb,var(--brand) 50%,transparent)}
+      #fab-add-conta:active{transform:scale(.96)}
+      #fab-add-conta:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+      @media (prefers-reduced-motion:reduce){#fab-add-conta{transition:none}}
+      .app-wrap{padding-bottom:152px}
+      @media (max-width:1023px){.app-wrap{padding-bottom:calc(152px + env(safe-area-inset-bottom,0px))}}
     </style>
   </head>
   <body>
@@ -2875,10 +2888,6 @@
                 </button>
               </div>
             </div>
-            <button id="btn-add-top" type="button">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-              Adicionar conta
-            </button>
           </div>
         </div>
         <div class="appbar-spacer" id="appbar-spacer" aria-hidden="true"></div>
@@ -2888,10 +2897,6 @@
             <button type="button" id="top-contas">Contas</button>
           </div>
         </div>
-        <button type="button" class="add111" id="top-add">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-            Adicionar conta
-          </button>
         <div id="offline-banner" role="status" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 20 20"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>
           <span id="offline-banner-text"><strong>Sem internet</strong>Você está vendo os dados guardados neste aparelho. O que você fizer fica salvo aqui e é enviado sozinho quando a internet voltar.</span>
@@ -3122,6 +3127,13 @@
       <!-- Build 106: barra inferior escura do celular (preta nos dois
            temas, pedido do Bruno), com o + laranja no centro. -->
 
+      <!-- Build 113: adicionar conta na bolinha flutuante (igual a do
+           assistente), empilhada acima dela no canto inferior direito;
+           o botao do topo saiu no celular e no computador. -->
+      <button id="fab-add-conta" type="button" aria-label="Adicionar conta" title="Adicionar conta">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+      </button>
+
       <!-- ============ ASSISTENTE (bolha flutuante) ============ -->
       <button id="assistant-fab" type="button" aria-label="Abrir o assistente Muse" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></svg>
@@ -3169,7 +3181,7 @@
 
       /* Número da build exibido no rodapé da tela de contas.
          Para atualizar a versão, mude só este número. */
-      var BUILD_NO = 112;
+      var BUILD_NO = 113;
       (function preencherVersao() {
         var el = document.getElementById("build-no");
         if (el) el.textContent = BUILD_NO;
@@ -3189,7 +3201,7 @@
          versão em uso baixa o index.html publicado, lê o BUILD_NO e extrai
          este mapa do texto com JSON.parse (sem eval) para mostrar as
          novidades da versão nova antes de atualizar. */
-      var NOVIDADES_BUILD = /*NOVIDADES_INICIO*/{"99":["Assistente mais bonito e moderno, com o visual do site de apresentação.","Nova tela de atualização: o painel avisa quando sai uma versão nova e atualiza com um toque."],"100":["Assistente mais limpo: removidas as opções rápidas perto do campo de pedido."],"101":["O Financeiro agora abre e funciona sem internet: suas contas ficam guardadas no aparelho e o que você fizer offline é enviado sozinho quando a internet voltar."],"102":["Painel mais enxuto: o resumo do mês e os avisos de vencimento ficaram mais compactos, sem tirar nenhum número.","Os filtros agora ficam recolhidos atrás do botão Filtros, ao lado da busca — a lista de contas chega mais cedo na tela."],"103":["O assistente agora responde perguntas sobre suas contas: pergunte “qual meu saldo?”, “o que vence essa semana?”, “quando vence a internet?” ou “já paguei a moto?” e ele responde com os números do painel. Lançar contas continua do mesmo jeito."],"104":["O assistente entende mais jeitos de perguntar: “existe alguma conta para pagar hoje?”, “tem conta pra pagar amanhã?”, “alguma conta vence essa semana?” e “o que tenho pra pagar?” agora respondem com as contas, valores e datas. Lançar contas continua do mesmo jeito."],"105":["O Financeiro entrou no clima de Natal 🎄: luzinhas no topo, neve suave caindo e o selo com a contagem de dias para o Natal. No menu (⋯) dá para deixar no Automático (liga sozinho de 1 a 26 de dezembro), Ligado ou Desligado — a escolha vale só para este aparelho."],"106":["Visual novo no Financeiro ✨: no computador, menu lateral que recolhe, cartões de indicadores, evolução dos meses e contas em duas colunas; no celular, topo enxuto, cartões compactos e barra inferior escura com o + no meio. O assistente continua na bolinha laranja no canto, e o tema fica no ícone pequeno do topo. Nenhuma conta, número ou função foi removido — só o visual mudou, no claro e no escuro."],"107":["O painel de liberação entrou no novo visual ✨: menu lateral no computador, barra escura no celular, cartões limpos e o laranja do Financeiro, no claro e no escuro. Aprovar, negar, bloquear, validade, vinculados e donos continuam do mesmo jeito."],"108":["Agora dá para convidar pelo próprio painel ✉️: no menu (Configurações), toque em Convites, digite o e-mail da pessoa e envie — abre o seu e-mail ou o WhatsApp já preenchido, com o link do Financeiro. Quando a pessoa entrar com o Google usando aquele e-mail, já cai liberada, sem precisar de aprovação. Os convites pendentes ficam listados na mesma tela, com opção de reenviar ou cancelar."],"109":["Círculo por dono 👥: cada dono tem o seu círculo (ele + as pessoas que ele convidou). Em \u201cCompartilhar com\u201d só aparecem as pessoas do seu círculo, e conta compartilhada só é vista dentro do círculo do dono dela — quem foi convidado por outro dono não vê nem recebe as suas contas. A tela de convites virou \u201cConvites e meu círculo\u201d, mostrando quem está no seu círculo (o dono principal vê todos os círculos). Nada muda para quem já compartilhava dentro do mesmo círculo."],"110":["Resumo do mês em foto 📷: no cartão “Resumo em foto”, toque em Gerar foto para compartilhar ou baixar uma imagem com receitas, despesas, pago, a pagar e saldo do mês. A foto é gerada na hora e não fica guardada no painel.","Meta de economia 🎯: defina quanto quer economizar no mês e acompanhe a barrinha no Resumo. O economizado é receitas recebidas menos despesas pagas das suas contas. A meta é só sua, neste aparelho — ninguém do seu círculo nem de outro círculo vê a sua meta."],"111":["Visual novo no Financeiro 💚: verde-esmeralda no lugar do laranja, cartões com ícone colorido e valor grande (verde entra, vermelho sai), no claro e no escuro.","No celular, a barra de baixo saiu: a navegação agora fica em pílulas no topo — Resumo, Contas, Avisos e Config — com o botão verde Adicionar conta logo abaixo. O assistente continua na bolinha do canto.","No computador, o menu lateral ficou Resumo, Contas, Avisos e Config; as Compartilhadas continuam nas abas dentro de Contas. Nenhuma conta, número ou função foi removido — só o visual mudou."],"112":["Menu sempre visível 📌: no celular, as pílulas Resumo e Contas ficam fixas no topo ao rolar; no computador, o menu lateral continua fixo.","Avisos e Config saíram da navegação: avisos agora só pelo sino (com o selinho) e configurações só pela engrenagem no topo — nada foi removido, só ficou sem duplicação.","A cor do painel que você escolhe agora vale de verdade e por completo 🎨: botões, menu ativo, ícones, valores de destaque e a bolinha do assistente acompanham a cor, no claro e no escuro."]}/*NOVIDADES_FIM*/;
+      var NOVIDADES_BUILD = /*NOVIDADES_INICIO*/{"99":["Assistente mais bonito e moderno, com o visual do site de apresentação.","Nova tela de atualização: o painel avisa quando sai uma versão nova e atualiza com um toque."],"100":["Assistente mais limpo: removidas as opções rápidas perto do campo de pedido."],"101":["O Financeiro agora abre e funciona sem internet: suas contas ficam guardadas no aparelho e o que você fizer offline é enviado sozinho quando a internet voltar."],"102":["Painel mais enxuto: o resumo do mês e os avisos de vencimento ficaram mais compactos, sem tirar nenhum número.","Os filtros agora ficam recolhidos atrás do botão Filtros, ao lado da busca — a lista de contas chega mais cedo na tela."],"103":["O assistente agora responde perguntas sobre suas contas: pergunte “qual meu saldo?”, “o que vence essa semana?”, “quando vence a internet?” ou “já paguei a moto?” e ele responde com os números do painel. Lançar contas continua do mesmo jeito."],"104":["O assistente entende mais jeitos de perguntar: “existe alguma conta para pagar hoje?”, “tem conta pra pagar amanhã?”, “alguma conta vence essa semana?” e “o que tenho pra pagar?” agora respondem com as contas, valores e datas. Lançar contas continua do mesmo jeito."],"105":["O Financeiro entrou no clima de Natal 🎄: luzinhas no topo, neve suave caindo e o selo com a contagem de dias para o Natal. No menu (⋯) dá para deixar no Automático (liga sozinho de 1 a 26 de dezembro), Ligado ou Desligado — a escolha vale só para este aparelho."],"106":["Visual novo no Financeiro ✨: no computador, menu lateral que recolhe, cartões de indicadores, evolução dos meses e contas em duas colunas; no celular, topo enxuto, cartões compactos e barra inferior escura com o + no meio. O assistente continua na bolinha laranja no canto, e o tema fica no ícone pequeno do topo. Nenhuma conta, número ou função foi removido — só o visual mudou, no claro e no escuro."],"107":["O painel de liberação entrou no novo visual ✨: menu lateral no computador, barra escura no celular, cartões limpos e o laranja do Financeiro, no claro e no escuro. Aprovar, negar, bloquear, validade, vinculados e donos continuam do mesmo jeito."],"108":["Agora dá para convidar pelo próprio painel ✉️: no menu (Configurações), toque em Convites, digite o e-mail da pessoa e envie — abre o seu e-mail ou o WhatsApp já preenchido, com o link do Financeiro. Quando a pessoa entrar com o Google usando aquele e-mail, já cai liberada, sem precisar de aprovação. Os convites pendentes ficam listados na mesma tela, com opção de reenviar ou cancelar."],"109":["Círculo por dono 👥: cada dono tem o seu círculo (ele + as pessoas que ele convidou). Em \u201cCompartilhar com\u201d só aparecem as pessoas do seu círculo, e conta compartilhada só é vista dentro do círculo do dono dela — quem foi convidado por outro dono não vê nem recebe as suas contas. A tela de convites virou \u201cConvites e meu círculo\u201d, mostrando quem está no seu círculo (o dono principal vê todos os círculos). Nada muda para quem já compartilhava dentro do mesmo círculo."],"110":["Resumo do mês em foto 📷: no cartão “Resumo em foto”, toque em Gerar foto para compartilhar ou baixar uma imagem com receitas, despesas, pago, a pagar e saldo do mês. A foto é gerada na hora e não fica guardada no painel.","Meta de economia 🎯: defina quanto quer economizar no mês e acompanhe a barrinha no Resumo. O economizado é receitas recebidas menos despesas pagas das suas contas. A meta é só sua, neste aparelho — ninguém do seu círculo nem de outro círculo vê a sua meta."],"111":["Visual novo no Financeiro 💚: verde-esmeralda no lugar do laranja, cartões com ícone colorido e valor grande (verde entra, vermelho sai), no claro e no escuro.","No celular, a barra de baixo saiu: a navegação agora fica em pílulas no topo — Resumo, Contas, Avisos e Config — com o botão verde Adicionar conta logo abaixo. O assistente continua na bolinha do canto.","No computador, o menu lateral ficou Resumo, Contas, Avisos e Config; as Compartilhadas continuam nas abas dentro de Contas. Nenhuma conta, número ou função foi removido — só o visual mudou."],"112":["Menu sempre visível 📌: no celular, as pílulas Resumo e Contas ficam fixas no topo ao rolar; no computador, o menu lateral continua fixo.","Avisos e Config saíram da navegação: avisos agora só pelo sino (com o selinho) e configurações só pela engrenagem no topo — nada foi removido, só ficou sem duplicação.","A cor do painel que você escolhe agora vale de verdade e por completo 🎨: botões, menu ativo, ícones, valores de destaque e a bolinha do assistente acompanham a cor, no claro e no escuro."],"113":["Adicionar conta agora é uma bolinha flutuante ➕ no canto da tela, igual à do assistente e na cor que você escolheu — ela fica sempre visível ao rolar, no celular e no computador. O botão Adicionar conta do topo saiu."]}/*NOVIDADES_FIM*/;
       var UPD_KEY = "dmf.upd.v1";
       var updVerificando = false;
       var updAberto = false;
@@ -6902,7 +6914,7 @@ sp.style.height = bar.offsetHeight + "px";
           window.scrollTo({ top: 0, behavior: reduz ? "auto" : "smooth" });
         }
         /* cada ação uma vez só, reaproveitando o botão de sempre */
-        aoClicar("top-add", function () { $("btn-new").click(); });
+        aoClicar("fab-add-conta", function () { $("btn-new").click(); });
         function marcarPilha(id) {
           ["top-resumo", "top-contas"].forEach(function (x) {
             var b = $(x); if (b) b.classList.toggle("on", x === id);
@@ -6916,7 +6928,6 @@ sp.style.height = bar.offsetHeight + "px";
             window.scrollTo({ top: Math.max(0, alvo.getBoundingClientRect().top + window.scrollY - ((document.querySelector(".appbar")||{}).offsetHeight||68) - 66), behavior: reduz ? "auto" : "smooth" });
           }
         });
-        aoClicar("btn-add-top", function () { $("btn-new").click(); });
         aoClicar("btn-theme-icon", function () { $("btn-theme").click(); });
         aoClicar("top-resumo", function () { marcarPilha("top-resumo"); irParaTopo(); });
         aoClicar("side-resumo", function () {
