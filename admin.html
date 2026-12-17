@@ -564,6 +564,15 @@
         .stat .num { font-size: 21px; }
         .bottom107 button { padding: 2px 6px; }
       }
+
+      /* ===== Build 111: verde-esmeralda, coerente com o painel ===== */
+      :root{--bg:#f3f6f4;--surface:#ffffff;--surface-2:#eef3f0;--ink:#12241c;--ink-2:#5d7268;--line:#dde7e1;--brand:#0a7d5c;--brand-strong:#075f46;--brand-soft:#dff2e9;--on-brand:#ffffff;--accent2:#12a37a;--danger:#d64545;--danger-soft:#fdecec;--focus:#0a7d5c;--green:#0a7d5c;--green-soft:#dff2e9;--chip:#eef3f0}
+      [data-theme="dark"]{--bg:#050807;--surface:#0d1511;--surface-2:#101a14;--ink:#edf5f0;--ink-2:#9db5a8;--line:#1e2e25;--brand:#2fbf8f;--brand-strong:#4ad3a4;--brand-soft:#0a2a1f;--on-brand:#04120b;--accent2:#2fbf8f;--danger:#f0836f;--danger-soft:#2b120d;--focus:#2fbf8f;--green:#2fbf8f;--green-soft:#0a2a1f;--chip:#101a14}
+      [data-accent="laranja"]{--brand:#0a7d5c;--brand-strong:#075f46;--brand-soft:#dff2e9;--accent2:#12a37a;--focus:#0a7d5c}
+      [data-theme="dark"][data-accent="laranja"]{--brand:#2fbf8f;--brand-strong:#4ad3a4;--brand-soft:#0a2a1f;--on-brand:#04120b;--accent2:#2fbf8f;--focus:#2fbf8f}
+      body{background:var(--bg)}
+      .btn-primary{background:#0a7d5c;color:#ffffff}
+      [data-theme="dark"] .btn-primary{background:#159a6c;color:#ffffff}
     </style>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -670,10 +679,10 @@
             <button type="button" class="swatch" data-accent-opt="verde" style="--sw:#14724a" role="radio" aria-checked="false" aria-label="Verde" title="Verde"></button>
             <button type="button" class="swatch" data-accent-opt="roxo" style="--sw:#5b3a9e" role="radio" aria-checked="false" aria-label="Roxo" title="Roxo"></button>
             <button type="button" class="swatch" data-accent-opt="vinho" style="--sw:#8a2f3f" role="radio" aria-checked="false" aria-label="Vinho" title="Vinho"></button>
-            <button type="button" class="swatch" data-accent-opt="laranja" style="--sw:#f04e23" role="radio" aria-checked="true" aria-label="Laranja" title="Laranja"></button>
+            <button type="button" class="swatch" data-accent-opt="laranja" style="--sw:#0a7d5c" role="radio" aria-checked="true" aria-label="Verde-esmeralda" title="Verde-esmeralda"></button>
             <button type="button" class="swatch" data-accent-opt="grafite" style="--sw:#3d4a5c" role="radio" aria-checked="false" aria-label="Grafite" title="Grafite"></button>
           </div>
-          <span class="accent-name" id="accent-name">Laranja</span>
+          <span class="accent-name" id="accent-name">Verde-esmeralda</span>
         </section>
 
         <section class="card" id="sec-pedidos" aria-labelledby="titulo-pedidos">
@@ -807,7 +816,7 @@
          Não registra pedidos nem cria dono: quem não é dono vê "Sem acesso".
          Build 107: visual no novo tema do painel (Build 106) — só
          apresentação e navegação por âncoras, funções intactas. */
-      var BUILD_NO = 110;
+      var BUILD_NO = 111;
       ["build-no", "build-no-rodape"].forEach(function (id) {
         var el = document.getElementById(id);
         if (el) el.textContent = BUILD_NO;
@@ -899,7 +908,7 @@
          "Vinho" é o tom avermelhado e "Grafite" o tom cinza. */
       var ACCENTS = {
         azul: "Azul", verde: "Verde", roxo: "Roxo",
-        vinho: "Vinho", laranja: "Laranja", grafite: "Grafite"
+        vinho: "Vinho", laranja: "Verde-esmeralda", grafite: "Grafite"
       };
       function aplicarAcento(nome) {
         if (!ACCENTS[nome]) nome = "laranja";
