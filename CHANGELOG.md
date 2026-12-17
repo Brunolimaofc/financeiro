@@ -8,6 +8,16 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 113 — 17/12/2026 — adicionar conta na bolinha flutuante — commit `7495b0e3` (painel)
+- Solicitação: Bruno: "Adicionar conta pode ser um botão igual do assistente, aí remove lá de cima".
+- Bolinha flutuante: botão redondo de 56px com "+" no canto inferior direito, empilhado acima da bolinha do assistente (respiro de 12–14px, sem sobreposição), no mesmo estilo dela e na cor escolhida completa (gradiente da cor do painel; "+" claro no tema claro e na cor de contraste no escuro). Sempre visível ao rolar, no celular e no computador, com `aria-label`/`title` "Adicionar conta". O clique abre o mesmo formulário de sempre (caminho do antigo botão, via "Nova conta").
+- Topo limpo: removidos o botão largo "+ Adicionar conta" abaixo das pílulas no celular e o botão "+ Adicionar conta" do topo direito no computador. Pílulas Resumo · Contas fixas, sino com selo, engrenagem e sidebar como na Build 112.
+- Respiro inferior do conteúdo aumentado (152px + área segura no celular) para o fim da lista e o rodapé não ficarem atrás das bolinhas.
+- Sem perder nada: pulso vermelho nas contas avisadas, meta de economia, resumo em foto, convites/círculo, Clima de Natal, offline/fila, bloqueio, fundo, calculadora e PDF intactos. Marcadores emailjs/recaptcha/btn-compartilhar/compartilharQrAtivo continuam 0.
+- `sw.js`: cache `dmf-pwa-v26`. Novidades da Build 113 no modal de atualização; rodapé "Versão 113" no painel e no admin.
+- Backup da Build 112 conferido antes de editar em `~/workspace/goals/financeiro/hidden_files/backup-build-112/` (17 arquivos, md5 idênticos à fonte, 0 divergências).
+- Medido: headless celular 390 claro/escuro + PC 1440 claro/escuro com Firebase mockado e dados sintéticos — 84/84 checks (versão 113, topo sem botão adicionar, bolinha redonda com rótulo sem sobrepor o assistente, clique abre o formulário "Adicionar conta", rolagem de 1400px com as duas bolinhas visíveis e sem sobreposição, troca para roxo conferida na bolinha/assistente/pílula ou sidebar/valores, sino/engrenagem/pulso/meta/foto, zero erros JS) + offline com service worker real (cache v26 servindo a Build 113). Screenshots em `hidden_files/build113-work/`. Ao vivo `?v=113` conferido byte a byte (index/admin/sw idênticos ao local).
+
 ## Build 112 — 17/12/2026 — menu sempre visível, sino/engrenagem, cor completa — commit `a69f5e49` (painel)
 - Solicitação: Bruno, após ver a Build 111: "Menu suspenso fica sempre visível, e avisos não preciso pois já tem o sino, config deixa na engrenagem mesmo, e a cor escolhida ser visivelmente mais completa".
 - Menu sempre visível: no celular, as pílulas Resumo · Contas ficam fixas (sticky) logo abaixo da barra superior ao rolar — o botão "+ Adicionar conta" rola junto com o conteúdo; no computador, a sidebar já era fixa e continua. Sino e engrenagem ficam na barra superior fixa nos dois.
