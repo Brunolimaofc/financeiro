@@ -8,6 +8,16 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 111 — 17/12/2026 — estilo essência verde-esmeralda, sem barra inferior — commit `188c2ea4` (painel)
+- Solicitação: Bruno aprovou nas prévias o estilo "essência" e mandou tirar a barra inferior do celular ("a barra do final é em vão"), aplicando o visual aprovado.
+- Visual: verde-esmeralda como cor de ação no lugar do laranja (a cor padrão do menu virou "Verde-esmeralda"; quem escolheu outra cor continua com a sua), cartões com ícone em quadradinho pastel, valor grande colorido (verde entra / vermelho sai / âmbar a pagar) e subtítulo cinza curto, no claro e no escuro. Admin no mesmo verde-esmeralda.
+- Celular: sem barra inferior; navegação em pílulas no topo (Resumo · Contas · Avisos com selo · Config) e botão verde "+ Adicionar conta" em largura total logo abaixo; assistente só na bolinha do canto inferior direito.
+- Computador: sidebar Resumo · Contas · Avisos · Config (Compartilhadas saiu da sidebar e continua nas abas Minhas contas/Compartilhadas dentro de Contas, agora visíveis também no PC); botão "+ Adicionar conta" verde no topo direito.
+- Sem perder nada: avisos de vencimento com pulso vermelho nas linhas sinalizadas, meta de economia, resumo em foto gerado na hora, convites/círculo por dono, Clima de Natal discreto (Automático 1–26/dez/Ligado/Desligado por aparelho), offline/fila, cada ação uma vez só, bloqueio de app, fundo personalizado, calculadora e PDF intactos. Marcadores emailjs/recaptcha/btn-compartilhar/compartilharQrAtivo continuam 0.
+- `sw.js`: cache `dmf-pwa-v24`. Novidades da Build 111 no modal de atualização; rodapé "Versão 111" no painel e no admin.
+- Backup da Build 110 conferido antes de editar em `~/workspace/goals/financeiro/hidden_files/backup-build-110/` (17 arquivos, md5 idênticos à fonte, 0 divergências).
+- Medido: headless celular 390 claro/escuro + PC 1440 claro/escuro com Firebase mockado e dados sintéticos — 43/43 checks (sem barra inferior, pílulas + selo de avisos, botão adicionar, sidebar nova, abas de Contas no PC, pulso da avisada, meta/foto/Natal, cliques em Contas/Adicionar/Avisos/Compartilhadas, zero erros JS) + offline com service worker real (cache v24 servindo a Build 111). Screenshots conferidos contra as prévias aprovadas em `hidden_files/build111-work/`.
+
 ## Build 110 — 16/12/2026 — resumo do mês em foto + meta de economia — commit `c70c821e` (painel)
 - Solicitação: Bruno aprovou as 2 melhorias ("Achei legal, faz backup e faz implementar"): foto do resumo do mês para compartilhar/baixar e meta mensal de economia com barrinha no Resumo.
 - Resumo em foto: cartão "📷 Resumo em foto" no Resumo (botão num lugar só, "Gerar foto") gera na hora um PNG 1080px no padrão visual do painel (claro/escuro e cor do tema, laranja) com saldo previsto, receitas, despesas, recebido, contas pagas, a pagar e vencidas do mês/aba visível (Minhas contas ou Compartilhadas, rotulado na imagem) e, se houver meta na aba Minhas contas, a barrinha da meta. Compartilha pelo menu do aparelho quando dá (Web Share com arquivo) e baixa o PNG quando não dá; a imagem vive só na memória — nada em localStorage/IndexedDB/nuvem/cache.
