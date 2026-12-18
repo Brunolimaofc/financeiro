@@ -8,6 +8,15 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 115 — 18/12/2026 — telas grandes PC/TV — commit `8205025b` (painel)
+- Solicitação: Bruno mandou print do admin em 1920 com o conteúdo estreito à esquerda e a metade direita vazia, pedindo ajuste para telas maiores.
+- Causa: no admin, o conteúdo travava em 920px encostado na sidebar; no painel, a largura era usada, mas com grade de 3 colunas, listas muito largas e fonte pequena para TV.
+- Só CSS novo a partir de 1025px (celular e tablet até 1024 idênticos à Build 114, conferido por geometria): admin usa a largura toda (teto 2480px), pedidos/afiliados/vinculados/donos em grade de cartões (3 colunas em 1440, 4 em 1920, mais em 2560), resumo com 4 cartões lado a lado, formulários de convite/dono em 2 colunas, cor do painel em linha e tipografia maior; painel com grade de 4 colunas em 1440/1920 (saldo em dobro, avisos em grupos lado a lado, listas lado a lado) e 6 colunas em 2560 (contas em 2 colunas dentro de cada lista), sidebar/fonte/bolinhas maiores para ler de longe na TV, sem esticar texto infinito.
+- Sem perder nada: tema verde-esmeralda, receita +verde entra ↙ / despesa −vermelho sai ↗ / pendente âmbar, pílulas Resumo · Contas, sino, engrenagem, bolinhas adicionar/assistente, pulso dos avisos, meta, foto do resumo não armazenada, convites/círculo, Clima de Natal, offline/fila, bloqueio e cor escolhida intactos. Marcadores emailjs/recaptcha/btn-compartilhar/compartilharQrAtivo continuam 0.
+- `sw.js`: cache `dmf-pwa-v28`. Novidades da Build 115 no modal de atualização; rodapé "Versão 115" no painel e no admin.
+- Backup da Build 114 conferido antes de editar em `~/workspace/goals/financeiro/hidden_files/backup-build-114/` (md5 idênticos à fonte, 0 divergências).
+- Medido: headless 390/1440/1920/2560 claro+escuro, painel+admin, Firebase mockado e dados sintéticos — 120/120 checks (versão 115, sem overflow, grade/largura/fonte por tamanho, estrutura e semântica receita/despesa, pulso/meta, dados do admin, zero erros JS) + geometria de 390 e 1024 idêntica à Build 114 + offline com service worker real (cache v28 servindo a Build 115). Fotos em `hidden_files/build115-work/`.
+
 ## Build 114 — 18/12/2026 — receita x despesa bem diferentes — commit `caa5a597` (painel)
 - Solicitação: Bruno: "No financeiro receita e despesa tá a mesma coisa, não achei legal isso".
 - Causa: a cor escolhida (Build 112) também pintava a receita (o `--green` virava a cor do painel) e a despesa ficava na cor do texto, sem sinal, sem seta e sem fundo — nas listas, os dois lados pareciam iguais.
