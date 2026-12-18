@@ -2836,6 +2836,69 @@
         .modal-card{max-width:680px}
         .lock-card{max-width:480px}
       }
+
+      /* ===== Build 116: visual roxo antigo (Build 105) =====
+         Escolha do Bruno no comparativo de estilos (estilo 1). Volta a
+         paleta da 105: fundo azulado pontilhado / preto AMOLED, roxo
+         #5b3a9e e lavanda #a78bfa, cartoes arredondados com sombra e
+         gradiente no saldo, rotulos maiusculos com pontinho, valores
+         em IBM Plex Mono. Layout e funcoes atuais intactos: receita
+         +verde entra / despesa -vermelho sai (114), pilulas no topo,
+         sino, engrenagem, bolinhas flutuantes e PC/TV (115). */
+      :root{--bg:#eef2f7;--surface:#ffffff;--surface-2:#e2eaf3;--ink:#101c2b;--ink-2:#52667c;--line:#d2dde9;--brand:#5b3a9e;--brand-strong:#472c80;--brand-soft:#e6def7;--on-brand:#ffffff;--accent2:#8b6fd8;--danger:#b3372a;--danger-soft:#fae7e2;--warn:#8a5f0d;--warn-soft:#f8eed3;--chip:#e7edf4;--shadow:0 10px 30px rgba(13,28,48,.12);--focus:#5b3a9e;--green:#14724a;--green-soft:#e4f4ea;--dots:rgba(16,42,74,.10);--avisada-bg:#fadbd5;--avisada-border:#cf3527}
+      [data-theme="dark"]{--bg:#000000;--surface:#000000;--surface-2:#0b1017;--ink:#eef3fa;--ink-2:#a3b6cc;--line:#232c3d;--brand:#a78bfa;--brand-strong:#bda6fc;--brand-soft:#150e30;--on-brand:#0d0620;--accent2:#a78bfa;--danger:#f0836f;--danger-soft:#2b120d;--warn:#f0c35c;--warn-soft:#2b2108;--chip:#131a26;--shadow:0 10px 30px rgba(0,0,0,.45);--focus:#a78bfa;--green:#4cc38a;--green-soft:#0d2b1c;--dots:rgba(255,255,255,.17);--avisada-bg:#5c1d12;--avisada-border:#ff6b5e}
+      /* o padrao (antes verde-esmeralda) vira o roxo antigo */
+      [data-accent="laranja"]{--brand:#5b3a9e;--brand-strong:#472c80;--brand-soft:#e6def7;--accent2:#8b6fd8;--focus:#5b3a9e;--green:#14724a;--green-soft:#e4f4ea}
+      [data-theme="dark"][data-accent="laranja"]{--brand:#a78bfa;--brand-strong:#bda6fc;--brand-soft:#150e30;--on-brand:#0d0620;--accent2:#a78bfa;--focus:#a78bfa;--green:#4cc38a;--green-soft:#0d2b1c}
+      body{background:var(--bg)}
+      body::before{display:block;background-image:radial-gradient(circle,var(--dots) 1.1px,transparent 1.35px);background-size:22px 22px}
+      [data-theme="dark"] body::before{background-image:radial-gradient(circle,var(--dots) 1.35px,transparent 1.6px)}
+      body.has-custom-bg::before{display:none}
+      .appbar{background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+      .iconbtn{border-radius:999px;background:var(--surface)}
+      .monthnav{border-radius:999px;background:var(--surface)}
+      .btn{border-radius:12px}
+      .btn-primary{background:var(--brand);color:var(--on-brand);box-shadow:0 6px 16px color-mix(in srgb,var(--brand) 28%,transparent)}
+      .btn-primary:hover{background:var(--brand-strong)}
+      /* cartoes antigos: raio maior, sombra suave, saldo em gradiente */
+      button.summary-hero,button.stat-filter,.alerts-panel,.progress-row,#progress-text,.meta110,.foto110,.evo106,.list-section{border-radius:20px;box-shadow:var(--shadow)}
+      [data-theme="dark"] button.summary-hero,[data-theme="dark"] button.stat-filter,[data-theme="dark"] .alerts-panel,[data-theme="dark"] .progress-row,[data-theme="dark"] #progress-text,[data-theme="dark"] .meta110,[data-theme="dark"] .foto110,[data-theme="dark"] .evo106,[data-theme="dark"] .list-section{box-shadow:none}
+      button.summary-hero{background:linear-gradient(120deg,var(--brand-soft),color-mix(in srgb,var(--brand-soft) 30%,transparent) 65%,transparent),var(--surface);border-color:color-mix(in srgb,var(--brand) 35%,var(--line))}
+      body.natal-on button.summary-hero{background:linear-gradient(120deg,color-mix(in srgb,#1d6b3c 18%,var(--brand-soft)),color-mix(in srgb,#d9a441 15%,transparent) 55%,color-mix(in srgb,#b3372a 12%,transparent)),var(--surface)}
+      button.summary-hero #sum-saldo{color:var(--brand-strong)}
+      #sum-saldo.bad{color:var(--danger)}
+      button.stat-filter[data-resumo-filtro="a-pagar"]{background:linear-gradient(150deg,var(--warn-soft),var(--surface) 75%)}
+      /* rotulo maiusculo com pontinho (sem o quadradinho de icone) */
+      button.summary-hero::before,button.stat-filter::before{display:none}
+      .stat-label{display:flex;align-items:center;gap:7px;padding-right:0;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
+      .stat-label::before{content:"";display:block;width:8px;height:8px;flex:none;border-radius:999px;background:var(--ink-2)}
+      button.summary-hero .stat-label::before{display:none}
+      button.stat-filter[data-resumo-filtro="receitas"] .stat-label::before,button.stat-filter[data-resumo-filtro="recebidas"] .stat-label::before{background:var(--entra)}
+      button.stat-filter[data-resumo-filtro="despesas"] .stat-label::before,button.stat-filter[data-resumo-filtro="desp-pagas"] .stat-label::before,button.stat-filter[data-resumo-filtro="vencidas"] .stat-label::before{background:var(--sai)}
+      button.stat-filter[data-resumo-filtro="a-pagar"] .stat-label::before{background:var(--pagar)}
+      /* valores em mono, como na 105 (cores semanticas da 114 ficam) */
+      .stat strong,.bill-amount,.list-total,.evo-nums div b,.meta110-valor{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;letter-spacing:-.02em}
+      /* progresso roxo antigo */
+      #progress-bar{background:linear-gradient(90deg,var(--accent2),var(--brand))}
+      #progress-pct{color:var(--brand);font-family:"IBM Plex Mono",ui-monospace,monospace}
+      .progress{background:var(--surface-2)}
+      /* avisos: linha azulada e Marcar paga roxo */
+      .alert-row{background:var(--surface-2);border-radius:12px}
+      .alert-row.is-aviso{background:var(--avisada-bg)}
+      .alert-pay{background:var(--brand);color:var(--on-brand);border-radius:10px}
+      .alert-pay:hover{background:var(--brand-strong);filter:none}
+      /* bolinhas no gradiente roxo antigo */
+      #assistant-fab,#fab-add-conta{background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 68%,#ffffff),var(--brand));color:var(--on-brand)}
+      .assistant-avatar,.assistant-send,.calc-key.eq,.msg-row.user .msg{background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 68%,#ffffff),var(--brand));color:var(--on-brand)}
+      .assistant-panel{background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 62%,var(--brand-soft)),color-mix(in srgb,var(--surface) 88%,var(--brand-soft)));border-radius:24px}
+      .side-logo-mark,.side-avatar{background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 68%,#ffffff),var(--brand));color:var(--on-brand)}
+      .owner-tabs{background:var(--surface-2)}
+      .search-wrap input{border-radius:12px}
+      .btn-filtros{border-radius:999px}
+      .lock-card{background:linear-gradient(160deg,var(--brand-soft),var(--surface) 55%)}
+      .modal-card,.menu-panel{border-radius:20px}
+      @media (min-width:1440px){.stat-label{font-size:12.5px}}
+      @media (min-width:2200px){.stat-label{font-size:13.5px}}
     </style>
   </head>
   <body>
@@ -3049,10 +3112,10 @@
                     <button type="button" class="swatch" data-accent-opt="verde" style="--sw:#14724a" role="radio" aria-checked="false" aria-label="Verde" title="Verde"></button>
                     <button type="button" class="swatch" data-accent-opt="roxo" style="--sw:#5b3a9e" role="radio" aria-checked="false" aria-label="Roxo" title="Roxo"></button>
                     <button type="button" class="swatch" data-accent-opt="vinho" style="--sw:#8a2f3f" role="radio" aria-checked="false" aria-label="Vinho" title="Vinho"></button>
-                    <button type="button" class="swatch" data-accent-opt="laranja" style="--sw:#0a7d5c" role="radio" aria-checked="true" aria-label="Verde-esmeralda" title="Verde-esmeralda"></button>
+                    <button type="button" class="swatch" data-accent-opt="laranja" style="--sw:#5b3a9e" role="radio" aria-checked="true" aria-label="Roxo antigo" title="Roxo antigo"></button>
                     <button type="button" class="swatch" data-accent-opt="grafite" style="--sw:#3d4a5c" role="radio" aria-checked="false" aria-label="Grafite" title="Grafite"></button>
                   </div>
-                  <span class="menu-accent-name" id="accent-name">Verde-esmeralda</span>
+                  <span class="menu-accent-name" id="accent-name">Roxo antigo</span>
                 </div>
                 <div class="menu-sep" role="separator"></div>
                 <div class="menu-section">
@@ -3431,7 +3494,7 @@
 
       /* Número da build exibido no rodapé da tela de contas.
          Para atualizar a versão, mude só este número. */
-      var BUILD_NO = 115;
+      var BUILD_NO = 116;
       (function preencherVersao() {
         var el = document.getElementById("build-no");
         if (el) el.textContent = BUILD_NO;
@@ -3451,7 +3514,7 @@
          versão em uso baixa o index.html publicado, lê o BUILD_NO e extrai
          este mapa do texto com JSON.parse (sem eval) para mostrar as
          novidades da versão nova antes de atualizar. */
-      var NOVIDADES_BUILD = /*NOVIDADES_INICIO*/{"99":["Assistente mais bonito e moderno, com o visual do site de apresentação.","Nova tela de atualização: o painel avisa quando sai uma versão nova e atualiza com um toque."],"100":["Assistente mais limpo: removidas as opções rápidas perto do campo de pedido."],"101":["O Financeiro agora abre e funciona sem internet: suas contas ficam guardadas no aparelho e o que você fizer offline é enviado sozinho quando a internet voltar."],"102":["Painel mais enxuto: o resumo do mês e os avisos de vencimento ficaram mais compactos, sem tirar nenhum número.","Os filtros agora ficam recolhidos atrás do botão Filtros, ao lado da busca — a lista de contas chega mais cedo na tela."],"103":["O assistente agora responde perguntas sobre suas contas: pergunte “qual meu saldo?”, “o que vence essa semana?”, “quando vence a internet?” ou “já paguei a moto?” e ele responde com os números do painel. Lançar contas continua do mesmo jeito."],"104":["O assistente entende mais jeitos de perguntar: “existe alguma conta para pagar hoje?”, “tem conta pra pagar amanhã?”, “alguma conta vence essa semana?” e “o que tenho pra pagar?” agora respondem com as contas, valores e datas. Lançar contas continua do mesmo jeito."],"105":["O Financeiro entrou no clima de Natal 🎄: luzinhas no topo, neve suave caindo e o selo com a contagem de dias para o Natal. No menu (⋯) dá para deixar no Automático (liga sozinho de 1 a 26 de dezembro), Ligado ou Desligado — a escolha vale só para este aparelho."],"106":["Visual novo no Financeiro ✨: no computador, menu lateral que recolhe, cartões de indicadores, evolução dos meses e contas em duas colunas; no celular, topo enxuto, cartões compactos e barra inferior escura com o + no meio. O assistente continua na bolinha laranja no canto, e o tema fica no ícone pequeno do topo. Nenhuma conta, número ou função foi removido — só o visual mudou, no claro e no escuro."],"107":["O painel de liberação entrou no novo visual ✨: menu lateral no computador, barra escura no celular, cartões limpos e o laranja do Financeiro, no claro e no escuro. Aprovar, negar, bloquear, validade, vinculados e donos continuam do mesmo jeito."],"108":["Agora dá para convidar pelo próprio painel ✉️: no menu (Configurações), toque em Convites, digite o e-mail da pessoa e envie — abre o seu e-mail ou o WhatsApp já preenchido, com o link do Financeiro. Quando a pessoa entrar com o Google usando aquele e-mail, já cai liberada, sem precisar de aprovação. Os convites pendentes ficam listados na mesma tela, com opção de reenviar ou cancelar."],"109":["Círculo por dono 👥: cada dono tem o seu círculo (ele + as pessoas que ele convidou). Em \u201cCompartilhar com\u201d só aparecem as pessoas do seu círculo, e conta compartilhada só é vista dentro do círculo do dono dela — quem foi convidado por outro dono não vê nem recebe as suas contas. A tela de convites virou \u201cConvites e meu círculo\u201d, mostrando quem está no seu círculo (o dono principal vê todos os círculos). Nada muda para quem já compartilhava dentro do mesmo círculo."],"110":["Resumo do mês em foto 📷: no cartão “Resumo em foto”, toque em Gerar foto para compartilhar ou baixar uma imagem com receitas, despesas, pago, a pagar e saldo do mês. A foto é gerada na hora e não fica guardada no painel.","Meta de economia 🎯: defina quanto quer economizar no mês e acompanhe a barrinha no Resumo. O economizado é receitas recebidas menos despesas pagas das suas contas. A meta é só sua, neste aparelho — ninguém do seu círculo nem de outro círculo vê a sua meta."],"111":["Visual novo no Financeiro 💚: verde-esmeralda no lugar do laranja, cartões com ícone colorido e valor grande (verde entra, vermelho sai), no claro e no escuro.","No celular, a barra de baixo saiu: a navegação agora fica em pílulas no topo — Resumo, Contas, Avisos e Config — com o botão verde Adicionar conta logo abaixo. O assistente continua na bolinha do canto.","No computador, o menu lateral ficou Resumo, Contas, Avisos e Config; as Compartilhadas continuam nas abas dentro de Contas. Nenhuma conta, número ou função foi removido — só o visual mudou."],"112":["Menu sempre visível 📌: no celular, as pílulas Resumo e Contas ficam fixas no topo ao rolar; no computador, o menu lateral continua fixo.","Avisos e Config saíram da navegação: avisos agora só pelo sino (com o selinho) e configurações só pela engrenagem no topo — nada foi removido, só ficou sem duplicação.","A cor do painel que você escolhe agora vale de verdade e por completo 🎨: botões, menu ativo, ícones, valores de destaque e a bolinha do assistente acompanham a cor, no claro e no escuro."],"113":["Adicionar conta agora é uma bolinha flutuante ➕ no canto da tela, igual à do assistente e na cor que você escolheu — ela fica sempre visível ao rolar, no celular e no computador. O botão Adicionar conta do topo saiu."],"114":["Receita e despesa agora são bem diferentes 💚❤️: receita é verde, com seta de entrada e sinal de + nos valores; despesa é vermelha, com seta de saída e sinal de −. Vale nos cartões do Resumo, nas listas de contas, no gráfico de evolução, nos avisos, na foto do resumo e no formulário — e continua assim mesmo se você trocar a cor do painel. O âmbar continua só no “a pagar”. Nenhuma função mudou, só ficou mais fácil de bater o olho e saber o que entra e o que sai."],"115":["Telas grandes otimizadas 🖥️: no computador e na TV o Financeiro e o painel de liberação agora aproveitam a largura toda — cartões lado a lado, listas em grade e letras maiores para ler de longe. No celular e no tablet nada mudou."]}/*NOVIDADES_FIM*/;
+      var NOVIDADES_BUILD = /*NOVIDADES_INICIO*/{"99":["Assistente mais bonito e moderno, com o visual do site de apresentação.","Nova tela de atualização: o painel avisa quando sai uma versão nova e atualiza com um toque."],"100":["Assistente mais limpo: removidas as opções rápidas perto do campo de pedido."],"101":["O Financeiro agora abre e funciona sem internet: suas contas ficam guardadas no aparelho e o que você fizer offline é enviado sozinho quando a internet voltar."],"102":["Painel mais enxuto: o resumo do mês e os avisos de vencimento ficaram mais compactos, sem tirar nenhum número.","Os filtros agora ficam recolhidos atrás do botão Filtros, ao lado da busca — a lista de contas chega mais cedo na tela."],"103":["O assistente agora responde perguntas sobre suas contas: pergunte “qual meu saldo?”, “o que vence essa semana?”, “quando vence a internet?” ou “já paguei a moto?” e ele responde com os números do painel. Lançar contas continua do mesmo jeito."],"104":["O assistente entende mais jeitos de perguntar: “existe alguma conta para pagar hoje?”, “tem conta pra pagar amanhã?”, “alguma conta vence essa semana?” e “o que tenho pra pagar?” agora respondem com as contas, valores e datas. Lançar contas continua do mesmo jeito."],"105":["O Financeiro entrou no clima de Natal 🎄: luzinhas no topo, neve suave caindo e o selo com a contagem de dias para o Natal. No menu (⋯) dá para deixar no Automático (liga sozinho de 1 a 26 de dezembro), Ligado ou Desligado — a escolha vale só para este aparelho."],"106":["Visual novo no Financeiro ✨: no computador, menu lateral que recolhe, cartões de indicadores, evolução dos meses e contas em duas colunas; no celular, topo enxuto, cartões compactos e barra inferior escura com o + no meio. O assistente continua na bolinha laranja no canto, e o tema fica no ícone pequeno do topo. Nenhuma conta, número ou função foi removido — só o visual mudou, no claro e no escuro."],"107":["O painel de liberação entrou no novo visual ✨: menu lateral no computador, barra escura no celular, cartões limpos e o laranja do Financeiro, no claro e no escuro. Aprovar, negar, bloquear, validade, vinculados e donos continuam do mesmo jeito."],"108":["Agora dá para convidar pelo próprio painel ✉️: no menu (Configurações), toque em Convites, digite o e-mail da pessoa e envie — abre o seu e-mail ou o WhatsApp já preenchido, com o link do Financeiro. Quando a pessoa entrar com o Google usando aquele e-mail, já cai liberada, sem precisar de aprovação. Os convites pendentes ficam listados na mesma tela, com opção de reenviar ou cancelar."],"109":["Círculo por dono 👥: cada dono tem o seu círculo (ele + as pessoas que ele convidou). Em \u201cCompartilhar com\u201d só aparecem as pessoas do seu círculo, e conta compartilhada só é vista dentro do círculo do dono dela — quem foi convidado por outro dono não vê nem recebe as suas contas. A tela de convites virou \u201cConvites e meu círculo\u201d, mostrando quem está no seu círculo (o dono principal vê todos os círculos). Nada muda para quem já compartilhava dentro do mesmo círculo."],"110":["Resumo do mês em foto 📷: no cartão “Resumo em foto”, toque em Gerar foto para compartilhar ou baixar uma imagem com receitas, despesas, pago, a pagar e saldo do mês. A foto é gerada na hora e não fica guardada no painel.","Meta de economia 🎯: defina quanto quer economizar no mês e acompanhe a barrinha no Resumo. O economizado é receitas recebidas menos despesas pagas das suas contas. A meta é só sua, neste aparelho — ninguém do seu círculo nem de outro círculo vê a sua meta."],"111":["Visual novo no Financeiro 💚: verde-esmeralda no lugar do laranja, cartões com ícone colorido e valor grande (verde entra, vermelho sai), no claro e no escuro.","No celular, a barra de baixo saiu: a navegação agora fica em pílulas no topo — Resumo, Contas, Avisos e Config — com o botão verde Adicionar conta logo abaixo. O assistente continua na bolinha do canto.","No computador, o menu lateral ficou Resumo, Contas, Avisos e Config; as Compartilhadas continuam nas abas dentro de Contas. Nenhuma conta, número ou função foi removido — só o visual mudou."],"112":["Menu sempre visível 📌: no celular, as pílulas Resumo e Contas ficam fixas no topo ao rolar; no computador, o menu lateral continua fixo.","Avisos e Config saíram da navegação: avisos agora só pelo sino (com o selinho) e configurações só pela engrenagem no topo — nada foi removido, só ficou sem duplicação.","A cor do painel que você escolhe agora vale de verdade e por completo 🎨: botões, menu ativo, ícones, valores de destaque e a bolinha do assistente acompanham a cor, no claro e no escuro."],"113":["Adicionar conta agora é uma bolinha flutuante ➕ no canto da tela, igual à do assistente e na cor que você escolheu — ela fica sempre visível ao rolar, no celular e no computador. O botão Adicionar conta do topo saiu."],"114":["Receita e despesa agora são bem diferentes 💚❤️: receita é verde, com seta de entrada e sinal de + nos valores; despesa é vermelha, com seta de saída e sinal de −. Vale nos cartões do Resumo, nas listas de contas, no gráfico de evolução, nos avisos, na foto do resumo e no formulário — e continua assim mesmo se você trocar a cor do painel. O âmbar continua só no “a pagar”. Nenhuma função mudou, só ficou mais fácil de bater o olho e saber o que entra e o que sai."],"115":["Telas grandes otimizadas 🖥️: no computador e na TV o Financeiro e o painel de liberação agora aproveitam a largura toda — cartões lado a lado, listas em grade e letras maiores para ler de longe. No celular e no tablet nada mudou."],"116":["Visual roxo antigo de volta 💜: o Financeiro voltou ao estilo da Build 105 — fundo pontilhado, cartões com gradiente roxo, rótulos em maiúsculas e valores em fonte mono. Receita verde que entra e despesa vermelha que sai continuam, assim como as pílulas no topo, as bolinhas flutuantes e as telas grandes de PC/TV. O painel de liberação acompanha o roxo."]}/*NOVIDADES_FIM*/;
       var UPD_KEY = "dmf.upd.v1";
       var updVerificando = false;
       var updAberto = false;
@@ -3682,7 +3745,7 @@
       var ACCENT_KEY = "dmf.accent";
       var ACCENTS = {
         azul: "Azul", verde: "Verde", roxo: "Roxo",
-        vinho: "Vinho", laranja: "Verde-esmeralda", grafite: "Grafite"
+        vinho: "Vinho", laranja: "Roxo antigo", grafite: "Grafite"
       };
       function aplicarAcento(nome) {
         if (!ACCENTS[nome]) nome = "azul";
