@@ -2716,6 +2716,126 @@
       #receitas-wrap .list-total,#contas-wrap .list-total{margin-left:auto}
       /* o par de barras ocupa a altura toda do grafico */
       .evo-bars i{height:100%}
+
+      /* ===== Build 115: telas grandes (PC/TV) =====
+         Pedido do Bruno (print do admin em 1920): conteudo estreito a
+         esquerda e metade direita vazia. So regras a partir de 1025px:
+         celular e tablet (<=1024) ficam identicos a Build 114.
+         Painel: grade de cartoes mais larga (saldo em dobro), avisos em
+         3-4 colunas, listas lado a lado (em TV cada lista vira 2
+         colunas de contas), tipografia maior para ler de longe e teto
+         de largura para o texto nao esticar infinito. Cores, pulso,
+         meta, foto, convites, Natal, offline, bloqueio e cor escolhida
+         intactos — so tamanho/grade. */
+      @media (min-width:1025px){
+        .app-wrap{max-width:2480px}
+        .dash{gap:14px}
+        .lists106{gap:14px}
+      }
+      @media (min-width:1440px){
+        .app-wrap{padding-inline:40px}
+        .appbar{padding-inline:40px}
+        .brand106{font-size:22px}
+        #month-title{font-size:16px}
+        .iconbtn{width:40px;height:40px}
+        .owner-tabs{max-width:540px}
+        .filterbar-top .search-wrap{flex:0 1 540px}
+        .search-wrap input{min-height:44px;font-size:14.5px}
+        .btn-filtros{min-height:42px;font-size:14px}
+        .dash{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+        button.summary-hero{grid-column:span 2}
+        #progress-text{grid-column:span 2}
+        .foto110{grid-column:span 2}
+        button.summary-hero,button.stat-filter{padding:20px}
+        .stat-label{font-size:14px}
+        .stat strong{font-size:30px}
+        button.summary-hero #sum-saldo{font-size:36px}
+        .stat-sub{font-size:13px}
+        .alerts-panel{padding:16px 18px 12px}
+        .alerts-panel{display:flex;flex-wrap:wrap;gap:6px 22px}
+        .alerts-head,.alerts-total-row{flex:1 1 100%}
+        .alerts-group{flex:1 1 400px;min-width:0}
+        .alert-list{grid-template-columns:minmax(0,1fr);gap:10px}
+        .alert-name{font-size:14.5px}
+        .alert-when{font-size:12.5px}
+        .progress-row,#progress-text,.meta110,.foto110{padding:18px 20px}
+        .meta110-head h3,.foto110 h3{font-size:15px}
+        .meta110-valor{font-size:24px}
+        .meta110-sub,.foto110-sub{font-size:13px}
+        .foto110-sub{max-width:460px}
+        .evo106{padding:20px 22px}
+        .evo-bars{height:140px}
+        .evo-nums div b{font-size:20px}
+        .evo-nums div span{font-size:12.5px}
+        .evo-months{font-size:11px}
+        .lists106{gap:16px}
+        .list-section{padding:16px 20px 10px}
+        .list-section>h2{font-size:15px}
+        .list-total{font-size:14px}
+        .bill{padding:11px 4px}
+        .bill-name{font-size:15px}
+        .bill-meta{font-size:13px}
+        .bill-amount{font-size:15.5px}
+        .chip{font-size:11px}
+        .toolbar .count{font-size:14px}
+        .app-footer{font-size:12.5px}
+        .modal-card{max-width:620px}
+        .assistant-panel{width:460px;max-width:460px}
+        .menu-panel{width:330px}
+        .lock-card{max-width:440px}
+      }
+      @media (min-width:1920px){
+        .app-wrap{padding-inline:48px}
+        .appbar{padding-inline:48px}
+        .dash{gap:18px}
+        .stat strong{font-size:32px}
+        button.summary-hero #sum-saldo{font-size:40px}
+        .bill-name{font-size:15.5px}
+        .bill-amount{font-size:16px}
+        .evo-bars{height:160px}
+      }
+      @media (min-width:2200px){
+        :root{--side-w:252px}
+        .app-wrap{padding-inline:56px}
+        .appbar{padding-inline:56px}
+        .brand106{font-size:24px}
+        #month-title{font-size:17px}
+        .iconbtn{width:44px;height:44px}
+        .side-nav{font-size:15px;padding:11px 12px}
+        .side-nav svg{width:19px;height:19px}
+        .side-logo b{font-size:17px}
+        .side-logo span{font-size:12.5px}
+        .side-user b{font-size:14px;max-width:170px}
+        .side-user span{font-size:12.5px}
+        .dash{grid-template-columns:repeat(6,minmax(0,1fr));gap:20px}
+        .meta110{grid-column:span 3}
+        .foto110{grid-column:span 3}
+        button.summary-hero,button.stat-filter{padding:22px}
+        .stat-label{font-size:15px}
+        .stat strong{font-size:34px}
+        button.summary-hero #sum-saldo{font-size:44px}
+        .stat-sub{font-size:14px}
+        .alert-name{font-size:16px}
+        .alert-when{font-size:13.5px}
+        .meta110-valor{font-size:27px}
+        .meta110-sub,.foto110-sub{font-size:14px}
+        .evo-bars{height:180px}
+        .evo-nums div b{font-size:23px}
+        .list-section>h2{font-size:16.5px}
+        .list-total{font-size:15px}
+        .bill-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px}
+        .bill-name{font-size:16.5px}
+        .bill-meta{font-size:14px}
+        .bill-amount{font-size:17px}
+        .chip{font-size:12px}
+        .search-wrap input{min-height:48px;font-size:15.5px}
+        .btn-filtros{min-height:46px;font-size:15px}
+        #assistant-fab{width:56px;height:56px;right:24px;bottom:24px}
+        #fab-add-conta{width:64px;height:64px;right:20px;bottom:92px}
+        .assistant-panel{width:480px;max-width:480px;right:24px;bottom:96px}
+        .modal-card{max-width:680px}
+        .lock-card{max-width:480px}
+      }
     </style>
   </head>
   <body>
@@ -3311,7 +3431,7 @@
 
       /* Número da build exibido no rodapé da tela de contas.
          Para atualizar a versão, mude só este número. */
-      var BUILD_NO = 114;
+      var BUILD_NO = 115;
       (function preencherVersao() {
         var el = document.getElementById("build-no");
         if (el) el.textContent = BUILD_NO;
@@ -3331,7 +3451,7 @@
          versão em uso baixa o index.html publicado, lê o BUILD_NO e extrai
          este mapa do texto com JSON.parse (sem eval) para mostrar as
          novidades da versão nova antes de atualizar. */
-      var NOVIDADES_BUILD = /*NOVIDADES_INICIO*/{"99":["Assistente mais bonito e moderno, com o visual do site de apresentação.","Nova tela de atualização: o painel avisa quando sai uma versão nova e atualiza com um toque."],"100":["Assistente mais limpo: removidas as opções rápidas perto do campo de pedido."],"101":["O Financeiro agora abre e funciona sem internet: suas contas ficam guardadas no aparelho e o que você fizer offline é enviado sozinho quando a internet voltar."],"102":["Painel mais enxuto: o resumo do mês e os avisos de vencimento ficaram mais compactos, sem tirar nenhum número.","Os filtros agora ficam recolhidos atrás do botão Filtros, ao lado da busca — a lista de contas chega mais cedo na tela."],"103":["O assistente agora responde perguntas sobre suas contas: pergunte “qual meu saldo?”, “o que vence essa semana?”, “quando vence a internet?” ou “já paguei a moto?” e ele responde com os números do painel. Lançar contas continua do mesmo jeito."],"104":["O assistente entende mais jeitos de perguntar: “existe alguma conta para pagar hoje?”, “tem conta pra pagar amanhã?”, “alguma conta vence essa semana?” e “o que tenho pra pagar?” agora respondem com as contas, valores e datas. Lançar contas continua do mesmo jeito."],"105":["O Financeiro entrou no clima de Natal 🎄: luzinhas no topo, neve suave caindo e o selo com a contagem de dias para o Natal. No menu (⋯) dá para deixar no Automático (liga sozinho de 1 a 26 de dezembro), Ligado ou Desligado — a escolha vale só para este aparelho."],"106":["Visual novo no Financeiro ✨: no computador, menu lateral que recolhe, cartões de indicadores, evolução dos meses e contas em duas colunas; no celular, topo enxuto, cartões compactos e barra inferior escura com o + no meio. O assistente continua na bolinha laranja no canto, e o tema fica no ícone pequeno do topo. Nenhuma conta, número ou função foi removido — só o visual mudou, no claro e no escuro."],"107":["O painel de liberação entrou no novo visual ✨: menu lateral no computador, barra escura no celular, cartões limpos e o laranja do Financeiro, no claro e no escuro. Aprovar, negar, bloquear, validade, vinculados e donos continuam do mesmo jeito."],"108":["Agora dá para convidar pelo próprio painel ✉️: no menu (Configurações), toque em Convites, digite o e-mail da pessoa e envie — abre o seu e-mail ou o WhatsApp já preenchido, com o link do Financeiro. Quando a pessoa entrar com o Google usando aquele e-mail, já cai liberada, sem precisar de aprovação. Os convites pendentes ficam listados na mesma tela, com opção de reenviar ou cancelar."],"109":["Círculo por dono 👥: cada dono tem o seu círculo (ele + as pessoas que ele convidou). Em \u201cCompartilhar com\u201d só aparecem as pessoas do seu círculo, e conta compartilhada só é vista dentro do círculo do dono dela — quem foi convidado por outro dono não vê nem recebe as suas contas. A tela de convites virou \u201cConvites e meu círculo\u201d, mostrando quem está no seu círculo (o dono principal vê todos os círculos). Nada muda para quem já compartilhava dentro do mesmo círculo."],"110":["Resumo do mês em foto 📷: no cartão “Resumo em foto”, toque em Gerar foto para compartilhar ou baixar uma imagem com receitas, despesas, pago, a pagar e saldo do mês. A foto é gerada na hora e não fica guardada no painel.","Meta de economia 🎯: defina quanto quer economizar no mês e acompanhe a barrinha no Resumo. O economizado é receitas recebidas menos despesas pagas das suas contas. A meta é só sua, neste aparelho — ninguém do seu círculo nem de outro círculo vê a sua meta."],"111":["Visual novo no Financeiro 💚: verde-esmeralda no lugar do laranja, cartões com ícone colorido e valor grande (verde entra, vermelho sai), no claro e no escuro.","No celular, a barra de baixo saiu: a navegação agora fica em pílulas no topo — Resumo, Contas, Avisos e Config — com o botão verde Adicionar conta logo abaixo. O assistente continua na bolinha do canto.","No computador, o menu lateral ficou Resumo, Contas, Avisos e Config; as Compartilhadas continuam nas abas dentro de Contas. Nenhuma conta, número ou função foi removido — só o visual mudou."],"112":["Menu sempre visível 📌: no celular, as pílulas Resumo e Contas ficam fixas no topo ao rolar; no computador, o menu lateral continua fixo.","Avisos e Config saíram da navegação: avisos agora só pelo sino (com o selinho) e configurações só pela engrenagem no topo — nada foi removido, só ficou sem duplicação.","A cor do painel que você escolhe agora vale de verdade e por completo 🎨: botões, menu ativo, ícones, valores de destaque e a bolinha do assistente acompanham a cor, no claro e no escuro."],"113":["Adicionar conta agora é uma bolinha flutuante ➕ no canto da tela, igual à do assistente e na cor que você escolheu — ela fica sempre visível ao rolar, no celular e no computador. O botão Adicionar conta do topo saiu."],"114":["Receita e despesa agora são bem diferentes 💚❤️: receita é verde, com seta de entrada e sinal de + nos valores; despesa é vermelha, com seta de saída e sinal de −. Vale nos cartões do Resumo, nas listas de contas, no gráfico de evolução, nos avisos, na foto do resumo e no formulário — e continua assim mesmo se você trocar a cor do painel. O âmbar continua só no “a pagar”. Nenhuma função mudou, só ficou mais fácil de bater o olho e saber o que entra e o que sai."]}/*NOVIDADES_FIM*/;
+      var NOVIDADES_BUILD = /*NOVIDADES_INICIO*/{"99":["Assistente mais bonito e moderno, com o visual do site de apresentação.","Nova tela de atualização: o painel avisa quando sai uma versão nova e atualiza com um toque."],"100":["Assistente mais limpo: removidas as opções rápidas perto do campo de pedido."],"101":["O Financeiro agora abre e funciona sem internet: suas contas ficam guardadas no aparelho e o que você fizer offline é enviado sozinho quando a internet voltar."],"102":["Painel mais enxuto: o resumo do mês e os avisos de vencimento ficaram mais compactos, sem tirar nenhum número.","Os filtros agora ficam recolhidos atrás do botão Filtros, ao lado da busca — a lista de contas chega mais cedo na tela."],"103":["O assistente agora responde perguntas sobre suas contas: pergunte “qual meu saldo?”, “o que vence essa semana?”, “quando vence a internet?” ou “já paguei a moto?” e ele responde com os números do painel. Lançar contas continua do mesmo jeito."],"104":["O assistente entende mais jeitos de perguntar: “existe alguma conta para pagar hoje?”, “tem conta pra pagar amanhã?”, “alguma conta vence essa semana?” e “o que tenho pra pagar?” agora respondem com as contas, valores e datas. Lançar contas continua do mesmo jeito."],"105":["O Financeiro entrou no clima de Natal 🎄: luzinhas no topo, neve suave caindo e o selo com a contagem de dias para o Natal. No menu (⋯) dá para deixar no Automático (liga sozinho de 1 a 26 de dezembro), Ligado ou Desligado — a escolha vale só para este aparelho."],"106":["Visual novo no Financeiro ✨: no computador, menu lateral que recolhe, cartões de indicadores, evolução dos meses e contas em duas colunas; no celular, topo enxuto, cartões compactos e barra inferior escura com o + no meio. O assistente continua na bolinha laranja no canto, e o tema fica no ícone pequeno do topo. Nenhuma conta, número ou função foi removido — só o visual mudou, no claro e no escuro."],"107":["O painel de liberação entrou no novo visual ✨: menu lateral no computador, barra escura no celular, cartões limpos e o laranja do Financeiro, no claro e no escuro. Aprovar, negar, bloquear, validade, vinculados e donos continuam do mesmo jeito."],"108":["Agora dá para convidar pelo próprio painel ✉️: no menu (Configurações), toque em Convites, digite o e-mail da pessoa e envie — abre o seu e-mail ou o WhatsApp já preenchido, com o link do Financeiro. Quando a pessoa entrar com o Google usando aquele e-mail, já cai liberada, sem precisar de aprovação. Os convites pendentes ficam listados na mesma tela, com opção de reenviar ou cancelar."],"109":["Círculo por dono 👥: cada dono tem o seu círculo (ele + as pessoas que ele convidou). Em \u201cCompartilhar com\u201d só aparecem as pessoas do seu círculo, e conta compartilhada só é vista dentro do círculo do dono dela — quem foi convidado por outro dono não vê nem recebe as suas contas. A tela de convites virou \u201cConvites e meu círculo\u201d, mostrando quem está no seu círculo (o dono principal vê todos os círculos). Nada muda para quem já compartilhava dentro do mesmo círculo."],"110":["Resumo do mês em foto 📷: no cartão “Resumo em foto”, toque em Gerar foto para compartilhar ou baixar uma imagem com receitas, despesas, pago, a pagar e saldo do mês. A foto é gerada na hora e não fica guardada no painel.","Meta de economia 🎯: defina quanto quer economizar no mês e acompanhe a barrinha no Resumo. O economizado é receitas recebidas menos despesas pagas das suas contas. A meta é só sua, neste aparelho — ninguém do seu círculo nem de outro círculo vê a sua meta."],"111":["Visual novo no Financeiro 💚: verde-esmeralda no lugar do laranja, cartões com ícone colorido e valor grande (verde entra, vermelho sai), no claro e no escuro.","No celular, a barra de baixo saiu: a navegação agora fica em pílulas no topo — Resumo, Contas, Avisos e Config — com o botão verde Adicionar conta logo abaixo. O assistente continua na bolinha do canto.","No computador, o menu lateral ficou Resumo, Contas, Avisos e Config; as Compartilhadas continuam nas abas dentro de Contas. Nenhuma conta, número ou função foi removido — só o visual mudou."],"112":["Menu sempre visível 📌: no celular, as pílulas Resumo e Contas ficam fixas no topo ao rolar; no computador, o menu lateral continua fixo.","Avisos e Config saíram da navegação: avisos agora só pelo sino (com o selinho) e configurações só pela engrenagem no topo — nada foi removido, só ficou sem duplicação.","A cor do painel que você escolhe agora vale de verdade e por completo 🎨: botões, menu ativo, ícones, valores de destaque e a bolinha do assistente acompanham a cor, no claro e no escuro."],"113":["Adicionar conta agora é uma bolinha flutuante ➕ no canto da tela, igual à do assistente e na cor que você escolheu — ela fica sempre visível ao rolar, no celular e no computador. O botão Adicionar conta do topo saiu."],"114":["Receita e despesa agora são bem diferentes 💚❤️: receita é verde, com seta de entrada e sinal de + nos valores; despesa é vermelha, com seta de saída e sinal de −. Vale nos cartões do Resumo, nas listas de contas, no gráfico de evolução, nos avisos, na foto do resumo e no formulário — e continua assim mesmo se você trocar a cor do painel. O âmbar continua só no “a pagar”. Nenhuma função mudou, só ficou mais fácil de bater o olho e saber o que entra e o que sai."],"115":["Telas grandes otimizadas 🖥️: no computador e na TV o Financeiro e o painel de liberação agora aproveitam a largura toda — cartões lado a lado, listas em grade e letras maiores para ler de longe. No celular e no tablet nada mudou."]}/*NOVIDADES_FIM*/;
       var UPD_KEY = "dmf.upd.v1";
       var updVerificando = false;
       var updAberto = false;

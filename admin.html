@@ -588,7 +588,85 @@
       [data-theme="dark"][data-accent="laranja"]{--brand:#2fbf8f;--brand-strong:#4ad3a4;--brand-soft:#0a2a1f;--on-brand:#04120b;--accent2:#2fbf8f;--focus:#2fbf8f}
       [data-theme="dark"][data-accent="grafite"]{--brand:#9db2c9;--brand-strong:#b3c4d8;--brand-soft:#0d1117;--on-brand:#05080d;--accent2:#b3c4d8;--focus:#9db2c9}
       .btn-primary{background:linear-gradient(135deg,var(--accent2),var(--brand));color:var(--on-brand)}
-</style>
+
+      /* ===== Build 115: telas grandes (PC/TV) =====
+         Print do Bruno em 1920: o .wrap travava em 920px encostado na
+         sidebar e a metade direita ficava vazia. A partir de 1025px o
+         conteudo usa a largura toda (teto 2480px): pedidos, afiliados,
+         vinculados e donos em grade de cartoes, resumo lado a lado,
+         formularios em 2 colunas e tipografia maior para TV.
+         Celular/tablet (<=1024) identicos a Build 114. */
+      @media (min-width:1025px){
+        .wrap{max-width:2480px;margin-left:var(--side-w);margin-right:auto;padding:26px 32px 56px}
+        section.card .desc{max-width:920px}
+        .lista{grid-template-columns:repeat(auto-fill,minmax(340px,1fr));align-items:start;gap:12px}
+        .form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+        .form-grid .validade-grupo{grid-column:1/-1}
+        .form-grid>button[type="submit"]{grid-column:1/-1;justify-self:start;min-width:240px}
+        .stats{gap:14px}
+        .swatch{width:38px;height:38px}
+      }
+      @media (min-width:1440px){
+        .wrap{padding-inline:40px}
+        header.topo h1{font-size:28px}
+        header.topo .sub{font-size:15px}
+        .quem{padding:16px 20px}
+        .quem .nome{font-size:16.5px}
+        .quem .email{font-size:14.5px}
+        .stat{padding:18px 20px}
+        .stat .num{font-size:32px}
+        .stat .rotulo{font-size:13.5px}
+        section.card{padding:20px 22px;margin-bottom:18px}
+        section.card h2{font-size:17px}
+        section.card .desc{font-size:14.5px}
+        .lista{grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+        #sec-cor{display:flex;align-items:center;flex-wrap:wrap;gap:8px 26px}
+        #sec-cor .desc{margin:0}
+        #sec-cor .accent-name{margin:0}
+        .item{padding:16px}
+        .item .nome{font-size:15.5px}
+        .item .email,.item .meta,.item .motivo{font-size:14.5px}
+        .grupo-titulo{font-size:14px}
+        .btn{min-height:46px;font-size:15px}
+        .btn-small{min-height:40px;font-size:14.5px}
+        .campo label{font-size:14.5px}
+        .campo input,.campo select{min-height:48px;font-size:15px}
+        .validade-grupo label.opcao{display:inline-flex;margin-right:24px;font-size:15.5px}
+        .chip{font-size:13.5px}
+        .empty{font-size:15.5px}
+        .rodape{font-size:13.5px}
+        .modal-card{max-width:560px}
+        .lock-card{max-width:460px}
+      }
+      @media (min-width:1920px){
+        .wrap{padding-inline:48px}
+        .lista{grid-template-columns:repeat(auto-fill,minmax(355px,1fr))}
+        .stat .num{font-size:36px}
+        .item .nome{font-size:16px}
+      }
+      @media (min-width:2200px){
+        :root{--side-w:252px}
+        .wrap{padding-inline:56px}
+        .side-nav{font-size:15px;padding:11px 12px}
+        .side-nav svg{width:19px;height:19px}
+        .side-logo b{font-size:17px}
+        .side-logo span{font-size:12.5px}
+        header.topo h1{font-size:32px}
+        header.topo .sub{font-size:16px}
+        .stat .num{font-size:40px}
+        .stat .rotulo{font-size:15px}
+        section.card h2{font-size:19px}
+        section.card .desc{font-size:15.5px}
+        .lista{grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:16px}
+        .item{padding:18px}
+        .item .nome{font-size:17px}
+        .item .email,.item .meta,.item .motivo{font-size:15.5px}
+        .btn{min-height:50px;font-size:16px}
+        .campo input,.campo select{min-height:52px;font-size:16px}
+        .modal-card{max-width:620px}
+        .lock-card{max-width:500px}
+      }
+    </style>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -831,7 +909,7 @@
          Não registra pedidos nem cria dono: quem não é dono vê "Sem acesso".
          Build 107: visual no novo tema do painel (Build 106) — só
          apresentação e navegação por âncoras, funções intactas. */
-      var BUILD_NO = 114;
+      var BUILD_NO = 115;
       ["build-no", "build-no-rodape"].forEach(function (id) {
         var el = document.getElementById(id);
         if (el) el.textContent = BUILD_NO;
