@@ -8,6 +8,15 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 116 — 18/12/2026 — visual roxo antigo (Build 105) de volta — commit `0c800338` (painel)
+- Solicitação: Bruno escolheu o estilo 1 (roxo antigo da Build 105) no comparativo de estilos e pediu a volta desse visual.
+- Visual da 105 sobre o layout/funções atuais: fundo azulado pontilhado no claro e preto AMOLED pontilhado no escuro, roxo #5b3a9e / lavanda #a78bfa, cartões arredondados com sombra, saldo em gradiente lavanda (com o gradiente de Natal da época), rótulos em maiúsculas com pontinho colorido (sem o quadradinho de ícone da essência), valores em IBM Plex Mono, progresso roxo, linhas de aviso azuladas com "Marcar paga" roxo e bolinhas no gradiente roxo antigo. Admin acompanha o mesmo tema (inclusive a fonte mono nos números do resumo).
+- A cor padrão do painel (antes verde-esmeralda) virou "Roxo antigo" na bolinha de cores; quem escolheu outra cor continua com a sua, completa como na Build 112.
+- Mantido tudo: receita +verde entra ↙ / despesa −vermelho sai ↗ / pendente âmbar (Build 114), sem barra inferior, pílulas Resumo · Contas fixas, sino, engrenagem, bolinhas flutuantes adicionar/assistente, telas grandes PC/TV 1440/1920/2560 (Build 115), pulso dos avisos, meta, foto do resumo não armazenada, convites/círculo, Clima de Natal, offline/fila e bloqueio. Marcadores emailjs/recaptcha/btn-compartilhar/compartilharQrAtivo continuam 0.
+- `sw.js`: cache `dmf-pwa-v29`. Novidades da Build 116 no modal de atualização; rodapé "Versão 116" no painel e no admin.
+- Backup da Build 115 conferido antes de editar em `~/workspace/goals/financeiro/hidden_files/backup-build-115/` (md5 idênticos à fonte, 0 divergências).
+- Medido: headless 390/1440/1920/2560 claro+escuro, painel+admin, Firebase mockado e dados sintéticos — 138/138 checks (versão 116, roxo antigo no saldo/gradiente/bolinha/admin, rótulo maiúsculo com pontinho, valor mono, receita verde x despesa vermelha, grades PC/TV, estrutura, pulso/meta, zero erros JS) + offline com service worker real (cache v29 servindo a Build 116). Fotos em `hidden_files/build116-work/`.
+
 ## Build 115 — 18/12/2026 — telas grandes PC/TV — commit `8205025b` (painel)
 - Solicitação: Bruno mandou print do admin em 1920 com o conteúdo estreito à esquerda e a metade direita vazia, pedindo ajuste para telas maiores.
 - Causa: no admin, o conteúdo travava em 920px encostado na sidebar; no painel, a largura era usada, mas com grade de 3 colunas, listas muito largas e fonte pequena para TV.
