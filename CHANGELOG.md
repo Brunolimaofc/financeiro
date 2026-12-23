@@ -10,6 +10,7 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 
 ## Build 120 — 23/12/2026 — menu sem círculo + seleção de meses de volta
 - Menu inferior: removido o círculo/borda ao redor do ícone selecionado (Bruno não gostou); selecionado agora é ícone+rótulo na cor escolhida, fundo pill suave e pontinho embaixo. O + central continua destacado.
+- Seletor de mês só no card novo (pedido do Bruno: dois locais duplicava): o seletor antigo da barra superior foi removido no celular e no PC; ele volta apenas na aba Compartilhadas, onde o hero fica escondido.
 - Seleção de meses restaurada no novo layout: o chip do mês no hero só voltava ao mês atual e as setas do topo ficaram escondidas/pequenas no celular. Agora o hero tem setas ‹ › ao lado do chip e tocar no chip abre seletor com grade de meses + troca de ano + "Voltar ao mês atual"; hero, por dia e contas recalculam para o mês escolhido (passado e futuro). Vale celular e PC.
 
 ## Build 119 — 23/12/2026 — menu inferior com ação + menos duplicação no celular
