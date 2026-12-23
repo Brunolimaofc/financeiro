@@ -8,6 +8,10 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 120 — 23/12/2026 — menu sem círculo + seleção de meses de volta
+- Menu inferior: removido o círculo/borda ao redor do ícone selecionado (Bruno não gostou); selecionado agora é ícone+rótulo na cor escolhida, fundo pill suave e pontinho embaixo. O + central continua destacado.
+- Seleção de meses restaurada no novo layout: o chip do mês no hero só voltava ao mês atual e as setas do topo ficaram escondidas/pequenas no celular. Agora o hero tem setas ‹ › ao lado do chip e tocar no chip abre seletor com grade de meses + troca de ano + "Voltar ao mês atual"; hero, por dia e contas recalculam para o mês escolhido (passado e futuro). Vale celular e PC.
+
 ## Build 119 — 23/12/2026 — menu inferior com ação + menos duplicação no celular
 - Menu inferior do celular com ação de verdade em todos os itens (Resumo gera a foto do mês; Início/Contas rolam e destacam a seção).
 - Aba Compartilhadas mostra apenas as contas compartilhadas (hero, por dia, atalhos, indicadores, meta, foto e evolução escondidos nessa visão; avisos e ações da lista mantidos).
