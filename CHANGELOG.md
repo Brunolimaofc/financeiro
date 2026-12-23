@@ -8,6 +8,11 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 119 — 23/12/2026 — menu inferior com ação + menos duplicação no celular
+- Menu inferior do celular com ação de verdade em todos os itens (Resumo gera a foto do mês; Início/Contas rolam e destacam a seção).
+- Aba Compartilhadas mostra apenas as contas compartilhadas (hero, por dia, atalhos, indicadores, meta, foto e evolução escondidos nessa visão; avisos e ações da lista mantidos).
+- Removidas duplicações no celular: bolinha flutuante de nova conta e engrenagem do topo (Config fica no menu inferior; sino mantido). PC sem mudança.
+
 ## Build 118 — 23/12/2026 — modelo novo: hero "Sobrou neste mês" na cor escolhida + quanto posso gastar por dia
 - Solicitação: Bruno mandou prints de outro app, aprovou a prévia adaptada ("Aplica esse modelo completo no Financeiro") e determinou: a cor acompanha a cor selecionada nas configurações (verde da prévia era só exemplo).
 - Novo no topo do Resumo: cartão grande (hero) no gradiente da cor escolhida (`--brand`/`--accent2`, claro e escuro) com "Sobrou neste mês" (receitas recebidas − despesas pagas do mês visível, na aba ativa), frase "Sobraram R$ X este mês. Quer guardar uma parte?", chip do mês (volta ao mês atual), mini-cartões "↑ Entrou neste mês" / "↓ Saiu neste mês", botões **Guardar** (abre a meta de economia existente) e **Ver minhas contas** (rola para as listas) e nota com a contagem de avisos de vencimento do sino (toque abre os avisos).
