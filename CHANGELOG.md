@@ -8,6 +8,11 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 121 — 23/12/2026 — compartilhar contas pagas
+- Botão Compartilhar direto em cada conta própria da lista (paga ou em aberto): abre janela com as pessoas do círculo para marcar/desmarcar e salvar, sem precisar entrar no formulário de edição.
+- Conta paga compartilhada aparece na aba Compartilhadas marcada como paga (valor, quem pagou e quando), depois das em aberto, como já era a ordenação.
+- Mesma regra de círculos de sempre (só pessoas do próprio círculo); sem mudança em Firestore/regras/login.
+
 ## Build 120 — 23/12/2026 — menu sem círculo + seleção de meses de volta
 - Menu inferior: removido o círculo/borda ao redor do ícone selecionado (Bruno não gostou); selecionado agora é ícone+rótulo na cor escolhida, fundo pill suave e pontinho embaixo. O + central continua destacado.
 - Seletor de mês só no card novo (pedido do Bruno: dois locais duplicava): o seletor antigo da barra superior foi removido no celular e no PC; ele volta apenas na aba Compartilhadas, onde o hero fica escondido.
