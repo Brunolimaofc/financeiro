@@ -2899,6 +2899,104 @@
       .modal-card,.menu-panel{border-radius:20px}
       @media (min-width:1440px){.stat-label{font-size:12.5px}}
       @media (min-width:2200px){.stat-label{font-size:13.5px}}
+
+      /* ===== Build 118: modelo novo (hero na cor escolhida) =====
+         Cartao grande "Sobrou neste mes" no gradiente da cor
+         selecionada (--brand/--accent2), cartao "quanto posso gastar
+         por dia", atalhos e menu inferior no celular. So
+         apresentacao + dois calculos dos dados reais; nenhum
+         indicador, funcao ou dado removido. */
+      .modelo118{grid-column:1/-1;order:1;display:grid;gap:12px}
+      .alerts-panel{order:2}
+      button.summary-hero{order:3}
+      .hero118{position:relative;overflow:hidden;border-radius:30px;padding:24px 22px;color:#ffffff;
+        background:linear-gradient(150deg,color-mix(in srgb,var(--brand) 72%,#ffffff),var(--brand) 55%,var(--brand-strong));
+        box-shadow:0 18px 38px color-mix(in srgb,var(--brand) 38%,transparent)}
+      [data-theme="dark"] .hero118{background:linear-gradient(150deg,color-mix(in srgb,var(--brand) 55%,#000000),color-mix(in srgb,var(--brand) 78%,#000000) 60%,color-mix(in srgb,var(--brand-strong) 70%,#000000))}
+      .hero118::after{content:"";position:absolute;width:280px;height:280px;border-radius:50%;background:rgba(255,255,255,.10);top:-130px;right:-80px;pointer-events:none}
+      .hero118>*{position:relative;z-index:1}
+      .hero118-lbl{font-size:16px;font-weight:650;color:rgba(255,255,255,.88)}
+      .hero118-valor{font-size:52px;font-weight:850;letter-spacing:-.03em;line-height:1.08;margin:2px 0 6px;font-family:"IBM Plex Mono",ui-monospace,monospace}
+      .hero118-valor.neg{color:#ffd9d4}
+      .hero118-sub{font-size:16.5px;line-height:1.4;color:rgba(255,255,255,.94);max-width:560px}
+      .hero118-mes{display:inline-flex;align-items:center;gap:6px;margin-top:16px;border:1.5px solid rgba(255,255,255,.55);
+        background:rgba(255,255,255,.10);color:#ffffff;border-radius:999px;padding:9px 18px;font-size:15px;font-weight:650;cursor:pointer}
+      .hero118-mes:hover{background:rgba(255,255,255,.2)}
+      .hero118-minis{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+      .hero118-mini{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:22px;padding:15px 17px;min-width:0}
+      .hero118-mini .t{font-size:15.5px;font-weight:650;color:rgba(255,255,255,.92);line-height:1.3}
+      .hero118-mini .v{font-size:27px;font-weight:800;letter-spacing:-.02em;margin-top:5px;font-family:"IBM Plex Mono",ui-monospace,monospace;white-space:nowrap}
+      .hero118-btns{display:flex;gap:14px;margin-top:18px;flex-wrap:wrap}
+      .hero118-guardar{border:0;background:#ffffff;color:var(--brand-strong);border-radius:999px;padding:15px 36px;font-size:17.5px;font-weight:800;cursor:pointer}
+      .hero118-contas{border:1.5px solid rgba(255,255,255,.6);background:transparent;color:#ffffff;border-radius:999px;padding:15px 28px;font-size:17.5px;font-weight:700;cursor:pointer}
+      .hero118-contas:hover{background:rgba(255,255,255,.14)}
+      .hero118-nota{margin-top:18px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:22px;
+        padding:16px 18px;font-size:16px;line-height:1.45;width:100%;text-align:left;color:#ffffff;cursor:pointer;font-family:inherit}
+      .hero118-nota b{font-weight:800}
+      .dia118{background:var(--surface);border:1px solid var(--line);border-radius:30px;padding:24px 22px;box-shadow:var(--shadow)}
+      [data-theme="dark"] .dia118{box-shadow:none}
+      .dia118 h2{margin:0;font-size:27px;font-weight:800;letter-spacing:-.02em;line-height:1.25;color:var(--ink)}
+      .dia118 .sub{color:var(--ink-2);font-size:16px;line-height:1.45;margin:10px 0 0}
+      .dia118-valor{font-size:46px;font-weight:850;letter-spacing:-.03em;color:var(--brand);margin-top:14px;font-family:"IBM Plex Mono",ui-monospace,monospace}
+      .dia118-valor.neg{color:var(--sai)}
+      .dia118-valor small{font-size:19px;color:var(--ink-2);font-weight:650;font-family:inherit}
+      .dia118-livre{font-size:16.5px;line-height:1.5;color:var(--ink);margin:10px 0 0}
+      .dia118-livre.neg{color:var(--sai-forte);font-weight:700}
+      .dia118-dica{margin-top:16px;background:color-mix(in srgb,var(--brand) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--brand) 26%,var(--line));
+        border-radius:18px;padding:15px 17px;font-size:15.5px;line-height:1.45;color:var(--ink)}
+      .dia118-receita{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;flex-wrap:wrap}
+      .dia118-receita b{font-size:16.5px;color:var(--ink)}
+      .dia118-receita select{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;
+        padding:10px 16px;font-size:15.5px;font-weight:700;cursor:pointer;max-width:100%}
+      .atalhos118{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+      .atalho118{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:18px 8px 15px;
+        display:grid;justify-items:center;gap:9px;cursor:pointer;color:var(--ink);font-size:15px;font-weight:700;font-family:inherit;box-shadow:var(--shadow)}
+      [data-theme="dark"] .atalho118{box-shadow:none}
+      .atalho118 .ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:800;
+        background:color-mix(in srgb,var(--brand) 14%,var(--surface));color:var(--brand)}
+      .atalho118[data-atalho="resumo"] .ic{background:rgba(224,138,30,.16);color:var(--pagar)}
+      .atalho118[data-atalho="meta"] .ic{background:rgba(214,69,69,.14);color:var(--sai)}
+      .atalho118:hover{border-color:color-mix(in srgb,var(--brand) 45%,var(--line))}
+      /* menu inferior do celular (modelo novo): Início · Contas · + · Config · Resumo */
+      .bottomnav118{display:none}
+      @media (max-width:1023px){
+        .topnav111{display:none}
+        .bottomnav118{display:flex;position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:75;
+          align-items:center;justify-content:space-around;gap:2px;padding:8px 6px;border-radius:34px;
+          background:color-mix(in srgb,var(--surface) 94%,transparent);border:1px solid var(--line);
+          box-shadow:0 16px 38px rgba(0,0,0,.28);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+        .bottomnav118 button{border:0;background:transparent;color:var(--ink-2);font-family:inherit;font-size:12px;font-weight:650;
+          width:62px;min-height:58px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+        .bottomnav118 button .ic{font-size:21px;line-height:1.1}
+        .bottomnav118 button.on{border:2px solid var(--brand);color:var(--brand);font-weight:800}
+        .bottomnav118 button.mais118{width:60px;height:60px;flex:none;border-radius:50%;font-size:32px;font-weight:600;line-height:1;
+          background:linear-gradient(135deg,var(--accent2),var(--brand));color:var(--on-brand);
+          box-shadow:0 10px 24px color-mix(in srgb,var(--brand) 45%,transparent)}
+        /* bolinhas flutuantes sobem para nao ficar atras do menu */
+        #assistant-fab{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+        #fab-add-conta{bottom:calc(156px + env(safe-area-inset-bottom,0px))}
+        .assistant-panel{bottom:calc(154px + env(safe-area-inset-bottom,0px))}
+        #toast{bottom:calc(154px + env(safe-area-inset-bottom,0px))}
+        .app-wrap{padding-bottom:calc(190px + env(safe-area-inset-bottom,0px))}
+        .hero118-valor{font-size:44px}
+        .hero118-mini .v{font-size:22px}
+        .dia118 h2{font-size:24px}
+        .dia118-valor{font-size:40px}
+        .atalho118{font-size:13.5px;padding:15px 4px 13px}
+        .atalho118 .ic{width:46px;height:46px;font-size:21px}
+      }
+      @media (min-width:1024px){
+        .modelo118{grid-template-columns:1.25fr 1fr;align-items:stretch}
+        .atalhos118{grid-column:1/-1}
+      }
+      @media (max-width:400px){
+        .hero118{padding:20px 17px}
+        .hero118-valor{font-size:38px}
+        .hero118-mini{padding:13px 14px}
+        .hero118-mini .v{font-size:19px}
+        .hero118-guardar{padding:14px 28px}
+        .hero118-contas{padding:14px 20px}
+      }
     </style>
   </head>
   <body>
@@ -3216,6 +3314,44 @@
         </div>
 
         <div class="dash">
+        <!-- Build 118: modelo novo aprovado pelo Bruno (hero na cor
+             escolhida + quanto posso gastar por dia + atalhos).
+             Os cartoes/indicadores de sempre continuam logo abaixo. -->
+        <div class="modelo118">
+          <section class="hero118" aria-label="Sobrou neste mês">
+            <div class="hero118-lbl">Sobrou neste mês</div>
+            <div class="hero118-valor" id="h118-valor">R$ 0,00</div>
+            <div class="hero118-sub" id="h118-sub">Aqui você vê como está seu dinheiro e o que fazer agora.</div>
+            <button type="button" class="hero118-mes" id="h118-mes" aria-label="Mês mostrado. Toque para voltar ao mês atual"><span id="h118-mes-txt">—</span> ▾</button>
+            <div class="hero118-minis">
+              <div class="hero118-mini"><div class="t">↑ Entrou neste mês</div><div class="v" id="h118-entrou">R$ 0,00</div></div>
+              <div class="hero118-mini"><div class="t">↓ Saiu neste mês</div><div class="v" id="h118-saiu">R$ 0,00</div></div>
+            </div>
+            <div class="hero118-btns">
+              <button type="button" class="hero118-guardar" id="h118-guardar">Guardar</button>
+              <button type="button" class="hero118-contas" id="h118-contas">Ver minhas contas</button>
+            </div>
+            <button type="button" class="hero118-nota" id="h118-nota">Aqui você vê como está seu dinheiro e o que fazer agora.</button>
+          </section>
+          <section class="dia118" aria-label="Quanto posso gastar por dia sem me endividar">
+            <h2>Quanto posso gastar por dia sem me endividar?</h2>
+            <p class="sub">Seu limite seguro de hoje, calculado do seu dinheiro real e das contas que ainda vencem.</p>
+            <div class="dia118-valor" id="d118-valor">R$ 0,00 <small>por dia</small></div>
+            <p class="dia118-livre" id="d118-livre"></p>
+            <div class="dia118-dica">💡 Cada dia dentro desse valor protege seus meses de liberdade.</div>
+            <div class="dia118-receita">
+              <b>Dia da minha receita</b>
+              <select id="d118-receita" aria-label="Dia da minha receita"></select>
+            </div>
+            <p class="sub" id="d118-receita-sub">Sem um padrão claro nas suas receitas, uso o fim do mês. Toque pra ajustar.</p>
+          </section>
+          <div class="atalhos118">
+            <button type="button" class="atalho118" data-atalho="adicionar"><span class="ic">+</span>Adicionar</button>
+            <button type="button" class="atalho118" data-atalho="graficos"><span class="ic">▥</span>Gráficos</button>
+            <button type="button" class="atalho118" data-atalho="resumo"><span class="ic">▤</span>Resumo</button>
+            <button type="button" class="atalho118" data-atalho="meta"><span class="ic">◎</span>Minha meta</button>
+          </div>
+        </div>
         <div class="summary">
           <button type="button" class="summary-hero has-bar106" id="btn-saldo-tudo" title="Mostrar todas as contas e receitas do mês" aria-label="Saldo previsto. Toque para limpar os filtros e mostrar todas as contas e receitas do mês">
             <span class="hero-top-row">
@@ -3440,6 +3576,15 @@
       <!-- Build 106: barra inferior escura do celular (preta nos dois
            temas, pedido do Bruno), com o + laranja no centro. -->
 
+      <!-- Build 118: menu inferior do celular no modelo novo -->
+      <nav class="bottomnav118" aria-label="Navegação do painel">
+        <button type="button" class="on" id="bn-inicio"><span class="ic">⌂</span>Início</button>
+        <button type="button" id="bn-contas"><span class="ic">▦</span>Contas</button>
+        <button type="button" class="mais118" id="bn-mais" aria-label="Adicionar conta">+</button>
+        <button type="button" id="bn-config"><span class="ic">⚙</span>Config</button>
+        <button type="button" id="bn-resumo"><span class="ic">↗</span>Resumo</button>
+      </nav>
+
       <!-- Build 113: adicionar conta na bolinha flutuante (igual a do
            assistente), empilhada acima dela no canto inferior direito;
            o botao do topo saiu no celular e no computador. -->
@@ -3494,7 +3639,7 @@
 
       /* Número da build exibido no rodapé da tela de contas.
          Para atualizar a versão, mude só este número. */
-      var BUILD_NO = 117;
+      var BUILD_NO = 118;
       (function preencherVersao() {
         var el = document.getElementById("build-no");
         if (el) el.textContent = BUILD_NO;
@@ -3514,7 +3659,7 @@
          versão em uso baixa o index.html publicado, lê o BUILD_NO e extrai
          este mapa do texto com JSON.parse (sem eval) para mostrar as
          novidades da versão nova antes de atualizar. */
-      var NOVIDADES_BUILD = /*NOVIDADES_INICIO*/{"99":["Assistente mais bonito e moderno, com o visual do site de apresentação.","Nova tela de atualização: o painel avisa quando sai uma versão nova e atualiza com um toque."],"100":["Assistente mais limpo: removidas as opções rápidas perto do campo de pedido."],"101":["O Financeiro agora abre e funciona sem internet: suas contas ficam guardadas no aparelho e o que você fizer offline é enviado sozinho quando a internet voltar."],"102":["Painel mais enxuto: o resumo do mês e os avisos de vencimento ficaram mais compactos, sem tirar nenhum número.","Os filtros agora ficam recolhidos atrás do botão Filtros, ao lado da busca — a lista de contas chega mais cedo na tela."],"103":["O assistente agora responde perguntas sobre suas contas: pergunte “qual meu saldo?”, “o que vence essa semana?”, “quando vence a internet?” ou “já paguei a moto?” e ele responde com os números do painel. Lançar contas continua do mesmo jeito."],"104":["O assistente entende mais jeitos de perguntar: “existe alguma conta para pagar hoje?”, “tem conta pra pagar amanhã?”, “alguma conta vence essa semana?” e “o que tenho pra pagar?” agora respondem com as contas, valores e datas. Lançar contas continua do mesmo jeito."],"105":["O Financeiro entrou no clima de Natal 🎄: luzinhas no topo, neve suave caindo e o selo com a contagem de dias para o Natal. No menu (⋯) dá para deixar no Automático (liga sozinho de 1 a 26 de dezembro), Ligado ou Desligado — a escolha vale só para este aparelho."],"106":["Visual novo no Financeiro ✨: no computador, menu lateral que recolhe, cartões de indicadores, evolução dos meses e contas em duas colunas; no celular, topo enxuto, cartões compactos e barra inferior escura com o + no meio. O assistente continua na bolinha laranja no canto, e o tema fica no ícone pequeno do topo. Nenhuma conta, número ou função foi removido — só o visual mudou, no claro e no escuro."],"107":["O painel de liberação entrou no novo visual ✨: menu lateral no computador, barra escura no celular, cartões limpos e o laranja do Financeiro, no claro e no escuro. Aprovar, negar, bloquear, validade, vinculados e donos continuam do mesmo jeito."],"108":["Agora dá para convidar pelo próprio painel ✉️: no menu (Configurações), toque em Convites, digite o e-mail da pessoa e envie — abre o seu e-mail ou o WhatsApp já preenchido, com o link do Financeiro. Quando a pessoa entrar com o Google usando aquele e-mail, já cai liberada, sem precisar de aprovação. Os convites pendentes ficam listados na mesma tela, com opção de reenviar ou cancelar."],"109":["Círculo por dono 👥: cada dono tem o seu círculo (ele + as pessoas que ele convidou). Em \u201cCompartilhar com\u201d só aparecem as pessoas do seu círculo, e conta compartilhada só é vista dentro do círculo do dono dela — quem foi convidado por outro dono não vê nem recebe as suas contas. A tela de convites virou \u201cConvites e meu círculo\u201d, mostrando quem está no seu círculo (o dono principal vê todos os círculos). Nada muda para quem já compartilhava dentro do mesmo círculo."],"110":["Resumo do mês em foto 📷: no cartão “Resumo em foto”, toque em Gerar foto para compartilhar ou baixar uma imagem com receitas, despesas, pago, a pagar e saldo do mês. A foto é gerada na hora e não fica guardada no painel.","Meta de economia 🎯: defina quanto quer economizar no mês e acompanhe a barrinha no Resumo. O economizado é receitas recebidas menos despesas pagas das suas contas. A meta é só sua, neste aparelho — ninguém do seu círculo nem de outro círculo vê a sua meta."],"111":["Visual novo no Financeiro 💚: verde-esmeralda no lugar do laranja, cartões com ícone colorido e valor grande (verde entra, vermelho sai), no claro e no escuro.","No celular, a barra de baixo saiu: a navegação agora fica em pílulas no topo — Resumo, Contas, Avisos e Config — com o botão verde Adicionar conta logo abaixo. O assistente continua na bolinha do canto.","No computador, o menu lateral ficou Resumo, Contas, Avisos e Config; as Compartilhadas continuam nas abas dentro de Contas. Nenhuma conta, número ou função foi removido — só o visual mudou."],"112":["Menu sempre visível 📌: no celular, as pílulas Resumo e Contas ficam fixas no topo ao rolar; no computador, o menu lateral continua fixo.","Avisos e Config saíram da navegação: avisos agora só pelo sino (com o selinho) e configurações só pela engrenagem no topo — nada foi removido, só ficou sem duplicação.","A cor do painel que você escolhe agora vale de verdade e por completo 🎨: botões, menu ativo, ícones, valores de destaque e a bolinha do assistente acompanham a cor, no claro e no escuro."],"113":["Adicionar conta agora é uma bolinha flutuante ➕ no canto da tela, igual à do assistente e na cor que você escolheu — ela fica sempre visível ao rolar, no celular e no computador. O botão Adicionar conta do topo saiu."],"114":["Receita e despesa agora são bem diferentes 💚❤️: receita é verde, com seta de entrada e sinal de + nos valores; despesa é vermelha, com seta de saída e sinal de −. Vale nos cartões do Resumo, nas listas de contas, no gráfico de evolução, nos avisos, na foto do resumo e no formulário — e continua assim mesmo se você trocar a cor do painel. O âmbar continua só no “a pagar”. Nenhuma função mudou, só ficou mais fácil de bater o olho e saber o que entra e o que sai."],"115":["Telas grandes otimizadas 🖥️: no computador e na TV o Financeiro e o painel de liberação agora aproveitam a largura toda — cartões lado a lado, listas em grade e letras maiores para ler de longe. No celular e no tablet nada mudou."],"116":["Visual roxo antigo de volta 💜: o Financeiro voltou ao estilo da Build 105 — fundo pontilhado, cartões com gradiente roxo, rótulos em maiúsculas e valores em fonte mono. Receita verde que entra e despesa vermelha que sai continuam, assim como as pílulas no topo, as bolinhas flutuantes e as telas grandes de PC/TV. O painel de liberação acompanha o roxo."],"117":["Painel de liberação mais limpo ⚙️: a cor do painel e o tema claro/escuro saíram da tela principal e foram para Configurações (menu lateral no computador, botão Config no celular). Pedidos, afiliados, vinculados, donos e os contadores continuam na tela principal, do mesmo jeito.","Atualização automática 🔄: com o Financeiro aberto, ele percebe sozinho quando sai versão nova (em até ~45 segundos) e se atualiza sem precisar fechar e reabrir nem limpar cache. Se você estiver preenchendo algo, ele espera você terminar. Suas contas e a fila offline continuam intactas, e as novidades aparecem uma vez depois de atualizar."]}/*NOVIDADES_FIM*/;
+      var NOVIDADES_BUILD = /*NOVIDADES_INICIO*/{"99":["Assistente mais bonito e moderno, com o visual do site de apresentação.","Nova tela de atualização: o painel avisa quando sai uma versão nova e atualiza com um toque."],"100":["Assistente mais limpo: removidas as opções rápidas perto do campo de pedido."],"101":["O Financeiro agora abre e funciona sem internet: suas contas ficam guardadas no aparelho e o que você fizer offline é enviado sozinho quando a internet voltar."],"102":["Painel mais enxuto: o resumo do mês e os avisos de vencimento ficaram mais compactos, sem tirar nenhum número.","Os filtros agora ficam recolhidos atrás do botão Filtros, ao lado da busca — a lista de contas chega mais cedo na tela."],"103":["O assistente agora responde perguntas sobre suas contas: pergunte “qual meu saldo?”, “o que vence essa semana?”, “quando vence a internet?” ou “já paguei a moto?” e ele responde com os números do painel. Lançar contas continua do mesmo jeito."],"104":["O assistente entende mais jeitos de perguntar: “existe alguma conta para pagar hoje?”, “tem conta pra pagar amanhã?”, “alguma conta vence essa semana?” e “o que tenho pra pagar?” agora respondem com as contas, valores e datas. Lançar contas continua do mesmo jeito."],"105":["O Financeiro entrou no clima de Natal 🎄: luzinhas no topo, neve suave caindo e o selo com a contagem de dias para o Natal. No menu (⋯) dá para deixar no Automático (liga sozinho de 1 a 26 de dezembro), Ligado ou Desligado — a escolha vale só para este aparelho."],"106":["Visual novo no Financeiro ✨: no computador, menu lateral que recolhe, cartões de indicadores, evolução dos meses e contas em duas colunas; no celular, topo enxuto, cartões compactos e barra inferior escura com o + no meio. O assistente continua na bolinha laranja no canto, e o tema fica no ícone pequeno do topo. Nenhuma conta, número ou função foi removido — só o visual mudou, no claro e no escuro."],"107":["O painel de liberação entrou no novo visual ✨: menu lateral no computador, barra escura no celular, cartões limpos e o laranja do Financeiro, no claro e no escuro. Aprovar, negar, bloquear, validade, vinculados e donos continuam do mesmo jeito."],"108":["Agora dá para convidar pelo próprio painel ✉️: no menu (Configurações), toque em Convites, digite o e-mail da pessoa e envie — abre o seu e-mail ou o WhatsApp já preenchido, com o link do Financeiro. Quando a pessoa entrar com o Google usando aquele e-mail, já cai liberada, sem precisar de aprovação. Os convites pendentes ficam listados na mesma tela, com opção de reenviar ou cancelar."],"109":["Círculo por dono 👥: cada dono tem o seu círculo (ele + as pessoas que ele convidou). Em \u201cCompartilhar com\u201d só aparecem as pessoas do seu círculo, e conta compartilhada só é vista dentro do círculo do dono dela — quem foi convidado por outro dono não vê nem recebe as suas contas. A tela de convites virou \u201cConvites e meu círculo\u201d, mostrando quem está no seu círculo (o dono principal vê todos os círculos). Nada muda para quem já compartilhava dentro do mesmo círculo."],"110":["Resumo do mês em foto 📷: no cartão “Resumo em foto”, toque em Gerar foto para compartilhar ou baixar uma imagem com receitas, despesas, pago, a pagar e saldo do mês. A foto é gerada na hora e não fica guardada no painel.","Meta de economia 🎯: defina quanto quer economizar no mês e acompanhe a barrinha no Resumo. O economizado é receitas recebidas menos despesas pagas das suas contas. A meta é só sua, neste aparelho — ninguém do seu círculo nem de outro círculo vê a sua meta."],"111":["Visual novo no Financeiro 💚: verde-esmeralda no lugar do laranja, cartões com ícone colorido e valor grande (verde entra, vermelho sai), no claro e no escuro.","No celular, a barra de baixo saiu: a navegação agora fica em pílulas no topo — Resumo, Contas, Avisos e Config — com o botão verde Adicionar conta logo abaixo. O assistente continua na bolinha do canto.","No computador, o menu lateral ficou Resumo, Contas, Avisos e Config; as Compartilhadas continuam nas abas dentro de Contas. Nenhuma conta, número ou função foi removido — só o visual mudou."],"112":["Menu sempre visível 📌: no celular, as pílulas Resumo e Contas ficam fixas no topo ao rolar; no computador, o menu lateral continua fixo.","Avisos e Config saíram da navegação: avisos agora só pelo sino (com o selinho) e configurações só pela engrenagem no topo — nada foi removido, só ficou sem duplicação.","A cor do painel que você escolhe agora vale de verdade e por completo 🎨: botões, menu ativo, ícones, valores de destaque e a bolinha do assistente acompanham a cor, no claro e no escuro."],"113":["Adicionar conta agora é uma bolinha flutuante ➕ no canto da tela, igual à do assistente e na cor que você escolheu — ela fica sempre visível ao rolar, no celular e no computador. O botão Adicionar conta do topo saiu."],"114":["Receita e despesa agora são bem diferentes 💚❤️: receita é verde, com seta de entrada e sinal de + nos valores; despesa é vermelha, com seta de saída e sinal de −. Vale nos cartões do Resumo, nas listas de contas, no gráfico de evolução, nos avisos, na foto do resumo e no formulário — e continua assim mesmo se você trocar a cor do painel. O âmbar continua só no “a pagar”. Nenhuma função mudou, só ficou mais fácil de bater o olho e saber o que entra e o que sai."],"115":["Telas grandes otimizadas 🖥️: no computador e na TV o Financeiro e o painel de liberação agora aproveitam a largura toda — cartões lado a lado, listas em grade e letras maiores para ler de longe. No celular e no tablet nada mudou."],"116":["Visual roxo antigo de volta 💜: o Financeiro voltou ao estilo da Build 105 — fundo pontilhado, cartões com gradiente roxo, rótulos em maiúsculas e valores em fonte mono. Receita verde que entra e despesa vermelha que sai continuam, assim como as pílulas no topo, as bolinhas flutuantes e as telas grandes de PC/TV. O painel de liberação acompanha o roxo."],"117":["Painel de liberação mais limpo ⚙️: a cor do painel e o tema claro/escuro saíram da tela principal e foram para Configurações (menu lateral no computador, botão Config no celular). Pedidos, afiliados, vinculados, donos e os contadores continuam na tela principal, do mesmo jeito.","Atualização automática 🔄: com o Financeiro aberto, ele percebe sozinho quando sai versão nova (em até ~45 segundos) e se atualiza sem precisar fechar e reabrir nem limpar cache. Se você estiver preenchendo algo, ele espera você terminar. Suas contas e a fila offline continuam intactas, e as novidades aparecem uma vez depois de atualizar."],"118":["Visual novo no Financeiro ✨: cartão grande no topo com o quanto sobrou neste mês, na cor que você escolheu, com entrou/saiu do mês, Guardar e Ver minhas contas.","Novo cartão “Quanto posso gastar por dia sem me endividar?”: limite por dia calculado da sobra menos as contas a vencer, com o Dia da minha receita ajustável (fica salvo neste aparelho).","Atalhos Adicionar, Gráficos, Resumo e Minha meta, e no celular o menu voltou para baixo: Início, Contas, +, Config e Resumo. Nenhuma conta, número ou função foi removido — sino, engrenagem, assistente, meta, foto do resumo e os cartões de sempre continuam aí."]}/*NOVIDADES_FIM*/;
       /* ================= atualização automática (Build 117) =================
          Com o app aberto, verifica sozinho se saiu versão nova: a cada
          ~45 s com a tela visível, ao voltar/focar a aba e ao reconectar.
@@ -6923,6 +7068,7 @@ sp.style.height = bar.offsetHeight + "px";
           totalVisReceitas: visReceitas.reduce(function (s, oc) { return s + (Number(oc.conta.valor) || 0); }, 0)
         });
         atualizarMeta110();
+        atualizarModelo118({ recebido: recebido, pago: pago, falta: falta });
         ajustarEspacoAppbar();
       }
 
@@ -7306,6 +7452,133 @@ sp.style.height = bar.offsetHeight + "px";
         var btnFoto = document.getElementById("btn-foto-resumo");
         if (btnFoto) btnFoto.addEventListener("click", gerarFotoResumo110);
       })();
+
+      /* ================= Build 118: modelo novo =================
+         Hero "Sobrou neste mes" (receitas recebidas − despesas pagas
+         do mes visivel, na aba ativa), cartao "quanto posso gastar
+         por dia" (sobra − contas a vencer nao pagas do mes, dividido
+         pelos dias ate o fim do mes ou ate o dia da receita salvo
+         neste aparelho), atalhos e menu inferior do celular. Tudo
+         reaproveita botoes/funcoes existentes; nada de Firestore. */
+      var DIA_RECEITA_KEY = "dmf.diaReceita118";
+      function diaReceita118() {
+        try {
+          var v = parseInt(localStorage.getItem(DIA_RECEITA_KEY) || "0", 10);
+          return (v >= 1 && v <= 31) ? v : 0;
+        } catch (e) { return 0; }
+      }
+      function atualizarModelo118(t) {
+        if (!$("h118-valor")) return;
+        var sobrou = t.recebido - t.pago;
+        var vEl = $("h118-valor");
+        vEl.textContent = fmtBRL.format(sobrou);
+        vEl.classList.toggle("neg", sobrou < 0);
+        $("h118-sub").textContent = sobrou >= 0
+          ? "Sobraram " + fmtBRL.format(sobrou) + " este mês. Quer guardar uma parte?"
+          : "Faltaram " + fmtBRL.format(Math.abs(sobrou)) + " este mês — saiu mais do que entrou.";
+        $("h118-mes-txt").textContent = rotuloMes(mesVisivel);
+        $("h118-entrou").textContent = fmtBRL.format(t.recebido);
+        $("h118-saiu").textContent = fmtBRL.format(t.pago);
+        var totalAvisos = 0;
+        try {
+          var al = coletarAlertas();
+          totalAvisos = al.vencidas.length + al.proximas.length + al.avisadas.length;
+        } catch (e) {}
+        $("h118-nota").innerHTML = "Aqui você vê como está seu dinheiro e o que fazer agora."
+          + (totalAvisos > 0
+            ? " 🔔 <b>" + totalAvisos + (totalAvisos === 1 ? " aviso" : " avisos") + " de vencimento</b> — toque para ver."
+            : " 🔔 Nenhum aviso de vencimento no momento.");
+        /* quanto posso gastar por dia */
+        var livre = sobrou - t.falta;
+        var hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+        var p = mesVisivel.split("-");
+        var ano = Number(p[0]), mes = Number(p[1]);
+        var ultimoDia = new Date(ano, mes, 0).getDate();
+        var diaRec = diaReceita118();
+        var alvo, alvoTxt;
+        if (diaRec > 0) {
+          var dAlvo = Math.min(diaRec, ultimoDia);
+          alvo = new Date(ano, mes - 1, dAlvo);
+          if (mesVisivel === mesAtualStr() && alvo < hoje) {
+            var prox = new Date(ano, mes, 1);
+            alvo = new Date(prox.getFullYear(), prox.getMonth(), Math.min(diaRec, new Date(prox.getFullYear(), prox.getMonth() + 1, 0).getDate()));
+          }
+          alvoTxt = "até o dia da sua receita (" + String(alvo.getDate()).padStart(2, "0") + "/" + String(alvo.getMonth() + 1).padStart(2, "0") + ")";
+        } else {
+          alvo = new Date(ano, mes - 1, ultimoDia);
+          alvoTxt = "pro fim do mês (" + String(ultimoDia).padStart(2, "0") + "/" + String(mes).padStart(2, "0") + ")";
+        }
+        var dias = Math.round((alvo - hoje) / 86400000);
+        if (mesVisivel !== mesAtualStr()) dias = Math.max(1, Math.round((alvo - new Date(ano, mes - 1, 1)) / 86400000) + 1);
+        if (dias < 1) dias = 1;
+        var porDia = livre / dias;
+        var dEl = $("d118-valor");
+        dEl.innerHTML = esc(fmtBRL.format(Math.abs(porDia))) + " <small>por dia</small>";
+        dEl.classList.toggle("neg", livre < 0);
+        var lEl = $("d118-livre");
+        lEl.classList.toggle("neg", livre < 0);
+        lEl.textContent = livre >= 0
+          ? fmtBRL.format(livre) + " livres depois das contas a vencer · faltam " + dias + (dias === 1 ? " dia " : " dias ") + alvoTxt + "."
+          : "Faltam " + fmtBRL.format(Math.abs(livre)) + " para fechar o mês depois das contas a vencer · faltam " + dias + (dias === 1 ? " dia " : " dias ") + alvoTxt + ". Segura os gastos extras até lá.";
+        var sel = $("d118-receita");
+        if (sel && sel.value !== String(diaRec)) sel.value = String(diaRec);
+        var sub = $("d118-receita-sub");
+        if (sub) sub.textContent = diaRec > 0
+          ? "O limite por dia conta até o dia " + diaRec + ", quando sua receita cai. Toque pra ajustar."
+          : "Sem um padrão claro nas suas receitas, uso o fim do mês. Toque pra ajustar.";
+      }
+      (function fiarModelo118() {
+        function aoClicar(id, fn) {
+          var el = document.getElementById(id);
+          if (el) el.addEventListener("click", fn);
+        }
+        function rolarPara(sel) {
+          var alvo = document.querySelector(sel);
+          if (!alvo) return;
+          var reduz = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          window.scrollTo({ top: Math.max(0, alvo.getBoundingClientRect().top + window.scrollY - ((document.querySelector(".appbar") || {}).offsetHeight || 68) - 10), behavior: reduz ? "auto" : "smooth" });
+        }
+        function irContas() { rolarPara(".lists106"); marcarBn("bn-contas"); }
+        function marcarBn(id) {
+          ["bn-inicio", "bn-contas", "bn-config", "bn-resumo"].forEach(function (x) {
+            var b = $(x); if (b) b.classList.toggle("on", x === id);
+          });
+        }
+        aoClicar("h118-guardar", function () { abrirEditarMeta110(); });
+        aoClicar("h118-contas", irContas);
+        aoClicar("h118-mes", function () { var b = $("btn-today"); if (b && b.classList.contains("show")) b.click(); });
+        aoClicar("h118-nota", function () { var b = $("btn-notif"); if (b) b.click(); });
+        Array.prototype.forEach.call(document.querySelectorAll(".atalho118"), function (b) {
+          b.addEventListener("click", function () {
+            var a = b.getAttribute("data-atalho");
+            if (a === "adicionar") $("btn-new").click();
+            else if (a === "graficos") rolarPara(".evo106");
+            else if (a === "resumo") gerarFotoResumo110();
+            else if (a === "meta") abrirEditarMeta110();
+          });
+        });
+        aoClicar("bn-inicio", function () {
+          marcarBn("bn-inicio");
+          var reduz = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          window.scrollTo({ top: 0, behavior: reduz ? "auto" : "smooth" });
+        });
+        aoClicar("bn-contas", irContas);
+        aoClicar("bn-mais", function () { $("btn-new").click(); });
+        aoClicar("bn-config", function () { marcarBn("bn-config"); var b = $("btn-menu"); if (b) b.click(); });
+        aoClicar("bn-resumo", function () { marcarBn("bn-resumo"); rolarPara(".modelo118"); });
+        var sel = $("d118-receita");
+        if (sel) {
+          var opts = '<option value="0">Automático ⇅</option>';
+          for (var d = 1; d <= 31; d++) opts += '<option value="' + d + '">Dia ' + d + '</option>';
+          sel.innerHTML = opts;
+          sel.value = String(diaReceita118());
+          sel.addEventListener("change", function () {
+            try { localStorage.setItem(DIA_RECEITA_KEY, sel.value); } catch (e) {}
+            render();
+          });
+        }
+      })();
+
       (function fiarChrome106() {
         function aoClicar(id, fn) {
           var el = document.getElementById(id);
