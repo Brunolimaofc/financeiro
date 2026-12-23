@@ -8,6 +8,10 @@ Cada solicitação vira um Build numerado, em ordem. Aqui fica registrado o que 
 - A numeração é sequencial e nunca volta: o próximo Build depois do 26 é o 27.
 - Cada Build novo entra no topo desta lista, com data, a solicitação e o que mudou.
 
+## Build 122 — 23/12/2026 — seleção de pagas/recebidas ao compartilhar o resumo
+- Removido o botão Compartilhar em cada conta da Build 121 (Bruno esclareceu que não era isso). Compartilhamento entre pessoas (círculo, aba Compartilhadas, formulário) sem nenhuma alteração.
+- A seta de compartilhar (Gerar foto / Resumo no menu) agora abre a seleção das contas pagas e receitas recebidas do mês visível (todas marcadas, Selecionar todas/Nenhuma, total pago/recebido); a foto do resumo inclui só as marcadas, listadas com valor e total.
+
 ## Build 121 — 23/12/2026 — compartilhar contas pagas
 - Botão Compartilhar direto em cada conta própria da lista (paga ou em aberto): abre janela com as pessoas do círculo para marcar/desmarcar e salvar, sem precisar entrar no formulário de edição.
 - Conta paga compartilhada aparece na aba Compartilhadas marcada como paga (valor, quem pagou e quando), depois das em aberto, como já era a ordenação.
